@@ -1,0 +1,164 @@
+﻿@*Author:Farzana Islam*@
+@{
+    ViewBag.Title = "Add";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+
+
+<br>
+<div class="panel panel-success">
+    <div class="panel-heading">Salary Component</div>
+    <div class="panel-body">
+        <div class="row">
+            <!--Employee Code-->
+            <form id="">
+                <div class="col-md-6">
+                    <div class="col-md-3">
+                        <label for="Full name">Header Title:</label>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="" class="k-textbox" name="psh_title" id="psh_title" placeholder="" style="width: 80%;" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <br />
+                    <label for="Full name">Header Display On:</label><br />
+                    @*redio button check*@
+                    <input value="sheet" name="psh_display_on" id="sheet" type="radio">
+                    Show in Salary Sheet?<br />
+                    <input value="add" id="add" name="psh_display_on" type="radio">
+                    Show in Addition?<br />
+                    <input value="deduct" id="deduct" name="psh_display_on" type="radio">
+                    Show in Deduction?<br />
+                    <!--Flag: Decide if show in employee module-->
+                    <input value="" id="psh_show_in_tmp_mod" name="psh_show_in_tmp_mod" type="checkbox">
+                    @*<script>
+                            if ($("#psh_is_monthly").checked == true) {
+                                var psh_is_monthly = 1;
+                            };
+                        </script>*@
+
+                    Show in Employee Module?<br />
+                    <input id="psh_is_gross" name="psh_is_gross" type="checkbox">
+                    Is Gross?<br />
+                </div>
+
+                <div class="col-md-6">
+                    <br />
+                    <label for="Full name">Is Monthly? :</label>
+                    <input value="" name="psh_is_monthly" id="psh_is_monthly" type="checkbox">
+                    <br />
+                </div>
+
+                <div class="col-md-6">
+                    <br />
+                    <label for="Full name">Is Optional? :</label>
+                    <input value="" name="psh_is_optional" id="psh_is_optional" type="checkbox">
+                    <br />
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-4">
+                    <br /><br />
+                    <input type="button" class="k-button" id="HeaderSalaryAdd" name="btnSave" value="Save Header">
+                </div>
+                <div class="clearfix"></div>
+            </form>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+</div>
+
+
+
+
+@*Save data*@
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#HeaderSalaryAdd").click(function () {
+            Loading(true);
+            var company_id = '@companyId'
+
+
+            var psh_title = $("#psh_title").val();
+
+
+            var psh_display_on = "";
+
+            if ($("#sheet").is(":checked")) {
+                psh_display_on = "sheet";
+            }
+
+            if ($("#add").is(":checked")) {
+                psh_display_on = "add";
+            }
+
+            if ($("#deduct").is(":checked")) {
+                psh_display_on = "deduct";
+            }
+            //checkbox check in string
+            var psh_is_gross = "no";
+            if ($("#psh_is_gross").is(':checked')) {
+                psh_is_gross = "yes";
+            }
+
+            var psh_show_in_tmp_mod = "no";
+            if ($("#psh_show_in_tmp_mod").is(':checked')) {
+                psh_show_in_tmp_mod = "yes";
+            }
+            //checkbox check in boolean
+            var psh_is_monthly = false;
+            if ($("#psh_is_monthly").is(':checked')) {
+                psh_is_monthly = true;
+            }
+
+            var psh_is_optional = false;
+            if ($("#psh_is_optional").is(':checked')) {
+                psh_is_optional = true;
+            }
+
+
+            console.log(psh_is_gross);
+
+            var oPayrollSalary = {
+                psh_title: psh_title,
+                psh_display_on: psh_display_on,
+                psh_is_monthly: psh_is_monthly,
+                psh_is_optional: psh_is_optional,
+                psh_show_in_tmp_mod: psh_show_in_tmp_mod,
+                psh_is_gross: psh_is_gross,
+                company_id: company_id
+            }
+
+            console.log(oPayrollSalary);
+
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "PayrollSalaryHeader")",
+                dataType: 'json',
+                contentType: "application/json",
+                data: JSON.stringify(oPayrollSalary),
+                success: function (data) {
+                    Loading(false);
+                    if (data.output === "success") {
+                        swal(data.msg, "success", "");
+
+                    } else {
+                        swal(data.msg, "error", "");
+
+                    }
+                }
+            });
+
+        });
+    });
+
+</script>
+<div id="kWindow"></div>

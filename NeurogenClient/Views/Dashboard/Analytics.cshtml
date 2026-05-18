@@ -1,0 +1,472 @@
+﻿@{
+    ViewBag.Title = "Analytics";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .kpi-heading {
+        color: #fb542b;
+        font-weight: bold;
+    }
+
+    .container {
+        background-color: #E5E8E8;
+    }
+
+    .welcome-area {
+        background-color: #E5E8E8;
+        min-height: 100px;
+        padding: 20px;
+    }
+
+    #welcome-area-title {
+        color: #fff;
+        margin: -9px 0 0 -5px;
+        background-image: linear-gradient(to right, #34495E, #85929E, #b1ccda);
+        border-radius: 7px;
+    }
+
+    #welcome-area-name {
+        margin-top: -6px;
+    }
+
+    #clock-area {
+        width: 250px;
+        min-height: 50px;
+        margin: -23px 0 0 11px;
+    }
+
+    .area-overview {
+    }
+
+    .area-title {
+        background: linear-gradient(#5D6D7E, #85929E);
+        margin: 0px 5px 4px 5px;
+        border-radius: 7px;
+    }
+
+    .area-title-heading {
+        font-weight: bolder;
+        color: white;
+        text-align: center;
+        font-size: 20px;
+        padding: 2px;
+    }
+
+    .box-style {
+        border-radius: 7px;
+    }
+
+    .data-area {
+        margin: 18px 0 0px 0;
+    }
+
+
+    .chart-title {
+        padding: 2px;
+        text-align: center;
+        font-weight: bolder;
+        font-size: 20px;
+    }
+
+    .chart-area {
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="panel">
+    <div style="margin-top: 5px">
+        <p class="text-center kpi-heading">ANALYTICS</p>
+
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-2">
+                <input type="number" class="k-textbox" name="year" id="year" style="width: 100%;border:2px solid black" placeholder="Enter Year">
+            </div>
+            <div class="col-md-2">
+                <input type="button" class="k-button" name="" id="filterAnalytic" value="Filter">
+            </div>
+        </div><hr>
+        <div class="row area-overview">
+            <div class="row area-title" id="" style="background: white;">
+                <div class="col-md-4">
+                    <div class="card" id="patient_ratio_chart">
+                        <div class="demo-section k-content wide">
+                            <div id="patient_chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card" id="test_ratio_chart">
+                        <div class="demo-section k-content wide">
+                            <div id="test_chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card" id="service_chart_ratio">
+                        <div class="demo-section k-content wide">
+                            <div id="most_uses_service_chart_ratio"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card" id="test_chart_ratio">
+                        <div class="demo-section k-content wide">
+                            <div id="most_uses_test_chart_ratio"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card" id="test_revenue_ratio_chart">
+                        <div class="demo-section k-content wide">
+                            <div id="test_revenue_chart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card" id="appointment_revenue_ratio_chart">
+                        <div class="demo-section k-content wide">
+                            <div id="appointment_revenue_chart"></div>
+                        </div>
+                    </div>
+                </div>
+                @*<div class="col-md-4">
+                        <div class="card" id="leave_ratio_chart">
+                            <div class="demo-section k-content wide">
+                                <div id="employee_leave_ratio_chart"></div>
+                            </div>
+                        </div>
+                    </div>*@
+                <div class="col-md-4">
+                    <div class="card" id="category_ratio_chart">
+                        <div class="demo-section k-content wide">
+                            <div id="test_category_ratio_chart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div><br>
+    </div>
+</div>
+<script>
+    var d = new Date();
+    var curerntYear = d.getFullYear();
+
+    var date = new Date();
+    var firstDay = new Date(date.getFullYear(), date.getMonth() - 1, 1);
+    var lastMonthfirstDay_dd = String(firstDay.getDate()).padStart(2, '0');
+    var lastMonthfirstDay_mm = String(firstDay.getMonth() + 1).padStart(2, '0');
+    var lastMonthfirstDay_yyy = firstDay.getFullYear();
+    var firstDayOfLastMonth = lastMonthfirstDay_dd + '/' + lastMonthfirstDay_mm + '/' + lastMonthfirstDay_yyy;
+
+    var lastDay = new Date(date.getFullYear(), date.getMonth(), 0);
+    var lastMonthLastDay_dd = String(lastDay.getDate()).padStart(2, '0');
+    var lastMonthLastDay_mm = String(lastDay.getMonth() + 1).padStart(2, '0');
+    var lastMonthLastDay_yyy = lastDay.getFullYear();
+    var lastDayOfLastMonth = lastMonthLastDay_dd + '/' + lastMonthLastDay_mm + '/' + lastMonthLastDay_yyy;
+
+    $(document).ready(function () {
+        chart(curerntYear);
+
+    });
+
+    $("#filterAnalytic").click(function () {
+        var filterYear = $("#year").val();
+        if ((filterYear == "") || (filterYear < 2018 || filterYear > d.getFullYear())) {
+            alert("Please Enter year between 2018 and " + d.getFullYear());
+            return;
+        }
+
+        chart(filterYear);
+    });
+
+    function chart(year) {
+        /* All Bar chart Start*/
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("PatientMonthlyComparison", "Dashboard")?year=" + year,
+            success: function (data) {
+                var reference = "patient_chart";
+                var field = "total_patient";
+                var categoryField = "month_name";
+                var color = "#3498DB";
+                var title = "Monthly Patient Comparison";
+
+                BarChart({ reference: reference, field: field, categoryField: categoryField, color: color, data: data, title: title });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("TestMonthlyComparison", "Dashboard")?year=" + year,
+            success: function (data) {
+                var reference = "test_chart";
+                var field = "total_test_count";
+                var categoryField = "month_name";
+                var color = "#D35400";
+                var title = "Monthly Test Comparison";
+                BarChart({ reference: reference, field: field, categoryField: categoryField, color: color, data: data, title: title });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("MonthlyMostUsesService", "Dashboard")?year=" + year,
+            success: function (data) {
+
+
+                var reference = "most_uses_service_chart_ratio";
+                var color = "#2B2BC0";
+                var title = "Monthly Most Uses service";
+                var field = "app_service_id";
+                var categoryField = "month_name";
+                BarChart({ reference: reference, field: field, categoryField: categoryField, color: color, data: data, title: title });
+
+                //console.log(dataSource);
+
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("MonthlyMostUsesTest", "Dashboard")?year=" + year,
+            success: function (data) {
+
+
+                var reference = "most_uses_test_chart_ratio";
+                var color = "#78C02B";
+                var title = "Monthly Most Uses Test";
+                var field = "total_test_count";
+                var categoryField = "month_name";
+                BarChart({ reference: reference, field: field, categoryField: categoryField, color: color, data: data, title: title });
+
+                //console.log(dataSource);
+
+            }
+        });
+
+
+        /* All Bar chart End*/
+
+
+        /* All Line chart Start*/
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("MonthlyTestRevenue", "Dashboard")?year=" + year,
+            success: function (data) {
+                //console.log(data);
+
+                var datas = [];
+                var month_name = [];
+
+                $.each(data, function (index, value) {
+                    datas.push(value.total_revenue);
+                    month_name.push(value.month_name);
+                });
+                //console.log(datas);
+                var reference = "test_revenue_chart";
+                var color = "#FF5733";
+                var title = "Monthly Test Revenue";
+                var seriesName = "Test Revenue";
+                var chartType = "line";
+                LineChart({ reference: reference, month_name: month_name, datas: datas, title: title, color: color, seriesName: seriesName, chartType: chartType });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("MonthlyAppointmentRevenue", "Dashboard")?year=" + year,
+            success: function (data) {
+                // console.log(data);
+
+                var datas = [];
+                var month_name = [];
+
+                $.each(data, function (index, value) {
+                    datas.push(value.total_revenue);
+                    month_name.push(value.month_name);
+                });
+                //console.log(revenue);
+                var reference = "appointment_revenue_chart";
+                var color = "#FF5733";
+                var title = "Monthly Appointment Revenue";
+                var seriesName = "Appointment Revenue";
+                var chartType = "line";
+
+                LineChart({ reference: reference, month_name: month_name, datas: datas, title: title, color: color, seriesName: seriesName, chartType: chartType });
+            }
+        });
+        /* All Line chart Start*/
+
+
+
+        /* All Donut Chart Start*/
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("LastMonthTestCategory", "Dashboard")?lastMonthFirstDate=" + firstDayOfLastMonth + "&lastMonthLastDate=" + lastDayOfLastMonth,
+            success: function (data) {
+                var reference = "test_category_ratio_chart";
+                var title = "Last Month Test Category Ratio";
+                createDonutChart(reference, title, data);
+
+                // console.log(data);
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("LastMonthTestCategory", "Dashboard")?lastMonthFirstDate=" + firstDayOfLastMonth + "&lastMonthLastDate=" + lastDayOfLastMonth,
+            success: function (data) {
+                var reference = "test_category_ratio_chart";
+                var title = "Last Month Test Category Ratio";
+                createDonutChart(reference, title, data);
+
+                // console.log(data);
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("LastMonthLeavePercentage", "Dashboard")?lastMonthFirstDate=" + firstDayOfLastMonth + "&lastMonthLastDate=" + lastDayOfLastMonth,
+            success: function (data) {
+
+                var dataSource = [];
+                $.each(data, function (index, obj) {
+                    //console.log(Object.keys(obj));
+                    for (var j = 0; j < Object.keys(obj).length; j++) {
+                        dataSource.push({ "category": Object.keys(obj)[j], "value": Object.values(obj)[j] });
+                    }
+                });
+
+                var reference = "employee_leave_ratio_chart";
+                var title = "Today's Employee Attendance Percentage";
+                createDonutChart(reference, title, dataSource);
+                // console.log(data);
+
+            }
+        });
+
+        /* All Donut Chart Start*/
+
+    }
+
+    function LineChart(data) {
+        $("#" + data.reference).kendoChart({
+            title: {
+                text: data.title
+            },
+            legend: {
+                position: "bottom"
+            },
+            chartArea: {
+                background: ""
+            },
+            seriesDefaults: {
+                type: data.chartType,
+                style: "smooth"
+            },
+            series: [{
+                name: data.seriesName,
+                data: data.datas,
+                color: data.color
+            }],
+
+            valueAxis: {
+                labels: {
+                    format: "{0}- BDT"
+                },
+                line: {
+                    visible: false
+                },
+                axisCrossingValue: -10
+            },
+            categoryAxis: {
+                categories: data.month_name,
+                majorGridLines: {
+                    visible: false
+                },
+                labels: {
+                    rotation: "auto"
+                }
+            },
+            tooltip: {
+                visible: true,
+                format: "{0}%",
+                template: "#= series.name #: #= value #"
+            }
+        });
+    }
+
+
+
+    function BarChart(chartData) {
+        $("#" + chartData.reference).kendoChart({
+            title: {
+                text: chartData.title
+            },
+            dataSource: {
+                data: chartData.data
+            },
+            series: [
+                {
+                    type: "column",
+                    field: "" + chartData.field + "",
+                    categoryField: "" + chartData.categoryField + "",
+                    color: "" + chartData.color + ""
+                }
+            ],
+            categoryAxis: {
+                labels: {
+                    rotation: {
+                        angle: 45
+                    }
+                }
+            },
+            valueAxis: {
+                line: {
+                    visible: false
+                }
+            },
+            tooltip: {
+                visible: true,
+                template: "#= value #  #= kendo.format(' {0:P}', percentage) #"
+            }
+        });
+    }
+
+    function createDonutChart(reference, title, data) {
+        $("#" + reference).kendoChart({
+            title: {
+                text: title
+            },
+            legend: {
+                position: "top"
+            },
+            seriesDefaults: {
+                labels: {
+                    template: "#= category # - #= kendo.format('{0:P}', percentage)#",
+                    position: "outsideEnd",
+                    visible: true,
+                    background: "transparent"
+                }
+            },
+            series: [
+                {
+                    type: "donut",
+                    data: data
+                }
+            ],
+            tooltip: {
+                visible: true,
+                template: "#= category # - #= kendo.format('{0:P}', percentage) #"
+            }
+        });
+    }
+</script>

@@ -1,0 +1,404 @@
+﻿@{
+    ViewBag.Title = "Old Presscription";
+    string employeeId = "";
+    string company_id = "";
+
+    if (Session["employee_id"] != null)
+    {
+        employeeId = (string)Session["employee_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+
+
+}
+
+@*<head>*@
+@**@
+@*    <script src="~/Content/jsPDF/dist/jspdf.min.js"></script>*@
+@*    <script src="~/Content/jsPDF/dist/jspdf.debug.js"></script>*@
+@*    <script src="~/Content/jsPDF/plugins/standard_fonts_metrics.js"></script>*@
+@*    <script src="~/Content/jsPDF/plugins/split_text_to_size.js"></script>*@
+@*    <script src="~/Content/jsPDF/plugins/from_html.js"></script>*@
+@**@
+@*</head>*@
+
+<style>
+   div {
+       font-size: 11px;
+   }
+</style>
+<div class="panel panel-success">
+    <div class="panel-heading">
+        &nbsp;&nbsp;
+        <h3>Patient Presscription Details</h3>
+    </div>
+    <div class="panel-body print" id="forExport">
+        <div class="col-md-12">
+            <div class="printing_section" id="printing_section" align="right">
+                <span style="float: right; background: #8b0000 ; border-color: #000000; color: #008000;" class="btn btn-xs btn-info" id="print_ref">
+                    <i class="fa fa-print"></i>
+                    <a href="javascript:void(0);" class="button" id="print_click">Print</a>
+                </span>
+            </div>
+@*            <fieldset>*@
+@*                <legend>Patient Information</legend>*@
+@*            </fieldset>*@
+            <div class="text-center">
+                Patient Information
+            </div>
+            <div class="generalInfoBlock">
+                <table class="table table-bordered table-striped table-condensed">
+                    <tr>
+                        <td class="fieldName"><b>Patient ID</b></td>
+                        <td class="fieldValue"><span id="patient_id"></span></td>
+                        <td class="fieldName"><b>Patient name</b></td>
+                        <td class="fieldValue"><span id="patient_name"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="fieldName"><b>Address</b></td>
+                        <td class="fieldValue"><span id="address"></span></td>
+                        <td class="fieldName"><b>DOB</b></td>
+                        <td class="fieldValue"><span id="dob"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="fieldName"><b>Age</b></td>
+                        <td class="fieldValue"><span id="age"></span></td>
+                        <td class="fieldName"><b>Gender</b></td>
+                        <td class="fieldValue"><span id="gender"></span></td>
+                    </tr>
+                </table>
+
+                <fieldset>
+                    <legend>General Information</legend>
+                </fieldset>
+                <table class="table table-bordered table-striped table-condensed">
+                    <tr>
+                        <td class="fieldName"><b>Appoinment Id</b></td>
+                        <td class="fieldValue"><span id="appoinement_id"></span></td>
+                        <td class="fieldName"><b>Appoinment Date</b></td>
+                        <td class="fieldValue"><span id="appoinement_date"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="fieldName"><b>Consultant</b></td>
+                        <td class="fieldValue"><span id="doctor_name"></span></td>
+                        <td class="fieldName"><b>Presscription Id</b></td>
+                        <td class="fieldValue"><span id="prescription_id"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="fieldName"><b>Presscription Date</b></td>
+                        <td class="fieldValue"><span id="presscription_date"></span></td>
+                        <td class="fieldName"><b>Diease Name</b></td>
+                        <td class="fieldValue"><span id="diease"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="fieldName"><b>Need Admission</b></td>
+                        <td class="fieldValue"><span id="need_admission"></span></td>
+                        <td class="fieldName"><b>Department</b></td>
+                        <td class="fieldValue"><span id="department_name"></span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="clearfix"></div>
+            <fieldset>
+                <legend>Presscription Information</legend>
+            </fieldset>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-2" style="background-color: lavender;">
+                        <div id="complaints">
+                            <h5 align="center"><u>Chief Complaints(C/C)</u></h5>
+                            <table id="tblcomplaints" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>Complaints</td>
+                                    <td>Week</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="test">
+                            <h5 align="center"><u>Investigation</u></h5>
+                            <table id="tbltest" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>SL</td>
+                                    <td>Name</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="advice">
+                            <h5 align="center"><u>Advice</u></h5>
+                            <table id="tblAdvice" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>SL</td>
+                                    <td>Name</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-sm-8" style="background-color: lavenderblush;">
+                        <div id="medicine">
+                            <h5 align="center"><u>Medicine Information</u></h5>
+                            <img src="/Images/rx-icon-32.png" class="img-rounded" alt="Cinque Terre" width="80" height="50">
+                            <table id="tblMed" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>Medicine Name</td>
+                                    <td>Medicine Power</td>
+                                    <td>Dosage</td>
+                                    <td>How long</td>
+                                    <td>Route</td>
+                                    <td>Rules</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-sm-2" style="background-color: lavender;">
+                        <div id="drug">
+                            <h5 align="center"><u>Drug Allergies</u></h5>
+                            <table id="tbldrug" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>SL</td>
+                                    <td>Name</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div id="health">
+                            <h5 align="center"><u>Health Condition</u></h5>
+                            <table id="tblHealth" class="table table-bordered table-striped table-condensed">
+                                <thead>
+                                <tr>
+                                    <td>SL</td>
+                                    <td>Name</td>
+
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<script type="text/javascript">
+    var patientId = '@ViewBag.patientId';
+    var presscriptionId = '@ViewBag.presscriptionId';
+    function demoFromHTML() {
+        //var pdf = new jsPDF('p', 'pt', 'letter');
+        //// source can be HTML-formatted string, or a reference
+        //// to an actual DOM element from which the text will be scraped.
+        //source = $('#forExport')[0];
+
+        //// we support special element handlers. Register them with jQuery-style 
+        //// ID selector for either ID or node name. ("#iAmID", "div", "span" etc.)
+        //// There is no support for any other type of selectors 
+        //// (class, of compound) at this time.
+        //specialElementHandlers = {
+        //    // element with id of "bypass" - jQuery style selector
+        //    '#bypassme': function (element, renderer) {
+        //        // true = "handled elsewhere, bypass text extraction"
+        //        return true
+        //    }
+        //};
+        //margins = {
+        //    top: 80,
+        //    bottom: 60,
+        //    left: 40,
+        //    width: 522
+        //};
+        //// all coords and widths are in jsPDF instance's declared units
+        //// 'inches' in this case
+        //pdf.fromHTML(
+        //    source, // HTML string or DOM elem ref.
+        //    margins.left, // x coord
+        //    margins.top, { // y coord
+        //        'width': margins.width, // max width of content on PDF
+        //        'elementHandlers': specialElementHandlers
+        //    },
+
+        //    function (dispose) {
+        //        // dispose: object with X, Y of the last line add to the PDF 
+        //        //          this allow the insertion of new lines after html
+        //        pdf.save('Test.pdf');
+        //    }, margins
+        //);
+        Window.print();
+    }
+    $("#print_click").click(function () {
+        var printingHtml = $("#printing_section");
+        printingHtml.html('');
+        window.print();
+
+        //var doc = new jsPDF('p', 'in', 'letter');
+        //var source = $('#forExport').first();
+        //var specialElementHandlers = {
+        //    '#bypassme': function (element, renderer) {
+        //        return true;
+        //    }
+        //};
+
+        //doc.fromHTML(
+        //source, // HTML string or DOM elem ref.
+        //0.5, // x coord
+        //0.5, // y coord
+        //{
+        //    'width': 7.5, // max width of content on PDF
+        //    'elementHandlers': specialElementHandlers
+        //});
+
+        //doc.output('dataurl');
+    });
+    $.ajax({
+        type: "GET",
+        url: "@UrlConfig.Action("GetPresscriptionDetails", "Presscription")",
+        data: {
+            patientId: patientId,
+            presscriptionId: presscriptionId
+        },
+        dataType: "json",
+        success: function (data) {
+           // console.log(data);
+            var appoDate=FormatDate(data[0].appoinment_date);
+            $("#patient_id").html(data[0].patient_id);
+            $("#patient_name").html(data[0].full_name);
+            $("#address").html(data[0].address);
+            $("#dob").html(data[0].dob);
+            $("#doctor_name").html(data[0].doctor_name);
+            $("#prescription_id").html(data[0].prescription_id);
+            var prescriptionDate = FormatDate(data[0].presscription_date);
+            $("#presscription_date").html(prescriptionDate);
+            $("#appoinement_id").html(data[0].appoinment_id);
+            $("#need_admission").html(data[0].need_admission);
+            $("#appoinement_date").html(appoDate);
+            $("#diease").html(data[0].diease_name);
+            $("#department_name").html(data[0].department_name);
+            $("#gender").html(data[0].gender);
+            $("#age").html(data[0].age);
+
+           
+            //ForDuplicateDataRemove
+            var testTypeData = [];
+            var complaintsData = [];
+            var drugData = [];
+            var healthData = [];
+            var adviceData = [];
+            var medData = [];
+            var testRow = '';
+            var drugRow = '';
+            var complaintsRow = '';
+            var healthRow = '';
+            var adviceRow = '';
+            var medRow = '';
+            var testCount = 0;
+            var drugCount = 0;
+            var healthCount = 0;
+            var adviceCount = 0;
+           
+            
+            
+            $.each(data, function (key, obj) {
+                if ($.inArray(obj.test_type_name, testTypeData) === -1) {
+                    testCount++;
+                    testRow += '<tr class="">';
+                    testRow += '<td>' + testCount + '</td>';
+                    testRow += '<td>' + obj.test_type_name + '</td>';
+                    testRow += '</tr>';
+                    testTypeData.push(obj.test_type_name);
+                }
+                if ($.inArray(obj.chief_complaints, complaintsData) === -1) {
+                    //testCount++;
+                    complaintsRow += '<tr class="">';
+                    complaintsRow += '<td>' + obj.chief_complaints_duration + '</td>';
+                    complaintsRow += '<td>' + obj.chief_complaints + '</td>';
+                    complaintsRow += '</tr>';
+                    complaintsData.push(obj.chief_complaints);
+                }
+                if ($.inArray(obj.drug_allergies_name, drugData) === -1) {
+                    drugCount++;
+                    drugRow += '<tr class="">';
+                    drugRow += '<td>' + drugCount + '</td>';
+                    drugRow += '<td>' + obj.drug_allergies_name + '</td>';
+                    drugRow += '</tr>';
+                    drugData.push(obj.drug_allergies_name);
+                }
+                if ($.inArray(obj.health_condition_name, healthData) === -1) {
+                    healthCount++;
+                    healthRow += '<tr class="">';
+                    healthRow += '<td>' + healthCount + '</td>';
+                    healthRow += '<td>' + obj.health_condition_name + '</td>';
+                    healthRow += '</tr>';
+                    healthData.push(obj.health_condition_name);
+                }
+                if ($.inArray(obj.suggestion_name, adviceData) === -1) {
+                    adviceCount++;
+                    adviceRow += '<tr class="">';
+                    adviceRow += '<td>' + adviceCount + '</td>';
+                    adviceRow += '<td>' + obj.suggestion_name + '</td>';
+                    adviceRow += '</tr>';
+                    adviceData.push(obj.suggestion_name);
+                }
+                if ($.inArray(obj.medicine_name, medData) === -1) {
+                    //healthCount++;
+                    medRow += '<tr class="">';
+                    medRow += '<td>' + obj.medicine_name + '</td>';
+                    medRow += '<td>' + obj.medicine_power + '</td>';
+                    medRow += '<td>' + obj.dosage + '</td>';
+                    medRow += '<td>' + obj.how_long + '</td>';
+                    medRow += '<td>' + obj.route_of_administration + '</td>';
+                    medRow += '<td>' + obj.rules + '</td>';
+                    medRow += '</tr>';
+                    medData.push(obj.medicine_name, obj.route_of_administration);
+                }
+            });
+            
+            $("#tbltest").append(testRow);
+            $("#tblcomplaints").append(complaintsRow);
+            $("#tbldrug").append(drugRow);
+            $("#tblHealth").append(healthRow);
+            $("#tblMed").append(medRow);
+            $("#tblAdvice").append(adviceRow);
+          //  console.log(testTypeData);
+            //console.log(complaintsData);
+           // console.log(medData);
+            
+            
+            
+        }
+    });
+    function FormatDate(requreDate) {
+        console.log(requreDate);
+        var dateString = requreDate.substr(6);
+        var currentTime = new Date(parseInt(dateString));
+        var month = currentTime.getMonth() + 1;
+        var day = currentTime.getDate();
+        var year = currentTime.getFullYear();
+        var date = day + "/" + month + "/" + year;
+        return date;
+    }
+    
+</script>

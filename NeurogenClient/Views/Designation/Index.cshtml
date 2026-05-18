@@ -1,0 +1,214 @@
+﻿@{
+    ViewBag.Title = "Designation";
+
+    string userId = "";
+    string company_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+<style>
+    tr:nth-child(even) {
+        background: #B2EBF2;
+        font-weight: bolder;
+    }
+
+    tr:nth-child(odd) {
+        background: #E0F7FA;
+        font-weight: bolder;
+    }
+</style>
+<div id="grid"></div>
+<script type="text/javascript">
+
+    function KendoWindowFunction(msg, status) {
+
+        var window = jQuery("#kWindow");
+        if (!window.data("kendoWindow")) {
+            window.kendoWindow({
+                actions: ["Close"],
+                title: "Agent Information Entry Error ",
+                modal: true,
+                height: 100,
+                width: 300,
+                position: {
+                    top: 100,
+                    left: 100
+                },
+                visible: false,
+                draggable: false,
+                resizable: false
+            });
+        }
+        window.data("kendoWindow").center().open();
+
+        var okHtml = '';
+        if (status === "error") {
+            okHtml = '<div style="margin-top:10px;text-align:center;"><span style="color:red;font-size:14px;">' + msg + '</span></div>';
+
+        }
+        window.html(okHtml);
+        return false;
+    }
+
+
+
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 8,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllDesignations", "Designation")",
+                    type: "GET"
+                },
+                update: {
+                    url: "@UrlConfig.Action("Put", "Designation")",
+                    type: "PUT",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "Designation")",
+                    type: "DELETE"
+                },
+                create: {
+                    url: "@UrlConfig.Action("Post", "Designation")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        //KendoWindowFunction(e.msg, "error", "");
+                        // this.cancelChanges();
+                    }
+
+                },
+
+                model: {
+                    id: "designation_id",
+                    fields: {
+                        designation_id: { editable: false, nullable: true },
+                        designation_name: { type: "string", validation: { required: true } },
+                        designation_abbreviation: { type: "string" },
+                        department_id: { type: "number" },
+                        is_active: { type: "boolean" },
+                        created_by: { type: "number" },
+                        created_date: { type: "string" },
+                        updated_by: { type: "number" },
+                        updated_date: { type: "string" },
+                        company_id: { type: "number" },
+                        department_name: { type: "string" },
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: {
+                extra: false,
+                operators: {
+                    string: {
+                        startswith: "Starts with",
+                        eq: "Is equal to",
+                        neq: "Is not equal to"
+                    }
+                }
+            },
+            pageable: {
+                refresh: true,
+                input: true,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                    data[i].company_id = "@company_id";
+
+
+                }
+            },
+
+            toolbar: [{ name: "create", text: "Add Designation" }],
+            columns: [
+            { field: "designation_name", title: "Name", id: "designation_id" },
+            { field: "designation_abbreviation", title: "Abbreviation" },
+
+    { field: "department_id", title: "Department", editor: departmentDropDownEditor, template: "#= department_name #", width: "150px" },
+            { field: "is_active", title: "Is Active" },
+            { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+
+
+
+
+
+        function departmentDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="department_name" data-value-field="department_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+                    autoBind: true,
+                    dataTextField: "department_name",
+                    dataValueField: "department_id",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllDepartments", "Department")",
+                                type: "GET"
+                            }
+                        }
+
+                    },
+                    optionLabel: "Select Department"
+                });
+        }
+        function departmentFilter(element) {
+            element.kendoDropDownList({
+                dataTextField: "department_name",
+                dataValueField: "department_id",
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllDepartments", "Department")"
+                        }
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+
+
+
+
+    });
+</script>
+<div id="kWindow"></div>
+
+

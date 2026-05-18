@@ -1,0 +1,262 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    <link href="~/Content/CSS/CustomStyle/CustomStyle.css" rel="stylesheet" />
+}
+
+@{
+    var userId = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+}
+
+
+<style>
+    tr:nth-child(even) {
+        background: #EDE7F6;
+        font-weight: bolder;
+    }
+
+    tr:nth-child(odd) {
+        background: #E0F7FA;
+        font-weight: bolder;
+    }
+</style>
+<h2></h2>
+<style>
+    .k-i-del {
+        background: transparent;
+        border: none;
+        background-image: url('../../Content/images/rejected2.png');
+        background-repeat: no-repeat;
+        background-size: 19px 18px !important;
+        height: 22px !important;
+        width: 15px !important;
+        border-radius: 12px;
+    }
+</style>
+<form id="frmrequisitonlist">
+    <div class="panel panel-success">
+        <div class="panel-heading" style="font-size:14px">Received List</div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="PurchaseOrderList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(function () {
+        $("#PurchaseOrderList").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetReceivedList", "Receiving")?user_id=@userId",
+                        type: "GET",
+                        dataType: "json",
+                        complete: function (a) {
+
+                            console.log(a);
+                        }
+
+                    }
+                }
+            },
+          
+            filterable: true,
+            resizable: true,
+            scrollable: true,
+            refreshable: true,
+            detailInit: detailInit,
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+            },
+            columns: [
+               
+                {
+                    field: "receive_code",
+                    title: "Receive Code",
+                    filterable: false,
+                    width: "120px"
+                },
+                {
+                    field: "po_master_id",
+                    title: "PO Number",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "90px"
+                }, {
+                    field: "lot_no",
+                    title: "Lot Number",
+                   
+                    width: "90px"
+                },
+
+
+                {
+                    field: "status",
+                    title: "Status",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "100px",
+                    attributes: { style: "text-align:center;" }
+                },
+
+                {
+                    field: "receive_date",
+                    title: "Receive Date",
+                   // template: "#= kendo.toString(kendo.parseDate(receive_date, 'yyyy-MM-dd'), 'MM/dd/yyyy') #",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "90px"
+                },
+
+
+            ]
+        });
+    });
+
+    function detailInit(e) {
+
+        $("<div class='details'/>").appendTo(e.detailCell).kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetReceivingDetails", "Receiving")",
+                    type: "GET",
+                    data: { receive_master_id: e.data.receive_master_id }
+                }
+
+            },
+            //filter:{field:"work_center_id",operator:"equals", value:e.data.work_center_id},
+            pageSize: 20
+
+        },
+            dataBound: function (e) {
+//                console.log("This",this);
+//                var grid = this;
+//               
+//                grid.tbody.find('tr').each(function () {
+//                    var dataItem = grid.dataItem(this);
+//                    if (dataItem == null) return;
+//
+//                    if (dataItem.status == "paused") {
+//                        $(this).css('color', "#ffa500");
+//                    }
+//
+//                    if (dataItem.status === "started") {
+//                        $(this).css('color', "#006400");
+//                    }
+//                    if (dataItem.status == "stopped") {
+//                        $(this).css('color', "#dc143c");
+//                       
+//                    }
+//
+//
+//                });
+            },
+        scrollable: false,
+        sortable: true,
+        pageable: true,
+
+        columns: [
+            {
+                field: "product_id",
+                title: "Machine Name",
+                template:"#=product_name#"
+
+            },
+            {
+                field: "uom_id",
+                title: "UOM Name",
+                template: "#=uom_name#"
+
+            },  {
+                field: "status",
+                title: "Status"
+             
+
+            }, {
+                field: "quantity",
+                title: "Quantity"
+                
+
+            },
+            {
+                title: "Action",
+                width: "300px",
+                
+            },
+        {
+            template: kendo.template($("#del-template").html()),
+            title: "Action",
+            width: "240px"
+        }
+        ]
+    });
+
+    }
+
+
+</script>
+<script id="del-template" type="text/x-kendo-template">
+    #if(status!="Checked"){#
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("AddToInventory","GRN")?receive_master_id=#=receive_master_id#&receive_details_id=#=receive_details_id#" class="k-button"><span class="k-icon k-edit"></span>Receive</a>
+    #}#
+
+
+
+
+</script>

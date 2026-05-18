@@ -1,0 +1,121 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+
+<h2>Meta information</h2>
+
+<div class="row">
+    <div class="panel panel-success">
+
+        <div class="panel-body">
+            <div id="grid"></div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+                jQuery(document).ready(function () {
+                    var dataSource = new kendo.data.DataSource({
+                        pageSize: 50,
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllMetaInformation", "Setup")",
+                                type: "GET"
+                            },
+                            update: {
+                                url: "@UrlConfig.Action("UpdateMetaInformation", "Setup")",
+                                type: "PUT",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: "@UrlConfig.Action("DeleteMetaInformation", "Setup")",
+                                type: "DELETE"
+                            },
+                            create: {
+                                url: "@UrlConfig.Action("InsertMetaInformation", "Setup")",
+                                type: "POST",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            }
+                        },
+                        //    code: "Ok",
+                        autoSync: false,
+                        schema: {
+
+
+                            model: {
+                                id: "meta_info_id",
+                                fields: {
+                                    meta_info_name: { type: "string", validation: { required: true } },
+                                    meta_info_category: { type: "string", validation: { required: true } },
+                             
+                                }
+
+                            }
+                        }
+
+                    });
+                    jQuery("#grid").kendoGrid({
+                        dataSource: dataSource,
+                        filterable: true,
+                        pageable: {
+                            refresh: true,
+                            input: true,
+                            pageSize: 20,
+                            numeric: false,
+                            pageSizes: [10, 20, 50]
+                        },
+                        sortable: true,
+                        groupable: true,
+                        resizable: true,
+
+                        toolbar: [
+                            {name: [ 'create']} ,{name: [ 'excel']},
+                            // For custom report Button in toolbar
+                            //{ template: "<input type='button' class='k-button k-button-icontext' id='ReportGen' value='Generate Report' />" }
+                        ],
+
+                        excel: {
+                            allPages: true,
+                            fileName: "Product Category List.xlsx"
+                        },
+                        columns: [
+                            { field: "meta_info_name", title: "Meta Info Name", width: "150px" },
+                            { field: "meta_info_category", title: "Meta Info Category", width: "150px" },
+
+
+
+                            { command: ["edit", "destroy"], title: "Action", width: "230px" }
+                        ],
+                        editable: "inline"
+
+                    });
+
+
+                    ///* start custom activation Dropdown Editor */
+
+
+                    ///* end custom activation Dropdown Editor */
+
+
+                });
+
+
+</script>
+

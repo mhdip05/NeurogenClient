@@ -1,0 +1,849 @@
+﻿@{
+    ViewBag.Title = "Doagnostic-Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var patientId = ViewBag.patientId;
+    var clientId = ViewBag.clientId;
+}
+@{
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+
+    string branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    string roleid = "";
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+}
+
+<style>
+    label {
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    #grid {
+        font-size: 12px;
+        height: 480px;
+    }
+
+
+</style>
+<script id="action-template" type="text/x-kendo-template">
+    <a style="font-size:12px; text-decoration: none;" onclick="ViewDiagnosticTest('#=diagnostic_lab_test_id#')" class="btn btn-primary">View</a>
+    <a style="font-size:12px; text-decoration: none;" onclick="Print('#=diagnostic_lab_test_id#')" class="btn btn-warning">Print</a>
+</script>
+<br />
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Diagnostic Test</h4>
+    </div>
+
+    <div class="panel-body" id="page_content">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="panel-body">
+                    <div id="grid"></div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!---Client Info-->
+                <div id="client_info" style="display: none;">
+                    <fieldset>
+                        <legend style="font-size: 17px;">Client Information</legend>
+                    </fieldset>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="client_id">Client ID</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_id" id="client_id" style="width: 100%;" readonly="readonly">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="client_name">Client Name</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_name" id="client_name" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="client_address">Address</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_address" id="client_address" style="width: 100%;" readonly="readonly">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="client_patient_name">Patient Name</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_patient_name" id="client_patient_name" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="client_phone_no">Mobile No</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_phone_no" id="client_phone_no" style="width: 100%;" readonly="readonly">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="client_email">Email</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="client_email" id="client_email" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                <!--End Client Info-->
+                <!---Patient Info -->
+                <div id="pateint_info">
+                    <fieldset>
+                        <legend style="font-size: 17px;">Patient Information</legend>
+                    </fieldset>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="full_name">Patient ID</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="pateintId" id="pateintId" style="width: 100%;" readonly="readonly">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="full_name">Patient Name</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="full_name" id="full_name" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="dob">Date of Birth</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="dob" id="dob" style="width: 100%;" readonly="readonly">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="patientAddress">Patient Address</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="patientAddress" id="patientAddress" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="phone_no">Mobile No</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="k-textbox" name="phone_no" id="phone_no" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <br />
+                <fieldset>
+                    <legend style="font-size: 17px;">Test Information</legend>
+                </fieldset>
+                <form id="Appoinemtninfo">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="test_type_category_id" class="control-label">Test Type Category</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="test_type_category_id" id="test_type_category_id" style="width: 100%;">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="test_name_id">Test Name</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="test_name_id" id="test_name_id" style="width: 100%;" />
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="price">Price</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="price" id="price" style="width: 100%;" readonly>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="test_date"> Date</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="test_date" id="test_date" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="adjustment_amount">Adjustment amount</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" min="0" class="form-control" value="0" name="adjustment_amount" id="adjustment_amount" style="width: 100%;">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="adjustment_criteria">Adjustment Criteria</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="adjustment_criteria" id="adjustment_criteria" required data-max-msg="Please Select Adjustment Criteria" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="payable_amount">Payable Amount</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="payable_amount" id="payable_amount" readonly>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="paid_amount">Paid amount</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="paid_amount" id="paid_amount">
+                        </div>
+
+
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="due_amount">Due Amount</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="due_amount" id="due_amount" readonly="readonly">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="paid_by">Payment Method</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="paid_by" id="paid_by" style="width: 100%;">
+                        </div>
+
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="reffered_by">Reffered By</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" type="text" name="reffered_by" id="reffered_by" style="width: 100%;">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="estimated_day">Estimated Day</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" type="text" name="estimated_day" id="estimated_day" style="width: 100%;" readonly>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="estimated_delivery">Estimated Delivery</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" type="text" name="estimated_delivery" id="estimated_delivery" style="width: 100%;" readonly>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="remarks">Remarks</label>
+                        </div>
+                        <div class="col-md-4">
+                            <textarea class="form-control rounded-0" id="remarks" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="reffered_by_name">Reffered by Name</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="reffered_by_name" id="reffered_by_name" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="clearfix"></div>
+            <hr />         
+            <div class="col-md-12" id="submitbtn">
+                <input type="button" class="btn btn-info" id="btnSubmit" value="Save Information"/>
+                <input type="button" class="btn btn-success" id="btnReset" value="Reset"/>
+            </div>           
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#test_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            dateInput: true,
+            value: new Date()
+        });
+
+        LoadAllCombobx();
+        UrlValidation();
+        GetPatientOrClientInfo();
+        GetPatientOrClientTestData();
+
+    });
+
+
+    $("#btnReset").click(function() {
+        $("#test_type_category_id").data("kendoComboBox").value("");
+        $("#test_name_id").data("kendoComboBox").value("");
+        $("#price").val("");
+        $("#test_date").val("");
+        $("#adjustment_amount").val("");
+        $("#adjustment_criteria").val("");
+        $("#payable_amount").val("");
+        $("#paid_amount").val("");
+        $("#due_amount").val("");
+        $("#paid_by").data("kendoComboBox").value("");
+        $("#reffered_by").data("kendoComboBox").value("");
+        $("#remarks").val("");
+        $("#btnSubmit").prop("disabled", false);
+        $("#estimated_delivery").val("");
+        $("#estimated_day").val("");
+        $("#btnSubmit").show();
+        Today();
+        GetPatientOrClientTestData();
+    });
+
+    function Today() {      
+        var dt = new Date();    
+        var dd = dt.getDate();
+        var mm = dt.getMonth() + 1;
+        var yyyy = dt.getFullYear();
+
+        if (mm < 10) {
+            mm = "0" + (dt.getMonth() + 1);
+        }
+        if (dd < 10) {
+            dd = "0" + dt.getDate();
+        }
+        var date_format = dd + '/' + mm + '/' + yyyy;
+        var test_date = $("#test_date").val(date_format);
+        return test_date;
+    }
+
+    function Print(diagnostic_lab_test_id) {
+        window.open("@Url.Action("GetDiagnosticTestInvoice","DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id, "_blank");
+    }
+
+    $("#reffered_by").on("change", function () {
+        $("#reffered_by_name").val($("#reffered_by").data("kendoComboBox").text());
+    });
+
+    function ViewDiagnosticTest(diagnostic_lab_test_id) {
+        $("#btnSubmit").prop("disabled", true);
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientDiagnosticTestDataById", "DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id,
+            success: function (e) {
+                $("#test_type_category_id").data("kendoComboBox").value(e.test_type_category_id);
+                $("#test_name_id").data("kendoComboBox").value(e.test_name_id);
+                $("#price").val(e.price);
+                $("#test_date").val(e.date);
+                $("#adjustment_amount").val(e.adjustment_amount);
+                $("#adjustment_criteria").data("kendoComboBox").value(e.adjustment_criteria);
+                $("#payable_amount").val(e.payable_amount);
+                $("#paid_amount").val(e.paid_amount);
+                $("#due_amount").val(e.due_amount);
+                $("#paid_by").data("kendoComboBox").value(e.payment_method_id);
+                $("#reffered_by").data("kendoComboBox").value(e.reffered_by);
+                $("#remarks").val(e.remarks);
+                $("#estimated_delivery").val(e.estimated_delivery_date);
+
+                var edd = e.estimated_delivery_date.split('/');
+                var td = e.date.split('/');
+
+                var estimated_day = parseInt(edd[0]) - parseInt(td[0]);
+                $("#estimated_day").val(estimated_day);
+            }
+        });
+    }
+
+    function GetPatientOrClientTestData() {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientDiagnosticTestData", "DiagNostic")?patientId=" + "@patientId",
+            success: function (e) {
+                LaodGrid();
+                $("#grid").data("kendoGrid").dataSource.data(e);
+            }
+        });
+    }
+
+    function LaodGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "diagnostic_lab_test_id",
+                    fields: {
+                        diagnostic_lab_test_id: { editable: false, nullable: true },
+                        test_name: { type: "string" },
+                        test_type_category: { type: "string" },
+                        patient_name: { type: "string" },
+                        status: { type: "string" },
+                        created_date: { type: "string" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            // groupable: true,
+            resizable: true,
+            scrollable: true,
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+            columns: [             
+                { field: "test_type_category", title: "Test Category" },
+                { field: "test_name", title: "Test " },
+                { field: "status", title: "Status" },
+                { field: "created_date", title: "Created Date" },
+
+                {
+                    title: "Action",
+                    template: kendo.template($("#action-template").html())
+
+                }
+            ]
+        });
+    }
+
+    function GetPatientOrClientInfo() {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientById", "Patient")",
+            data: {
+                patientId: "@patientId"
+            },
+            dataType: "json",
+            success: function (data) {
+                //console.log(data);
+                if (data !== null) {
+                    $("#full_name").val(data.full_name.trim());
+                    $("#pateintId").val(data.patient_id);
+                    $("#patientAddress").val(data.address.trim());
+                    $("#dob").val(data.dob);
+                    $("#phone_no").val(data.phone_no);
+                }
+            }
+        });
+    }
+
+    function UrlValidation() {
+
+        var patientId = "@patientId";
+        var clientId = "@clientId";
+
+        if (patientId > 0 && clientId > 0) {
+            swal("Warning", "PatientId And ClientId Input Together Is Not Allowed", "warning");
+            $("#page_content").hide();
+            return;
+        }
+
+        if (patientId == 0 && clientId == 0) {
+            swal("Warning", "Both PatientId And ClientId 0 Is Not Allowed", "warning");
+            $("#page_content").hide();
+            return;
+        }
+
+        if (patientId < 0 || clientId < 0) {
+            swal("Warning", "Both Patient  Or Client Id's Negative Input Is Not Allowed", "warning");
+            $("#page_content").hide();
+            return;
+        }
+
+        if (patientId > 0) {
+            $("#client_info").hide();
+            $("#patient_info").show();
+        }
+
+        if (clientId > 0) {
+            $("#client_info").show();
+            $("#patient_info").hide();
+        }
+
+    }
+
+    function LoadAllCombobx() {
+        jQuery("#test_type_category_id").kendoComboBox({
+            placeholder: "Select Category...",
+            dataTextField: "test_type_category_name",
+            dataValueField: "test_type_category_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllTestTypeCategory", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        jQuery("#test_name_id").kendoComboBox({
+            cascadeFrom: "test_type_category_id",
+            placeholder: "Select Test Name...",
+            dataTextField: "test_type_name",
+            dataValueField: "test_name_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetTestNameByTestCategory", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        $("#test_type_category_id").change(function () {
+            $("#price").val("");
+            $("#payable_amount").val("");
+            $("#paid_amount").val("");
+            $("#due_amount").val("");
+            $("#estimated_delivery").val("");
+            $("#estimated_day").val("");
+        });
+
+        $("#test_name_id").change(function () {
+
+            var test_id = $(this).val();
+
+            $.ajax({
+                type: "Get",
+                url: "@UrlConfig.Action("GetTestPriceAndDayCount", "DiagNostic")?test_id=" + test_id,
+                success: function (data) {
+                    $("#price").val(data.price);
+                    $("#payable_amount").val(data.price);
+                    $("#paid_amount").val(data.price);
+                    $("#due_amount").val(0);
+                    $("#estimated_day").val(data.estimated_day);
+
+                    var test_delivery_date = $("#test_date").val();
+                    var split_test_delivery_date = test_delivery_date.split('/');
+                    var dt = new Date(split_test_delivery_date[1] + "/" + split_test_delivery_date[0] + "/" + split_test_delivery_date[2]);
+                    var daysToAdd = parseInt(data.estimated_day);
+
+                    dt.setDate(dt.getDate() + daysToAdd);
+
+                    var dd = dt.getDate();
+                    var mm = dt.getMonth() + 1;
+                    var yyyy = dt.getFullYear();
+
+                    if (mm < 10) {
+                        mm = "0" + (dt.getMonth() + 1);
+                    }
+
+                    if (dd < 10) {
+                        dd = "0" + dt.getDate();
+                    }
+
+                    var estimated_date = dd + '/' + mm + '/' + yyyy;
+
+                    $("#estimated_delivery").val(estimated_date);
+
+
+                }
+            });
+        });
+
+   
+        $("#adjustment_criteria").kendoComboBox({
+            placeholder: "-- Select --",
+            dataTextField: "adjustment_criteria_value",
+            dataValueField: "adjustment_criteria",
+            dataSource: [
+                { adjustment_criteria: "Percentage", adjustment_criteria_value: "Percentage" },
+                { adjustment_criteria: "Amount", adjustment_criteria_value: "Amount" }
+            ]
+        }).data("kendoComboBox").value("Percentage");
+
+        $("#reffered_by").kendoComboBox({
+            dataTextField: "emp_firstname",
+            dataValueField: "emp_id",
+            enable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEmployeesbyBranch", "Employee")?company_id=@company_id" + "&branch_id=@branchId" + "&role_id=@roleid",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+
+
+        $("#paid_by").kendoComboBox({
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            // enable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@company_id",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+        return true;
+    }
+
+    $("#test_date").change(function() {
+        var estimated_day = $("#estimated_day").val();
+        var test_delivery_date = $(this).val();
+
+        if (estimated_day === "") {
+            swal("warning", "No Estimated Day, Please Select Test Type Category and Test Name First, Then Change The Date", "warning");
+            return;
+        }
+    
+        var split_test_delivery_date = test_delivery_date.split('/');
+        var dt = new Date(split_test_delivery_date[1] + "/" + split_test_delivery_date[0] + "/" + split_test_delivery_date[2]);
+        var daysToAdd = parseInt(estimated_day);
+
+        dt.setDate(dt.getDate() + daysToAdd);
+
+        var dd = dt.getDate();
+        var mm = dt.getMonth() + 1;
+        var yyyy = dt.getFullYear();
+
+        if (mm < 10) {
+            mm = "0" + (dt.getMonth() + 1);
+        }
+
+        if (dd < 10) {
+            dd = "0" + dt.getDate();
+        }
+
+        var estimated_date = dd + '/' + mm + '/' + yyyy;
+
+        $("#estimated_delivery").val(estimated_date);
+   
+
+    });
+
+    $("#adjustment_amount").keyup(function () {
+        var adjustment_criteria = $("#adjustment_criteria").data("kendoComboBox").value();
+        var price = parseFloat($("#price").val());
+        var adjustment_amount = $(this).val();
+
+        if (adjustment_criteria === "Percentage") {
+
+            if (adjustment_amount > 100) {
+                alert("Adujstment Percentage Cannot Greater Than 100");
+                $(this).val(0);
+                $("#payable_amount").val(0);
+                $("#paid_amount").val(0);
+                $("#due_amount").val(0);
+                return;
+            }
+
+            var percentage = (price * adjustment_amount) / 100;
+            var payable_percentage = $("#payable_amount").val(price - percentage);
+            var paid_amount_percentage = $("#paid_amount").val($("#payable_amount").val());
+            var get_payable_amount_percentage = $("#payable_amount").val();
+            // console.log(due_amount_percentage);
+
+        } else if (adjustment_criteria === "Amount") {
+            if (adjustment_amount > price) {
+                alert("Adujstment Amount Cannot Greater Than Price");
+                $(this).val(0);
+                $("#payable_amount").val("");
+                $("#paid_amount").val(0);
+                $("#due_amount").val(0);
+                return;
+            }
+            var payable_amount = $("#payable_amount").val(price - adjustment_amount);
+            var paid_amount = $("#paid_amount").val($("#payable_amount").val());
+        }
+
+        var due_amount = ($("#payable_amount").val() - $("#paid_amount").val());
+
+        if (adjustment_amount === "" || adjustment_amount === 0) {
+            $("#due_amount").val(0);
+        } else {
+            $("#due_amount").val(due_amount);
+        }
+
+        //console.log(due_amount);
+    });
+
+    $("#adjustment_criteria").change(function () {
+        $("#adjustment_amount").val(0);
+        $("#payable_amount").val($("#price").val());
+        $("#paid_amount").val($("#price").val());
+    });
+
+    $("#paid_amount").keyup(function () {
+        var paid_amount = parseInt($(this).val());
+        var payable_amount = parseInt($("#payable_amount").val());
+
+        if (payable_amount < paid_amount) {
+            alert("Paid Amount Can Not Be Greater Than Payable Amount");
+            $(this).val("");
+            return;
+        }
+        $("#due_amount").val(payable_amount - paid_amount);
+    });
+
+
+    $("#btnSubmit").click(function () {
+        var test_type_category_id = $("#test_type_category_id").data("kendoComboBox").value();
+        var test_name_id = $("#test_name_id").data("kendoComboBox").value();
+        var price = $("#price").val();
+        var test_date = $("#test_date").val();
+        var adjustment_amount = $("#adjustment_amount").val();
+        var adjustment_criteria = $("#adjustment_criteria").val();
+        var payable_amount = $("#payable_amount").val();
+        var paid_amount = $("#paid_amount").val();
+        var due_amount = $("#due_amount").val();
+        var payment_method_id = $("#paid_by").data("kendoComboBox").value();
+        var reffered_by = $("#reffered_by").data("kendoComboBox").value();
+        var remarks = $("#remarks").val();
+        var patient_id = "@patientId";
+        var client_id = "@clientId";
+        var estimated_delivery_date = $("#estimated_delivery").val();
+        var referred_by_name = $("#reffered_by_name").val();
+
+        if (adjustment_amount === "") {
+            adjustment_amount = 0;
+        }
+
+        if (test_type_category_id === "") {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select Test Type Category"
+            });
+            return false;
+        }
+        if (test_name_id === "") {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select Test Name"
+            });
+            return false;
+        }
+        if (test_date === "" || test_date === "day/month/year") {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Set Specific Date To Delivery For Calucalting Estimated Delivery Date"
+            });
+            return false;
+        }
+
+        if (payment_method_id === "") {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select Payment Method"
+            });
+            return false;
+        }
+
+        if (reffered_by === "") {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select Reffered By"
+            });
+            return false;
+        }
+
+        var data = {
+            test_type_category_id: test_type_category_id,
+            test_name_id: test_name_id,
+            price: price,
+            date: test_date,
+            adjustment_amount: adjustment_amount,
+            adjustment_criteria: adjustment_criteria,
+            payable_amount: payable_amount,
+            paid_amount: paid_amount,
+            due_amount: due_amount,
+            payment_method_id: payment_method_id,
+            referred_by: reffered_by,
+            referred_by_name: referred_by_name,
+            remarks: remarks,
+            patient_id: patient_id,
+            client_id: client_id,
+            estimated_delivery_date : estimated_delivery_date,
+            created_by: "@userId",
+
+        }
+
+        //console.log(data);
+
+        //return;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveDiagnosticTestData", "DiagNostic")",
+            data: data,
+            dataType: "json",
+            success: function (e) {               
+                swal("success", "Data Saved Successfully", "success");
+                GetPatientOrClientTestData();
+                $("#btnSubmit").hide();
+
+            }
+
+        });
+    });
+</script>
+

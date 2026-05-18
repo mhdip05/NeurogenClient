@@ -1,0 +1,480 @@
+﻿@{
+    ViewBag.Title = "TransactionHistoryIN";
+
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<style>
+    .k-grid {
+        font-size: 11px;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Inventory IN History</h4>
+    </div>
+    <div class="panel-body">
+        <form id="frminventoryjournalo">
+            <div class="panel panel-success">
+                <div class="panel-heading">Search History</div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="col-md-2">
+                                <label for="transaction_date_from">Start date&nbsp;</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input id="transaction_date_from" name="transaction_date_from" />
+                            </div>
+                            <div class="col-md-2"></div>
+                            <div class="col-md-2">
+                                <label for="transaction_date_to">End Date&nbsp;</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input id="transaction_date_to" name="transaction_date_to" />
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="col-md-2">
+                                <label for="product_category_id">Product Category&nbsp;</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input id="product_category_id" name="product_category_id" />
+                            </div>
+                            <div class="col-md-2"></div>
+                            <div class="col-md-2">
+                                <label for="product_id">Product Name&nbsp;</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input id="product_id" name="product_id" />
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-2"><input type="button" class="k-button" id="InventoryHistorySearch" value="Search" /></div>
+                    </div>
+                </div>
+                <br />
+                <div class="row"><div class="col-md-12"><div id="grid"></div></div></div>
+            </div>
+        </form>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="requisitionGrid"></div>
+            </div>
+        </div><br>
+    </div>
+</div>
+<script>
+
+
+    $("#transaction_date_to").change(function () {
+        var start_date = $("#transaction_date_from").val();
+        var end_date = $(this).val();
+
+        if (start_date == "") {
+            alert("Please Select Start Date");
+            $(this).val("");
+
+        } else {
+            $("#requisitionGrid").kendoGrid({
+                pageSize: 20,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetRequsitionHistoryInByEndDate", "Requisition")?branch_id=@branchId" + "&start_date=" + start_date + "&end_date=" + end_date,
+                        type: "GET"
+                    }
+                },
+
+                schema: {
+                    model: {
+                        id: "requisition_details_id",
+                        fields: {
+                            requisition_details_id: { type: "number", editable: true },
+                            product_name: { type: "string" },
+                            product_category_name: { type: "string" },
+                            supplier_name: { type: "string" },
+                            uom_name: { type: "string" },
+                            quantity: { type: "number" },
+                            unti_price: { type: "number" },
+                            line_total: { type: "number" },
+                            extra_requisition_comment: { type: "string" },
+                            extra_requistion_remarks: { type: "string" },
+                            purpose: { type: "string" },
+                            total_out: { type: "number" },
+                            balance: { type: "number" },
+                            create_date: { type: "date" },
+                            approved_date: { type: "date" },
+                            // requisition_type: { type: "string" },
+                            // manufacture_order_id: { type: "string" },
+                            branch_name: { type: "string" },
+                            stock_limit: { type: "number" },
+                            lot_no: { type: "number" },
+                            warehouse_name: { type: "string" },
+
+
+
+                        }
+                    }
+                }
+            },
+                save: function (data) {
+      
+                },
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            toolbar: ['excel'],
+
+            //toolbar: [{ name: "create", text: "Add Requisition" }],
+            columns: [
+                { field: "product_category_name", title: "Product Category", width: 100 },
+                { field: "product_name", title: "Product Name", width: 100 },
+                { field: "branch_name", title: "Branch Name", width: 100 },
+                { field: "warehouse_name", title: "Ware House Name", width: 100 },
+                //{ field: "supplier_name", title: "Supplier Name", width: 100 },
+                { field: "quantity", title: "Quantity", width: 100 },
+                { field: "total_out", title: "Total Out", width: 100 },
+                { field: "balance", title: "Balance", width: 100 },
+                { field: "stock_limit", title: "Stock Limit", width: 100 },
+                { field: "lot_no", title: "LOT NO", width: 100 },
+                { field: "uom_name", title: "Product Unit Name", width: 100 },
+                { field: "purpose", title: "Purpose", width: 100 },
+                { field: "create_date", title: "Create Date", width: 100 },
+                { field: "approved_date", title: "Approve Date", width: 100 },
+
+
+            ],
+            editable: "inline"
+        });
+    }
+
+
+    });
+
+
+    //get data by start date
+    $("#transaction_date_from").change(function () {
+        var start_date = $(this).val();
+
+        $("#requisitionGrid").kendoGrid({
+            pageSize: 20,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetRequsitionHistoryInByStartDate", "Requisition")?branch_id=@branchId" + "&start_date=" + start_date,
+                    type: "GET"
+                },
+            },
+
+            schema: {
+                model: {
+                    id: "requisition_details_id",
+                    fields: {
+                        requisition_details_id: { type: "number", editable: true },
+                        product_name: { type: "string" },
+                        product_category_name: { type: "string" },
+                        supplier_name: { type: "string" },
+                        uom_name: { type: "string" },
+                        quantity: { type: "number" },
+                        unti_price: { type: "number" },
+                        line_total: { type: "number" },
+                        extra_requisition_comment: { type: "string" },
+                        extra_requistion_remarks: { type: "string" },
+                        purpose: { type: "string" },
+                        total_out: { type: "number" },
+                        balance: { type: "number" },
+                        create_date: { type: "date" },
+                        approved_date: { type: "date" },
+                        // requisition_type: { type: "string" },
+                        // manufacture_order_id: { type: "string" },
+                        branch_name: { type: "string" },
+                        stock_limit: { type: "number" },
+                        lot_no: { type: "number" },
+                        warehouse_name: { type: "string" },
+
+
+
+                    }
+                }
+            }
+        },
+            save: function (data) {
+
+                //                    var line_total = data.model.unit_price * data.model.quantity * data.model.conversion_amount;
+                //                    data.model.line_total = line_total;
+
+                /// data.model.devided_value;
+                //console.log();
+
+            },
+        filterable: true,
+        pageable: {
+            refresh: true,
+            input: true,
+            pageSize: 20,
+            numeric: false,
+            pageSizes: [10, 20, 50]
+        },
+        sortable: true,
+        groupable: true,
+        resizable: true,
+        toolbar: ['excel'],
+
+        //toolbar: [{ name: "create", text: "Add Requisition" }],
+        columns: [
+            { field: "product_category_name", title: "Product Category", width: 100 },
+            { field: "product_name", title: "Product Name", width: 100 },
+            { field: "branch_name", title: "Branch Name", width: 100 },
+            { field: "warehouse_name", title: "Ware House Name", width: 100 },
+            //{ field: "supplier_name", title: "Supplier Name", width: 100 },
+            { field: "quantity", title: "Quantity", width: 100 },
+            { field: "total_out", title: "Total Out", width: 100 },
+            { field: "balance", title: "Balance", width: 100 },
+            { field: "stock_limit", title: "Stock Limit", width: 100 },
+            { field: "lot_no", title: "LOT NO", width: 100 },
+            { field: "uom_name", title: "Product Unit Name", width: 100 },
+            { field: "purpose", title: "Purpose", width: 100 },
+            { field: "create_date", title: "Create Date", width: 100 },
+            { field: "approved_date", title: "Approve Date", width: 100 },
+
+
+        ],
+        editable: "inline"
+    });
+
+    });
+
+
+    $("#transaction_date_to,#transaction_date_from").kendoDatePicker({
+        format: "yyyy-MM-dd",
+        //value: new Date(),
+        animation: {
+            close: {
+                effects: "fadeOut zoom:out",
+                duration: 150
+            },
+            open: {
+                effects: "fadeIn zoom:in",
+                duration: 150
+            }
+        }
+    });
+
+    $("#product_category_id").kendoComboBox({
+        placeholder: "------ Select Product Category ------",
+        dataTextField: "product_category_name",
+        dataValueField: "product_category_id",
+        dataSource: {
+            type: "GET",
+            serverFiltering: true,
+            transport: {
+                read: "@UrlConfig.Action("GetAllProductCategoryByType", "Product")"
+            }
+        }
+    });
+
+
+
+    $('#product_category_id').change(function () {
+        var pcid = $('#product_category_id').val();
+        cascadepc(pcid);
+    });
+
+    function cascadepc(pcid) {
+        $("#product_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "pcid",
+            placeholder: "------ Select Product  ------",
+            dataTextField: "product_name",
+            dataValueField: "product_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetProductFromProductCategory", "Product")?pcid=" + pcid,
+                        type: "GET"
+                    }
+                }
+            }
+        });
+    }
+
+    $("#product_id").kendoComboBox({
+        placeholder: "------ Select Product------"
+    });
+
+
+    //        $("#product_id").kendoComboBox({
+    //            placeholder: "------ Select Product ------",
+    //            cascadeFrom: "pcid",
+    //            dataTextField: "product_name",
+    //            dataValueField: "product_id",
+    //            dataSource: {
+    //                type: "GET",
+    //                serverFiltering: true,
+    //                transport: {
+    //                    read: "@UrlConfig.Action("getProductByBranch", "Requisition")?branch_id=@branchId"
+    //                }
+    //            }
+    //        }).data("kendoComboBox");
+
+    //    $("#warehouse_id").kendoComboBox({
+    //        autoBind: false,
+    //        cascadeFrom: "branch_id",
+    //        placeholder: "------ Select Warehouse  ------",
+    //        dataTextField: "warehouse_name",
+    //        dataValueField: "warehouse_id"
+    //    });
+
+    $(document).ready(function () {
+
+        $("#InventoryHistorySearch").click(function () {
+
+            var productid = $("#product_id").val();
+
+            if (productid == "" || productid == null) productid = 0;
+            //            if (from_date == "" || from_date == null) from_date = 0;
+            //            if (to_date == "" || to_date == null) to_date = 0;
+
+
+            $("#requisitionGrid").kendoGrid({
+                pageSize: 20,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetRequsitionHistoryIn", "Requisition")?branch_id=@branchId" + "&product_id=" + productid,
+                            type: "GET"
+                        },
+
+                    },
+
+                    schema: {
+                        model: {
+                            id: "requisition_details_id",
+                            fields: {
+                                requisition_details_id: { type: "number", editable: true },
+                                product_name: { type: "string" },
+                                product_category_name: { type: "string" },
+                                supplier_name: { type: "string" },
+                                product_unit_name: { type: "string" },
+                                quantity: { type: "number" },
+                                unti_price: { type: "number" },
+                                line_total: { type: "number" },
+                                extra_requisition_comment: { type: "string" },
+                                extra_requistion_remarks: { type: "string" },
+                                purpose: { type: "string" },
+                                total_in: { type: "number" },
+                                balance: { type: "number" },
+                                create_date: { type: "date" },
+                                approved_date: { type: "date" },
+                                // requisition_type: { type: "string" },
+                                // manufacture_order_id: { type: "string" },
+                                branch_name: { type: "string" },
+                                stock_limit: { type: "number" },
+                                lot_no: { type: "number" },
+                                warehouse_name: { type: "string" },
+
+
+                            }
+                        }
+                    }
+                },
+                save: function (data) {
+
+                    //                    var line_total = data.model.unit_price * data.model.quantity * data.model.conversion_amount;
+                    //                    data.model.line_total = line_total;
+
+                    /// data.model.devided_value;
+                    //console.log();
+
+                },
+                filterable: true,
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                groupable: true,
+                resizable: true,
+                toolbar: ['excel'],
+                //toolbar: [{ name: "create", text: "Add Requisition" }],
+                columns: [
+                      { field: "product_category_name", title: "Product Category", width: 100 },
+                      { field: "product_name", title: "Product Name", width: 100 },
+                      { field: "branch_name", title: "Branch Name", width: 100 },
+                      { field: "warehouse_name", title: "Ware House Name", width: 100 },
+                      //{ field: "supplier_name", title: "Supplier Name", width: 100 },
+                      { field: "quantity", title: "Quantity", width: 100 },
+                      { field: "total_in", title: "Total IN", width: 100 },
+                      { field: "balance", title: "Balance", width: 100 },
+                      { field: "stock_limit", title: "Stock Limit", width: 100 },
+                      { field: "lot_no", title: "LOT NO", width: 100 },
+                      { field: "product_unit_name", title: "Product Unit Name", width: 100 },
+                      { field: "purpose", title: "Purpose", width: 100 },
+                      { field: "create_date", title: "Create Date", width: 100 },
+                      { field: "approved_date", title: "Approve Date", width: 100 }
+
+
+                ],
+                editable: "inline"
+            });
+        });
+
+    });
+
+</script>
+
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+
+
+</script>
+
+
+
+
+

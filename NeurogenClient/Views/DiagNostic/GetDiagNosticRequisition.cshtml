@@ -1,0 +1,250 @@
+﻿@{
+    ViewBag.Title = "Requisition For DiagNostic Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+
+}
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Requisition List For Diagnostic Test</h4>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="grid" style="font-size: 12px;"></div>
+            </div>
+
+            <input type="hidden" id="requisition_details_id"/>
+            <input type="hidden" id="requisition_master_id"/>
+            <input type="hidden" id="product_id" />
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="my_modal" role="dialog">
+    <div class="modal-dialog" style="width: 650px; height: 500px;">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h5 class="modal-title">Ready To Approve Requisition</h5>
+            </div>
+            <div class="modal-body" id="requisition_grid_html">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="current_stock">Current Stock<small class="req"> </small></label>
+                        <input id="current_stock" name="current_stock" class="k-textbox" placeholder="" type="text" value="" style="width: 100%;" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="requisition_quantity">Requisition Qty<small class="req"> </small></label>
+                        <input id="requisition_quantity" name="requisition_quantity" placeholder="" class="k-textbox" type="text" value="" style="width: 100%;" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning" id="proceed_requisition">Proceed</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" id="close_modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+
+    $(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetDiagNosticTestRequisition", "DiagNostic")",
+                    type: "GET"
+                },
+              
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+                 
+                },
+
+                model: {
+                    id: "requisition_master_id",
+                    fields: {
+                        requisition_master_id: {type : "number"},
+                        requisition_by: {type: "string"},
+                        purpose: { type: "string" },
+                        diagnostic_lab_test_id: { type: "number" },
+                        status: { type: "string", validation: { required: true } },
+                        created_date: { type: "string", editable: false },
+                        approve_date: { type: "string", editable: false },
+                        approve_by: { type: "string", editable: false }
+                    }
+                }
+            }
+        });
+
+
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            detailInit: detailInit,
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            columns: [
+                { field: "requisition_master_id", title: "Requisition No" },
+                { field: "requisition_by", title: "Requisition By" },
+                { field: "purpose", title: "Purpose" },
+                { field: "diagnostic_lab_test_id", title: "Lab Test Id" },
+                { field: "status", title: "Status"},
+                { field: "created_date", title: "Created Date"},
+                { field: "approve_by", title: "Approve By" },
+                { field: "approve_date", title: "Approve Date" }
+                
+            ],
+            editable: "inline"
+        });
+    });
+
+    
+    function detailInit(e) {
+        //console.log(e.data.diagnostic_test_master_id);
+        $("<div/>").appendTo(e.detailCell).kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetDiagNosticTestRequisitionDetails", "DiagNostic")?requisition_master_id=" + e.data.requisition_master_id,
+                    type: "GET"
+                },       
+        },
+            model: {
+                id: "requisition_details_id",
+            fields: {
+                requisition_details_id: { editable: false, nullable: true },
+                requisition_master_id: { editable: false, nullable: true },
+                product_name: { type: "string", editable: true },             
+                requisition_quantity: { type: "number", editable: true },
+                uom_name: { type: "string", editable: true },
+                current_stock: { type: "number", editable: true },
+                status : {type: "string"}
+
+            },
+                    }
+    },
+
+    scrollable: false,
+        sortable: true,
+    pageable: true,
+    dataBound: function () {
+    },
+    columns: [
+        { field: "product_name", title: "Medical Equipment" },
+        { field: "current_stock", title: "Current Stock" },
+         { field: "uom_name", title: "UOM Name" },
+        { field: "requisition_quantity", title: "Requisition Quantity" },
+         { field: "status", title: "Status" },
+       
+        	   {
+        	       title: "Action",
+        	       width: "150px",
+        	       template: kendo.template($("#action-template").html())
+        	   }
+    ],
+        editable: "inline"
+    });
+    }
+
+    function Proceed(requisition_master_id, requisition_details_id, current_stock, requisition_quantity, product_id) {
+        $("#requisition_details_id").val(requisition_details_id);
+        $("#requisition_master_id").val(requisition_master_id);
+        $("#current_stock").val(current_stock);
+        $("#requisition_quantity").val(requisition_quantity);
+        $("#product_id").val(product_id);
+    
+    }
+
+    $("#proceed_requisition").click(function() {
+        var requisition_details_id = $("#requisition_details_id").val();
+        var requisition_master_id = $("#requisition_master_id").val();
+        var current_stock =  parseFloat($("#current_stock").val());
+        var requisition_quantity = parseFloat($("#requisition_quantity").val());
+        var product_id = $("#product_id").val();
+
+        if (requisition_quantity > current_stock) {
+            swal("Warning!!!", "Low Current Stock Than Requisition Quantity", "warning");
+            return;
+        }
+
+        if (current_stock === 0) {
+            swal("Warning!!!", "Current Stock 0, Please Increase Stock", "warning");
+            return;
+        }
+
+        var data = 
+        {
+            requisition_details_id: requisition_details_id,
+            requisition_master_id: requisition_master_id,
+            current_stock: current_stock,
+            requisition_quantity: requisition_quantity,
+            product_id: product_id
+        }
+
+        console.log(data);
+        //return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("DiagnosticApproveRequisition", "DiagNostic")",
+            data: data,
+        dataType: "json",
+        success: function (e) {
+          if (e.output === "success") {
+              swal("success", e.msg, "success");
+              $("#grid").data("kendoGrid").dataSource.read();
+              return;
+          }
+        }
+    });
+
+    });
+
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    #if(status=="Created"){#
+        <button type="button" class="btn btn-success" onclick="Proceed('#=requisition_master_id#', '#=requisition_details_id#', '#=current_stock#', '#=requisition_quantity#','#=product_id#')" data-toggle="modal" data-target="\#my_modal">Approve</button>
+    #}#
+</script>

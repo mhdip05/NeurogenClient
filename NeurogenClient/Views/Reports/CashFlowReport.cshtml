@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "Cash Flow Report";
+    //Layout = "~/Views/Shared/_WebLayout.cshtml";
+
+    string userId = "";
+    string company_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Cash Flow Report By Date</h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-1">
+                <label for="cash_flow_to_date">From Date</label>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="cash_flow_to_date" id="cash_flow_to_date" style="width: 100%;">
+            </div>
+
+            <div class="col-md-1">
+            </div>
+
+            <div class="col-md-1">
+                <label for="cash_flow_from_date">To Date</label>
+            </div>
+
+            <div class="col-md-2">
+                <input type="text" name="cash_flow_from_date" id="cash_flow_from_date" style="width: 100%;">
+            </div>
+
+            <div class="col-md-1">
+
+            </div>
+
+            <div class="col-md-2">
+                <input type="button" class="k-button" id="btnSubmit" value="Search" />
+            </div>
+        </div><hr />
+
+        <div class="row">
+            <div id="grid"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    $("#cash_flow_to_date").kendoDatePicker({
+        format: "dd/MM/yyyy",
+        dateInput: true
+    });
+
+    $("#cash_flow_from_date").kendoDatePicker({
+        format: "dd/MM/yyyy",
+        dateInput: true,
+
+    });
+
+
+    $("#btnSubmit").click(function () {
+        var from_date = $("#cash_flow_to_date").val();
+        var to_date = $("#cash_flow_from_date").val();
+
+        //var url = "@Url.Action("CashFlowInvoice", "Reports")?from_date=" + from_date + "&to_date=" + to_date;
+        //window.location.replace(url);
+
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetCashFlowReport", "Reports")?from_date=" + from_date + "&to_date=" + to_date,
+                    type: "GET"
+                }   
+            },
+            //autoSync: false,
+            schema: {
+
+                model: {
+                    id: "appoinment_id",
+                    fields: {
+                        appoinment_id: { editable: false, nullable: true },
+                        total_charge: { type: "number" },
+                        paid_amount: { type: "number" },
+                        due_amount: { type: "number" },
+                      
+
+                    }
+
+                }
+            }
+
+        });
+
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            scrollable: true,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            columns: [
+                { field: "total_charge", title: "Total Charge", id: "emp_firstname", width: "150px" },
+                { field: "paid_amount", title: "Paid Amount", width: "150px" },
+                { field: "due_amount", title: "Due Amout", width: "150px" },
+//                {
+//                    title: "Action", width: "60px",
+//                    template: kendo.template($("#details-template").html())
+//                }
+            ],
+
+           // editable: "inline"
+        });
+
+    });
+
+
+</script>

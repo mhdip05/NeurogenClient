@@ -1,0 +1,223 @@
+﻿@{
+    ViewBag.Title = "Product Category Branch Mapping";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<h2></h2>
+
+
+<style>
+    .k-textbox {
+        height: 24px !important;
+    }
+
+    .legend-hr {
+        margin: 0 0 10px 0;
+    }
+</style>
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Product Category and Branch Mapping</h3>
+    </div>
+
+    <div class="panel-body">
+
+        <div class="row">
+
+            <br />
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="branch_id">Select Branch</label>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="branch" id="branch_id" style="width: 100%;">
+                </div>
+
+                <div class="col-md-3">
+                    <input type="hidden" name="branch" id="branch_id_value" style="width: 100%;">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="clearfix"></div>
+        <br />
+        <br />
+
+        <div style="border: 1px solid #72AF46; min-height: 200px;" class="col-md-12">
+            <h5 style="text-align: center;">Product Category</h5>
+            <div id="valueCheck1"></div>
+            <div id="chkboxdata"></div>
+            <hr style="margin-top: -2px;" />
+
+        </div>
+        <div class="clearfix"></div>
+        <br />
+        <br />
+        <div class="row">
+            <div class="col-md-2">
+                <input type="button" id="AddmapData" value="Save" class="btn btn-success">
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    $("#branch_id").kendoComboBox({
+        placeholder: "Select Branch",
+        dataTextField: "branch_name",
+        dataValueField: "branch_id",
+        dataSource: {
+            transport: {
+                read: {
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetAllBranchesForManufactures", "Branch")?company_id=@companyId"
+                }
+            }
+        },
+        filter: "contains",
+        autoBind: false,
+        suggest: true,
+        //index: 3
+    });
+
+
+
+    $.ajax({
+        type: 'GET',
+        url: "@UrlConfig.Action("GetAllProductCategoryForBranchMap", "ProductCategories")?company_id=@companyId",
+        success: function (response) {
+            var checkBoxHtml = "";
+            $("#valueCheck1").html('');
+            var i = 0;
+            var letter = "A";
+            checkBoxHtml += '<div class="col-md-12" style="100%">';
+            $(response).each(function (index, obj) {
+                i += 1;
+                str = "test_run_" + obj.product_category_id;
+                result = str.replace(/\s/g, '');
+                var initial = obj.product_category_name.substring(0, 1);
+                if (letter != initial) {
+                    checkBoxHtml += '<div class="clearfix"></div><p style="text-align:center; background-color:#ddd; font-size:14px; color:red">' + initial + '</p><div class="clearfix"></div>';
+                    letter = initial;
+                }
+                checkBoxHtml += '<div class="col-md-2" style="">';
+                checkBoxHtml += '<input class="case1 product_categories" style="margin-bottom: 3%" type="checkbox" name="page_name[]" product_category_id="' + obj.product_category_id + '" id="pc_id_' + obj.product_category_id + '">&nbsp;&nbsp;<span style="color:black; font-weight:bold;">' + obj.product_category_name + '</span>';
+                checkBoxHtml += '<div class="col-md-12" id="' + result + '" style=""></div>';
+                checkBoxHtml += '</div>';
+            });
+            checkBoxHtml += '</div>';
+            $("#valueCheck1").html(checkBoxHtml);
+        }
+    });
+
+
+    $("#branch_id").change(function () {
+        var selected = $("#branch_id").data('kendoComboBox').dataItem();
+        var br = selected.branch_id;
+        $("#branch_id_value").val(br);
+        var selectedBranch = selected.branch_id;
+        $('input:checkbox').removeAttr('checked');
+        $('input:checkbox').removeAttr('disabled');
+        $.ajax({
+            type: 'GET',
+            url: "@UrlConfig.Action("GetProductCategoryByBranch", "ProductCategories")?branch_id=" + br,
+            success: function (response) {
+                console.log(response);
+                $.each(response, function (key, obj) {
+                    if (obj.branch_id == selectedBranch) {
+                        $("#pc_id_" + obj.product_category_id).prop('checked', true);
+                    }
+                    //                    else
+                    //                    {
+                    //                        $("#pc_id_" + obj.product_category_id).prop('disabled', true);
+                    //                    }
+
+
+                    //                    if (obj.process_id == "undefined") {
+                    //
+                    //                    } else {
+                    //                        $("#" + obj.product_id_fg + "_" + obj.process_id).prop('checked', true);
+                    //                    }
+                });
+            }
+        });
+    });
+
+</script>
+@*// Save Mapping*@
+<script type="text/javascript">
+    $("#AddmapData").click(function () {
+
+        var bid = $("#branch_id_value").val();
+
+        if (bid == "") {
+            swal("", "Please Select Branch", "error");
+            return;
+        }
+
+        var productCategories = [];
+        var pagebutton = [];
+
+        $(".product_categories:checked").each(function () {
+            productCategories.push($(this).attr("product_category_id"));
+        });
+
+        var data = {
+            branch_id: $("#branch_id_value").val(),
+            productCategories: productCategories,
+            user_id: "@userId"
+        };
+
+        console.log(data);
+
+        Loading(true);
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveProductCategoryBranchMap", "ProductCategories")",
+            data: JSON.stringify(data),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                Loading(false);
+                swal("", "Mapped Successfully", "success");
+                $(".confirm").click(function () {
+                    var url = "@Url.Action("productcategorybranchmapping", "productcategories")";
+                    window.location.replace(url);
+                });
+            },
+            error: function (a, b, c) {
+                // alert(a.responseText);
+            }
+        });
+    });
+</script>
+
+
+
+

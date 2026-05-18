@@ -1,0 +1,595 @@
+﻿@* author: Tanveer Hasan.. *@
+@{
+    ViewBag.Title = "CreateSection";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+
+    var userId = "";
+    var up_no = ViewBag.up_no;
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+    var salesOrderId = "";
+    if (Request.QueryString["sales_order_id"] != null)
+    {
+        salesOrderId = Request.QueryString["sales_order_id"].ToString();
+    }
+}
+
+
+
+
+<style>
+    #salesDetailsGrid tr:nth-child(even) {
+        background: #E1BEE7;
+        font-weight: bolder;
+    }
+
+    #salesDetailsGrid tr:nth-child(odd) {
+        background: #F3E5F5;
+        font-weight: bolder;
+    }
+
+    #order_list_grid tr:nth-child(even) {
+        background: #BBDEFB;
+        font-weight: bolder;
+    }
+
+    #order_list_grid tr:nth-child(odd) {
+        background: #E3F2FD;
+        font-weight: bolder;
+    }
+</style>
+
+
+<h2>Create Section</h2>
+<div class="panel panel-default">
+    <br />
+    <div class="card-header">
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-1">
+                    <label for="section_name">Section Name</label>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="section_name" id="section_name" style="width: 100%;">
+                </div>
+
+                <div class="col-md-1">
+                    <label for="section_alias_name">Section Alias Name</label>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="section_name" id="section_alias_name" style="width: 100%;">
+                </div>
+
+                <div class="col-md-1">
+                    <label for="remarks">Remarks</label>
+                </div>
+
+                <div class="col-md-2">
+                    <textarea class="k-textbox" name="section_name" id="remarks" style="width: 100%;"></textarea>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-body">
+
+        <div class="row">
+            <h4></h4>
+            <div id="grid"></div>
+        </div>
+        <br />
+        <br />
+        <div class="col-md-6">
+            <input type="button" class="k-button" id="sectionAddSubmit" value="Save Information" />
+        </div>
+        <!--K window start-->
+        <div id="example">
+            <div id="window">
+              
+                    <form id="frmPropertyAdd">
+                        <div class="row">
+                            <!--Add property name-->
+                            <div class="col-md-5">
+                                <div class="col-md-4">
+                                    <label for="property_title">Property Title</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="k-textbox" name="property_title" id="property_title" style="width: 100%;">
+                                </div>
+                            </div>
+
+                            <!--Combobox for selecting Data Group-->
+                            <div class="col-md-5">
+                                <div class="col-md-4">
+                                    <label for="property_DataGroup">Data Group</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" name="property_DataGroup" id="property_DataGroup" style="width: 100%;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                          
+                            <!--Combobox for selecting Property Type-->
+                            <div class="col-md-5">
+                                <div class="col-md-4">
+                                    <label for="property_ProType">Property Type</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" name="property_ProType" id="property_ProType" style="width: 100%;">
+                                </div>
+                            </div>
+
+                            <!--Combobox for selecting Property Type-->
+                            <div class="col-md-5">
+                                <div class="col-md-4">
+                                    <label for="property_DataType">Data Type</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" name="property_DataType" id="property_DataType" style="width: 100%;">
+                                </div>
+                            </div>
+                            <div class="clearfix"></div>
+                            
+                            <br />
+                        </div>
+                            <div class="col-md-6">
+                                <input type="button" class="k-button" id="frm_PropertyAddSubmit" value="Save Information" />
+                            </div>
+                            <br />
+                            <br />
+
+                       
+                    </form>
+            
+            </div>
+
+            <div class="responsive-message"></div>
+
+        </div>
+
+        <div id="properties">
+            <div id="propertywindow">
+                <div class="row">
+                    <div id="propertyimportGrid"></div>
+                </div>
+                <br />
+                <div class="col-md-6">
+                    <input type="button" class="k-button" id="propertyImport" value="Import Properties" />
+                </div>
+                <br />
+                <br />
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var sortNo = 1;
+    function propertyListDropdown(container, options) {
+        jQuery('<input data-text-field="property_name" data-value-field="property_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: true,
+
+                dataTextField: "property_name",
+                dataValueField: "property_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            type: "GET",
+                            url: "@UrlConfig.Action("GetPropertiesForSection", "SampleDevelopment")"
+                        }
+                    }
+                },
+                select: function (e) {
+
+                    var dataItem = this.dataItem(e.item.index());
+                    var dataList = $("#grid").data("kendoGrid");
+                    var gridData = dataList.dataSource.data();
+
+                    gridData[rowIdx].property_name = dataItem.property_name;
+                    gridData[rowIdx].data_group = dataItem.data_group;
+                    gridData[rowIdx].property_type = dataItem.property_type;
+                    gridData[rowIdx].data_type = dataItem.data_type;
+                }
+
+
+            });
+    }
+    function onClose() {
+
+    }
+    $("#frm_PropertyAddSubmit").click(function () {
+        var property_title = $("#property_title").val();
+        var property_DataGroup = $("#property_DataGroup").val();
+        var property_ProType = $("#property_ProType").val();
+        var property_DataType = $("#property_DataType").val();
+        var company_id = '@companyId';
+
+        var property = {
+            property_name: property_title,
+            data_group: property_DataGroup,
+            property_type: property_ProType,
+            data_type: property_DataType,
+            created_by: '@userId'
+        }
+
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("AddPropertiesForSection", "SampleDevelopment")",
+            data: property,
+            dataType: "json",
+            success: function (data) {
+                if (data.output === "success") {
+                    $.gritter.add({
+                        title: 'SUCCESS!',
+                        text: data.msg,
+                        sticky: false,
+                        time: '5000'
+                    });
+                    $("#property_title").val("");
+                } else {
+                    KendoWindowFunction(data.msg, "error", "");
+                }
+            }
+
+        });
+
+    });
+    $("#sectionAddSubmit").click(function () {
+        var sectionName = $("#section_name").val();
+        var properties = $("#grid").data("kendoGrid").dataSource.data();
+
+        if (sectionName.length == 0) {
+            $.gritter.add({
+                title: 'VALIDATION!',
+                text: "Please Enter A Section Name",
+                sticky: false,
+                time: '5000'
+            });
+            return;
+        }
+        var jobcardSectionMapping = {
+            JobcardSection: { section_name: sectionName, created_by: '@userId' },
+            JobcardPropertieses: properties
+
+        }
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("MapSectionWithProperties", "SampleDevelopment")",
+            data: JSON.stringify(jobcardSectionMapping),
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.output === "success") {
+                    $.gritter.add({
+                        title: 'SUCCESS!',
+                        text: data.msg,
+                        sticky: false,
+                        time: '5000'
+                    });
+                    var loc = "@Url.Action("SectionList", "SampleDevelopment")";
+                    var checkquerystring = loc.split('?')[0];
+                    if (checkquerystring != null) {
+                        location.replace(checkquerystring);
+                    } else {
+                        location.replace(loc);
+                    }
+                } else {
+                    KendoWindowFunction(data.msg, "error", "");
+                }
+            }
+
+        });
+
+
+    });
+    function addNewProperty() {
+        var myWindow = $("#window");
+        myWindow.data("kendoWindow").open();
+    }
+
+    function selectRow() {
+        var checked = this.checked, row = $(this).closest("tr"), grid = $("#propertyimportGrid").data("kendoGrid"), dataItem = grid.dataItem(row);
+        console.log("checked", checked);
+        if (checked) {
+            dataItem.item_check = "checked";
+            row.addClass("k-state-selected");
+        } else {
+            dataItem.item_check = "unchecked";
+            row.removeClass("k-state-selected");
+        }
+        return true;
+    }
+    function viewPropertyList() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            transport: {
+                read: {
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetPropertiesForSection", "SampleDevelopment")"
+                }
+            },
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                    }
+                },
+                model: {
+                    id: "property_id",
+                    fields: {
+                        property_id: { editable: true, nullable: true },
+                        property_name: { type: "string", editable: false },
+                        data_group: { type: "string", editable: false },
+                        property_type: { type: "string", editable: false },
+                        data_type: { type: "string", editable: false },
+
+                    }
+
+                }
+            }
+
+        });
+        var grid = jQuery("#propertyimportGrid").kendoGrid({
+            dataSource: dataSource,
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            editable: false,
+            dataBound: function (e) {
+                var grid = $("#propertyimportGrid").data("kendoGrid");
+
+                $(grid.tbody).on("click", "td", function (e) {
+                    var row = $(this).closest("tr");
+                    rowIdx = $("tr", grid.tbody).index(row);
+                    colIdx = $("td", row).index(this);
+                });
+            },
+            columns: [
+                { width: "50px", template: "<input type='checkbox' class='checkbox' />" },
+
+                { field: "property_id", title: "Property Name", editor: propertyListDropdown, template: "#=property_name#", width: "150px" },
+                { field: "data_group", title: "Data Group", width: "150px" },
+                { field: "property_type", title: "Property Type", width: "150px" },
+                { field: "data_type", title: "Data type", width: "150px" },
+
+
+            ]
+
+        });
+
+        grid.data("kendoGrid").table.on("click", ".checkbox", selectRow);
+        $("#propertyimportGrid").data("kendoGrid").refresh();
+
+
+        $("#propertyImport").click(function () {
+            var sourceGrid = $("#propertyimportGrid").data("kendoGrid");
+            var selectedProperties = sourceGrid.dataSource.data();
+
+            $.each(selectedProperties, function (i, val) {
+
+                if (val.item_check == "checked") {
+                    val.item_check = "unchaked";
+                    val.sort = sortNo;
+                    sortNo++;
+                    var finalGrid = $("#grid").data("kendoGrid");
+                    finalGrid.dataSource.insert(val);
+                    finalGrid.refresh();
+                }
+            });
+            var myWindow = $("#propertywindow");
+            myWindow.data("kendoWindow").close();
+
+
+        });
+
+        var myWindow = $("#propertywindow");
+        myWindow.data("kendoWindow").open();
+    }
+
+
+    $(document).ready(function () {
+
+        // Window initialization for property Add
+        var myWindow = $("#window");
+
+        myWindow.kendoWindow({
+           
+            title: "Add New Property",
+            visible: false,
+            actions: [
+                "Pin",
+                "Minimize",
+                "Maximize",
+                "Close"
+            ],
+            close: onClose
+        }).data("kendoWindow").center();
+
+
+        //Data group type combobox
+        jQuery(document).ready(function () {
+            jQuery("#property_DataGroup").kendoComboBox({
+                placeholder: "Select Data group...",
+                dataTextField: "data_group_title",
+                dataValueField: "data_group_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllDataGroup", "DataGroup")",
+                            type: "GET"
+                        }
+                    },
+
+                },
+                filter: "contains",
+                suggest: true
+            });
+
+        });
+
+        //Property Type Combobox
+        $(document).ready(function () {
+            var departments = $("#property_ProType").kendoComboBox({
+                placeholder: "Select Property Type...",
+                dataTextField: "property_type_title",
+                dataValueField: "property_type_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllProTypes", "ProTypeList")",
+                            type: "GET"
+                        }
+                    },
+
+                },
+                filter: "contains",
+                suggest: true
+            }).data("kendoComboBox");
+        });
+
+        //Data Type Combobox
+        $(document).ready(function () {
+            var departments = $("#property_DataType").kendoComboBox({
+                placeholder: "Select Data Type...",
+                dataTextField: "data_type_title",
+                dataValueField: "data_type_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllDataTypes", "DataType")",
+                            type: "GET"
+                        }
+                    },
+
+                },
+                filter: "contains",
+                suggest: true
+            }).data("kendoComboBox");
+        });
+        // property add end
+
+        // Window initialization for property list
+        var propertyListWindow = $("#propertywindow");
+
+        propertyListWindow.kendoWindow({
+            width: "960px",
+            title: "Property List",
+            visible: false,
+            position: {
+                top: 100,
+                left: 500
+            },
+            actions: [
+                "Pin",
+                "Minimize",
+                "Maximize",
+                "Close"
+            ],
+            close: onClose
+        }).data("kendoWindow");
+
+
+
+        // property List end
+
+        var gridDataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            data: [],
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                    }
+                },
+                model: {
+                    id: "property_id",
+                    fields: {
+                        property_id: { editable: true, nullable: true },
+                        property_name: { type: "string", editable: false },
+                        data_group: { type: "string", editable: false },
+                        property_type: { type: "string", editable: false },
+                        data_type: { type: "string", editable: false },
+                        sort: { type: "number", editable: true },
+
+                    }
+
+                }
+            }
+
+        });
+
+
+        jQuery("#grid").kendoGrid({
+            dataSource: gridDataSource,
+            toolbar: [{ name: "create", template: kendo.template("<a  class='k-button k-button-icontext' onClick=\"viewPropertyList()\"><span class=\"k-icon k-i-filter-add-expression\"></span> Import Property</a>") }, { name: "create", template: kendo.template("<a  class='k-button k-button-icontext' onClick=\"addNewProperty()\"><span class=\"k-icon k-i-filter-add-expression\"></span> Add New Property</a>") }], //. Toollbar
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            editable: 'incell',
+
+            dataBound: function (e) {
+                var grid = $("#grid").data("kendoGrid");
+
+                $(grid.tbody).on("click", "td", function (e) {
+                    var row = $(this).closest("tr");
+                    rowIdx = $("tr", grid.tbody).index(row);
+                    colIdx = $("td", row).index(this);
+                });
+            },
+            columns: [
+            { field: "property_name", title: "Property Name", width: "150px" },
+            { field: "data_group", title: "Data Group", width: "150px" },
+            { field: "property_type", title: "Property Type", width: "150px" },
+            { field: "data_type", title: "Data type", width: "150px" },
+            { field: "sort", title: "Sort", width: "150px" },
+
+//            {
+//                title: "Action", width: "150px",
+//                template: kendo.template($("#edit-template").html())
+//            },
+            { command: ["destroy"], title: "Action", width: "160px" }]
+
+        });
+    });
+</script>
+
+

@@ -1,0 +1,6 @@
+NeurogenClient/bin/
+packages/
+NeurogenClient/obj/
+.vs/
+.vscode/
+.suo

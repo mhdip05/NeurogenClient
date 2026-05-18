@@ -1,0 +1,429 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/AdminLTE/bower_components/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/kendo/styles/kendo.common-nova.min.css" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="~/Content/images/NeuroGen-Logo.png" />
+    <link href="~/Content/kendo/styles/kendo.nova.css" rel="stylesheet" />
+    <link href="~/Content/AdminLTE/bower_components/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/AdminLTE/bower_components/Ionicons/css/ionicons.min.css" rel="stylesheet" />
+    <link href="~/Content/AdminLTE/dist/css/AdminLTE.css" rel="stylesheet" />
+    <link href="~/Content/AdminLTE/dist/css/skins/_all-skins.css" rel="stylesheet" />
+
+    <link href="~/Content/swal/sweetalert.css" rel="stylesheet" />
+    <link href="~/Content/gritter/assets/lib/css/jquery.gritter.css" rel="stylesheet" />
+    <link href="~/Content/loading/loading.css" rel="stylesheet" />
+
+    <link href="~/Content/Date_Range_Picker/daterangepicker.css" rel="stylesheet" />
+    <link href="~/Content/CSS/footer.css" rel="stylesheet" />
+
+</head>
+@{
+
+    string roleid = "";
+    string username = "";
+    string companyName = "";
+    string comapnyCode = "";
+    string userId = "";
+    string flagPath = "";
+    string company_id = "";
+    string roleName = "";
+    string branch_id = "";
+
+    if (Session["user_role_id"] != null)
+    {
+
+        roleid = (string)Session["user_role_id"];
+
+    }
+    if (Session["user_name"] != null)
+    {
+        username = (string)Session["user_name"];
+    }
+    if (Session["company_name"] != null)
+    {
+        companyName = (string)Session["company_name"];
+    }
+    if (Session["company_code"] != null)
+    {
+        comapnyCode = (string)Session["company_code"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+    if (Session["flag_path"] != null)
+    {
+        flagPath = (string)Session["flag_path"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["user_au_id"];
+        roleName = (string)Session["user_role_name"];
+        branch_id = (string)Session["branch_id"];
+    }
+
+
+}
+<body class="hold-transition skin-blue sidebar-mini fixed">
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/kendo/js")
+    @Scripts.Render("~/Content/dateRange")
+    <script src="~/Content/gritter/assets/lib/js/jquery.gritter.min.js?v=v1.2.3"></script>
+    <script src="~/Content/gritter/assets/custom/js/gritter.init.js?v=v1.2.3"></script>
+    <script src="~/Content/loading/loading.js"></script>
+    <script src="~/Scripts/Custom/NotificationMessage.js"></script>
+    <script src="~/Scripts/Custom/Validation.js"></script>
+    <script src="~/Scripts/functions.js"></script>
+    <script src="~/Scripts/kendo/js/jszip.min.js"></script>
+    <div class="wrapper">
+      
+        <header class="main-header clearfix" style="position: fixed; top: 0; left: 0; width: 100%; ">
+            <!-- Logo -->
+            <a href="#" class="logo">
+                <!-- mini logo for sidebar mini 50x50 pixels -->
+                <span class="logo-mini"><b>N</b>G</span>
+                <!-- logo for regular state and mobile devices -->
+                <span class="logo-lg"><b>NEURO</b>GEN</span>
+            </a>
+            <!-- Header Navbar: style can be found in header.less -->
+            <nav class="navbar navbar-static-top">
+                <!-- Sidebar toggle button-->
+                <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+                    <span class="sr-only">Toggle navigation</span>
+                </a>
+                <!-- Navbar Right Menu -->
+                <div class="navbar-custom-menu">
+                    <ul class="nav navbar-nav">
+                      
+                       
+                        <!-- User Account: style can be found in dropdown.less -->
+                        <li class="dropdown user user-menu">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <img src="/Content/AdminLTE/dist/img/avatar5.png" class="user-image" alt="User Image">
+                                <span class="hidden-xs">@username</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <!-- User image -->
+                                <li class="user-header">
+                                    <img src="/Content/AdminLTE/dist/img/avatar5.png" class="img-circle" alt="User Image">
+                                    <p>
+                                        @username - @roleName
+                                        @*<small>Member since Nov. 2012</small>*@
+                                    </p>
+                                </li>
+                                <!-- Menu Body -->
+                               
+                                <!-- Menu Footer-->
+                                <li class="user-footer">
+                                    <div class="pull-left">
+                                        <a href="#" class="btn btn-default btn-flat">Profile</a>
+                                    </div>
+                                    <div class="pull-right">
+                                        <a href='@Url.Action("RedrictToLogin", "Login")' class="btn btn-default btn-flat">Sign out</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                      
+                       
+                    </ul>
+                </div>
+            </nav>
+        </header>
+        <!-- Left side column. contains the logo and sidebar -->
+        <aside class="main-sidebar">
+            <!-- sidebar: style can be found in sidebar.less -->
+            <section class="sidebar">
+                <!-- Sidebar user panel -->
+                <div class="user-panel">
+                    <div class="pull-left image">
+                        <img src="/Content/AdminLTE/dist/img/avatar5.png" class="img-circle" alt="User Image">
+                    </div>
+                    <div class="pull-left info">
+                        <p>@username</p>
+                        <a href="#"><i class="fa fa-circle text-success"></i> @roleName</a>
+                    </div>
+                </div>
+
+                <!-- sidebar menu: : style can be found in sidebar.less this menu will be dynamic -->
+                <ul class="sidebar-menu" data-widget="tree">
+                    <li class="header">MAIN NAVIGATION</li>
+                    <!--Itaration starts here-->
+                    <script>
+                        $(document).ready(function () {
+                            var rid = '@roleid';
+                            var usid = '@userId';
+                            var propertyGetUrl = "@UrlConfig.Action("GetFormPermissionMenuRole", "UserPermission")?role_id=" + rid + "&&user_id=" + usid;
+
+                            $.ajax({
+                                type: "GET",
+                                url: propertyGetUrl,
+                                dataType: "json",
+                                contentType: "application/json",
+                                success: function (data) {
+                                    var formDivString = '';
+                                    $.each(data, function (i, ob) {
+
+                                        if (ob.hasChild == false) {
+                                            formDivString += '<li class="" id="dont_have_child' + ob.control_controller + '_' + ob.control_action + '">';
+                                            formDivString += ' <a id="a_dont_have_child' + ob.control_controller + '_' + ob.control_action + '"  href="/' + ob.control_controller + '/' + ob.control_action + '">';
+                                            formDivString += ' <i class="' + ob.icon + '"></i> <span>' + ob.control_name + '</span>';
+                                            formDivString += ' </a>';
+                                        } else if (ob.hasChild == true) {
+                                            formDivString += '<li class="treeview">';
+                                            formDivString += '<a href="#">';
+                                            formDivString += ' <i class="' + ob.icon + '"></i> <span>' + ob.control_name + '</span>';
+                                            formDivString += '<span class="pull-right-container">';
+                                            formDivString += ' <i class="fa fa-angle-left pull-right"></i>';
+                                            formDivString += ' </span>';
+                                            formDivString += ' </a>';
+                                            formDivString += ' <ul class="treeview-menu">';
+                                            // child div
+                                            var child = ob.childControls;
+                                            $.each(child, function (ind, obc) {
+                                                var url = '/' + obc.control_controller + '/' + obc.control_action;
+                                                formDivString += ' <li id="' + obc.control_controller + '_' + obc.control_action + '"  style="overflow: hidden;"><a id="a_' + obc.control_controller + '_' + obc.control_action + '" href="' + url + '"><i class="fa fa-circle-o"></i> ' + obc.control_name + '</a></li>';
+                                                //console.log(obc.control_controller + '_' + obc.control_action);
+                                            });
+                                            formDivString += ' </ul>';
+                                            //child div ends
+                                        }
+                                        formDivString += '</li>';
+                                    });
+                                    $(".sidebar-menu").append(formDivString);
+
+
+                                    var currentLocation = $(location).attr('href');
+                                    var currentLocationSplit = currentLocation.split("/");
+                                    var controllerAndAction = currentLocationSplit[3] + "_" + currentLocationSplit[4];
+                                    var activeLink = controllerAndAction.replace(/\?.+/, '');
+                                    //console.log(controllerAndAction);
+
+                                    $("#dont_have_child" + activeLink).css({ "background": "#3c8dbc", "font-weight": "bold" });
+                                    $("#a_dont_have_child" + activeLink).css({ "color": "white" });
+                                    $("#" + activeLink).css({ "background": "#3c8dbc", "font-weight": "bold" });
+                                    $("#a_" + activeLink).css({ "color": "white" });
+                                    $("#" + activeLink).parent().closest("li").addClass("treeview menu-open");
+                                    $("#" + activeLink).parent().closest("li").children('ul').css({ "display": "block" });
+
+                                }
+                            });
+                        })
+                    </script>
+
+                </ul>
+            </section>
+            <!-- /.sidebar -->
+        </aside>
+
+        <div class="content-wrapper">
+  
+            <section class="content" style="margin: 35px 0 30px 0;">
+                @RenderBody()
+            </section>
+
+        </div>
+
+        <footer class="main-footer footer-flex">
+
+            <div class="footer-left">
+            </div>
+
+            <div class="footer-center">
+                <strong>
+                    Copyright &copy; 2022-2026
+                    <a href="#">Neurogen</a>.
+                </strong>
+                All rights reserved. Powered by
+                <a href="https://www.jmjcode.net" target="_blank">JMJ CODE</a>
+            </div>
+
+            <div class="footer-right">
+                <b>Version</b> 2.0
+            </div>
+
+        </footer>
+        <!-- Control Sidebar -->
+        <aside class="control-sidebar control-sidebar-dark">
+            <!-- Create the tabs -->
+            <ul class="nav nav-tabs nav-justified control-sidebar-tabs">
+                <li><a href="#control-sidebar-home-tab" data-toggle="tab"><i class="fa fa-home"></i></a></li>
+                <li><a href="#control-sidebar-settings-tab" data-toggle="tab"><i class="fa fa-gears"></i></a></li>
+            </ul>
+            <!-- Tab panes -->
+            <div class="tab-content">
+                <!-- Home tab content -->
+                <div class="tab-pane" id="control-sidebar-home-tab">
+                    <h3 class="control-sidebar-heading">Recent Activity</h3>
+                    <ul class="control-sidebar-menu">
+                        <li>
+                            <a href="javascript:void(0)">
+                                <i class="menu-icon fa fa-birthday-cake bg-red"></i>
+                                <div class="menu-info">
+                                    <h4 class="control-sidebar-subheading">Langdon's Birthday</h4>
+                                    <p>Will be 23 on April 24th</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <i class="menu-icon fa fa-user bg-yellow"></i>
+                                <div class="menu-info">
+                                    <h4 class="control-sidebar-subheading">Frodo Updated His Profile</h4>
+                                    <p>New phone +1(800)555-1234</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <i class="menu-icon fa fa-envelope-o bg-light-blue"></i>
+                                <div class="menu-info">
+                                    <h4 class="control-sidebar-subheading">Nora Joined Mailing List</h4>
+                                    <p>nora@example.com</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <i class="menu-icon fa fa-file-code-o bg-green"></i>
+                                <div class="menu-info">
+                                    <h4 class="control-sidebar-subheading">Cron Job 254 Executed</h4>
+                                    <p>Execution time 5 seconds</p>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- /.control-sidebar-menu -->
+                    <h3 class="control-sidebar-heading">Tasks Progress</h3>
+                    <ul class="control-sidebar-menu">
+                        <li>
+                            <a href="javascript:void(0)">
+                                <h4 class="control-sidebar-subheading">
+                                    Custom Template Design
+                                    <span class="label label-danger pull-right">70%</span>
+                                </h4>
+                                <div class="progress progress-xxs">
+                                    <div class="progress-bar progress-bar-danger" style="width: 70%"></div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <h4 class="control-sidebar-subheading">
+                                    Update Resume
+                                    <span class="label label-success pull-right">95%</span>
+                                </h4>
+                                <div class="progress progress-xxs">
+                                    <div class="progress-bar progress-bar-success" style="width: 95%"></div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <h4 class="control-sidebar-subheading">
+                                    Laravel Integration
+                                    <span class="label label-warning pull-right">50%</span>
+                                </h4>
+                                <div class="progress progress-xxs">
+                                    <div class="progress-bar progress-bar-warning" style="width: 50%"></div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)">
+                                <h4 class="control-sidebar-subheading">
+                                    Back End Framework
+                                    <span class="label label-primary pull-right">68%</span>
+                                </h4>
+                                <div class="progress progress-xxs">
+                                    <div class="progress-bar progress-bar-primary" style="width: 68%"></div>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- /.control-sidebar-menu -->
+                </div>
+                <!-- /.tab-pane -->
+                <!-- Settings tab content -->
+                <div class="tab-pane" id="control-sidebar-settings-tab">
+                    <form method="post">
+                        <h3 class="control-sidebar-heading">General Settings</h3>
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Report panel usage
+                                <input type="checkbox" class="pull-right" checked>
+                            </label>
+                            <p>
+                                Some information about this general settings option
+                            </p>
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Allow mail redirect
+                                <input type="checkbox" class="pull-right" checked>
+                            </label>
+                            <p>
+                                Other sets of options are available
+                            </p>
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Expose author name in posts
+                                <input type="checkbox" class="pull-right" checked>
+                            </label>
+                            <p>
+                                Allow the user to show his name in blog posts
+                            </p>
+                        </div>
+                        <!-- /.form-group -->
+                        <h3 class="control-sidebar-heading">Chat Settings</h3>
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Show me as online
+                                <input type="checkbox" class="pull-right" checked>
+                            </label>
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Turn off notifications
+                                <input type="checkbox" class="pull-right">
+                            </label>
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label class="control-sidebar-subheading">
+                                Delete chat history
+                                <a href="javascript:void(0)" class="text-red pull-right"><i class="fa fa-trash-o"></i></a>
+                            </label>
+                        </div>
+                        <!-- /.form-group -->
+                    </form>
+                </div>
+                <!-- /.tab-pane -->
+            </div>
+        </aside>
+        <div class="control-sidebar-bg"></div>
+    </div>
+
+
+
+
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/bower/plugin")
+    @Scripts.Render("~/bundles/AdminLTE/dist/js")
+   
+   
+    <script src="~/Content/site.js"></script>
+    <script src="~/Content/swal/sweetalert.min.js"></script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

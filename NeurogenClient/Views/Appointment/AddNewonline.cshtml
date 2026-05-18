@@ -1,0 +1,582 @@
+﻿@{
+    ViewBag.Title = "Appoinment(Online)";
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+
+<div class="row" style="padding: 10px">
+
+    <div class="panel panel-info">
+
+        <div class="panel-heading">
+            <h4>Appointment Information Form (Online)</h4>
+
+        </div>
+
+        <div class="panel-body">
+            <form id="Appoinemtninfo">
+
+
+                <fieldset>
+                    <legend>Patient Information</legend>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <span id="" style="margin-left: 14px;"><label for="patient_id">Patient ID</label></span>
+                        </div>
+                        <div class="col-md-2">
+                            <span id="patient_by_id" style="margin-left: 6px;"><input type="text" value="0" class="k-textbox" name="patient_id" id="patient_id" style="width: 100%;"></span>
+                        </div>
+
+                        <div class="col-md-2">
+                            <span id="" style="margin-left: 14px;"><label for="patient_code">Patient Code</label></span>
+                        </div>
+
+                        <div class="col-md-2">
+                            <span id="" style="margin-left: 6px;"><input type="text" class="k-textbox" name="patient_code" id="patient_code" style="width: 100%;"></span>
+                        </div>
+                    </div>
+                    <hr class="legend-hr" />
+                </fieldset>
+
+                <div class="col-md-2">
+                    <label for="phone_no">Mobile No</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="phone_no" id="phone_no" style="width: 100%;" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="full_name">Patient Name</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="full_name" id="full_name" style="width: 100%; ">
+                </div>
+
+
+                <div class="clearfix"></div>
+                <br />
+
+                <div class="col-md-2">
+                    <label for="address">Patient Address</label>
+                </div>
+                <div class="col-md-2">
+                    <textarea type="text" class="k-textbox" name="address" id="address" style="width: 100%;"></textarea>
+                </div>
+
+
+                <div class="clearfix"></div>
+                <br />
+
+                <fieldset>
+                    <legend>Appointment Information</legend>
+                    <hr class="legend-hr" />
+                </fieldset>
+
+                <input type="hidden" id="updated_by" name="updated_by" value="@userId" />
+                @*                <input type="hidden" id="patient_id" name="patient_id" value="0" />*@
+                <input type="hidden" id="in_queue" name="in_queue" value="false" />
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="product_service_id" class="control-label">Choose Service</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="product_service_id" id="product_service_id" style="width: 100%;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="product_subservice_id">Choose Sub Service</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="product_subservice_id" id="product_subservice_id" style="width: 100%;" />
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="responsible_person">Responsible Person</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="responsible_person" id="responsible_person" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="appoinment_date">Appointment Date</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="app_date" id="appoinment_date" style="width: 100%;">
+                        </div>
+                    </div>
+
+                </div>
+                <br />
+                <div class="row">
+                    <div class="form-group">
+
+                        <div class="col-md-2">
+                            <label for="appoinment_time">Estimated Appointment Time</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" name="app_time" required="required" id="appoinment_time" style="width: 100%">
+                            <p id="msg" style="color: red"></p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="total_charge">Total Charge</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input class="form-control" type="text" name="total_charge" id="total_charge" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <br />
+            </form>
+
+            <div class="row">
+                <hr />
+                <div class="clearfix"></div>
+                <br />
+                <div class="col-md-12" id="submitbtn">
+                    <input type="button" class="k-button" id="btnSubmit" value="Save Information" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var patientId = '@ViewBag.patientId';
+    var status = "appoinment";
+    var serialDatasource = [];
+    var finalDatasource = [];
+    var tempTimeDatasource = [];
+    var finalTimeDatasource = [];
+    var appoinmentId = 0;
+    var hospital_id = '@ViewBag.hospital_id';
+
+
+    function addMinutes(time, minsToAdd) {
+        function adjust(time) { return (time < 10 ? '0' : '') + time };
+
+        var piece = time.split(':');
+
+        var mins = piece[0] * 60 + +piece[1] + +minsToAdd;
+
+        return adjust(mins % (24 * 60) / 60 | 0) + ':' + adjust(mins % 60);
+    }
+
+
+    $("#patient_id").blur(function () {
+        $.ajax({
+            url: "@UrlConfig.Action("SearchPatientById","Patient")?patientId=" + $(this).val(),
+            success: function (data) {
+                if (data != null) {
+                    $("#full_name").val(data.full_name);
+                    $("#address").val(data.address);
+                    $("#phone_no").val(data.phone_no);
+                    $("#patient_code").val(data.patient_code);
+
+                } else {
+                    $("#patient_id").val(0);
+                    $("#full_name").val("");
+                    $("#address").val("");
+                    $("#phone_no").val("");
+                    $("#patient_code").val("");
+                }
+            }
+        });
+    });
+    $("#phone_no").blur(function () {
+        $.ajax({
+            url: "@UrlConfig.Action("GetPatient","Patient")?phoneNo=" + $(this).val(),
+            success: function (data) {
+                if (data != null) {
+                    $("#full_name").val(data.full_name);
+                    $("#address").val(data.address);
+                    $("#patient_id").val(data.patient_id);
+                    $("#patient_code").val(data.patient_code);
+                } else {
+                    $("#patient_id").val(0);
+                    $("#full_name").val("");
+                    $("#address").val("");
+                    $("#patient_code").val("");
+                }
+
+            }
+        });
+    });
+
+    $("#patient_code").blur(function () {
+        $.ajax({
+            url: "@UrlConfig.Action("GetPatientByCode", "Patient")?patientCode=" + $(this).val(),
+            success: function (data) {
+                if (data != null) {
+                    $("#full_name").val(data.full_name);
+                    $("#address").val(data.address);
+                    $("#patient_id").val(data.patient_id);
+                    $("#phone_no").val(data.phone_no);
+                } else {
+                    $("#patient_id").val(0);
+                    $("#full_name").val("");
+                    $("#address").val("");
+                }
+
+            }
+        });
+    });
+
+    $("#product_service_id").kendoComboBox({
+        dataTextField: "product_service_name",
+        dataValueField: "product_service_id",
+        placeholder: "Service List...",
+        select: function (e) {
+            var dataItem = this.dataItem(e.item.index());
+            $("#appoinment_time").data("kendoComboBox").value('');
+            $("#appoinment_time").data("kendoComboBox").dataSource.data([]);
+            $("#appoinment_time").data("kendoComboBox").enable(false);
+        },
+        dataSource: {
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllService", "Service")",
+                    type: "GET"
+                }
+            }
+        },
+
+        filter: "contains",
+        suggest: true
+    });
+    $("#appoinment_time").kendoComboBox({
+        dataTextField: "text",
+        dataValueField: "value",
+        enable: false,
+        dataSource: [],
+        filter: "contains",
+        suggest: true
+    });
+    $("#product_subservice_id").kendoComboBox({
+        cascadeFrom: "product_service_id",
+        dataTextField: "product_subservice_name",
+        dataValueField: "product_subservice_id",
+        placeholder: "Sub Service List...",
+        select: function (e) {
+            var dataItem = this.dataItem(e.item.index());
+            $('#total_charge').val(dataItem.service_price);
+            $('#payable_amount').val(dataItem.service_price);
+            $('#due_amount').val(dataItem.service_price);
+
+            $("#appoinment_time").data("kendoComboBox").value('');
+            $("#appoinment_time").data("kendoComboBox").dataSource.data([]);
+            $("#appoinment_time").data("kendoComboBox").enable(false);
+        },
+        dataSource: {
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllSubservice", "SubService")",
+                    type: "GET"
+                }
+            }
+        },
+
+        filter: "contains",
+        suggest: true
+    });
+    $("#responsible_person").kendoComboBox({
+        dataTextField: "employee_name",
+        cascadeFrom: "product_subservice_id",
+        dataValueField: "employee_id",
+        placeholder: "Employee name...",
+        select: function (e) {
+            var employeeDataItem = this.dataItem(e.item.index());
+
+            $.ajax({
+                type: "GET",
+                url: "@UrlConfig.Action("GetAvailabledates", "subservice")",
+                data: { emp_id: employeeDataItem.employee_id, product_subservice_id: employeeDataItem.product_subservice_id },
+                success: function (e) {
+                    var datetimepicker = $("#appoinment_date").data("kendoDatePicker");
+
+                    datetimepicker.setOptions({
+                        disableDates: e
+                    });
+
+                }
+            });
+
+
+        },
+        dataSource: {
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllEmployeeSubServiceMapping", "SubService")",
+                    type: 'GET'
+                }
+            }
+        },
+
+        filter: "contains",
+        suggest: true
+    });
+    $("#appoinment_date").kendoDatePicker({
+        min: new Date(),
+        // value: new Date(),
+        format: "dd/MM/yyyy",
+        disableDates: [],
+        change: function (e) {
+            var appointmentDate = $("#appoinment_date").val();
+            var employeeId = $("#responsible_person").val();
+            var productSubserviceId = $("#product_subservice_id").val();
+            $.ajax({
+                url: "@UrlConfig.Action("GetAppointments", "Doctor")",
+                type: "GET",
+                data: { employee_id: employeeId, date: appointmentDate, product_subservice_id: productSubserviceId },
+                success: function (data) {
+                    var schedule = data.schedule;
+                    $("#btnSubmit").show();
+                    if (schedule.maximum_visits <= data.appointments.length) {
+                        $("#in_queue").val(true);
+                        $("#msg").html('Extra');
+                    } else {
+                        $("#in_queue").val(false);
+                        $("#msg").html('');
+                    }
+
+                    var inputDateString = appointmentDate.split('/');
+                    var year = inputDateString[2];
+                    var month = inputDateString[1];
+                    var day = inputDateString[0];
+                    var inputDate = new Date(month + "/" + day + "/" + year);
+                    var todaysDate = new Date();
+                    var timeRange = generateTime(schedule.available_from.split(":")[0], schedule.available_from.split(":")[1], schedule.available_to.split(":")[0], schedule.estimetted_time, 24);
+
+                    var availableTime = timeRange.filter(function (time) {
+                        var available = true;
+                        $.each(data.appointments, function (ind, app) {
+                            if (app.app_time == time.value) {
+                                available = false;
+                            }
+                        });
+                        if (available) {
+                            return time;
+                        } else {
+                            return false;
+                        }
+                    });
+                    var dataSource = availableTime;
+
+
+                    // call setHours to take the time out of the comparison
+
+                    if (inputDate.setHours(0, 0, 0, 0) == todaysDate.setHours(0, 0, 0, 0)) { //if today
+
+                        var availableTimeForToday = availableTime.filter(function (time) {
+                            if (checkDate(time.value)) {
+                                return time;
+                            } else {
+                                return false;
+                            }
+                        });
+                        dataSource = availableTimeForToday;
+
+                    }
+                    $("#appoinment_time").data("kendoComboBox").value('');
+                    $("#appoinment_time").data("kendoComboBox").dataSource.data(dataSource);
+                    $("#appoinment_time").data("kendoComboBox").enable(true);
+                    if (dataSource.lengh == 0) {
+                        $("#appoinment_time").data("kendoComboBox").enable(false);
+                    }
+
+
+                }
+            });
+            $("#appoinment_time").data("kendoComboBox").value('');
+            $("#appoinment_time").data("kendoComboBox").dataSource.data([]);
+            $("#appoinment_time").data("kendoComboBox").enable(false);
+        },
+        animation: {
+            close: {
+                effects: "fadeOut zoom:out",
+                duration: 300
+            },
+            open: {
+                effects: "fadeIn zoom:in",
+                duration: 300
+            }
+        }
+
+    });
+
+
+
+    function calc() {
+        $('#service_typeShow input[type="checkbox"]').change(function () {
+            var total = 0;
+
+            $('#service_typeShow :checkbox:checked').each(function () {
+                total += parseFloat($(this).attr('price')) || 0;
+            });
+            $('#total_charge').val(total);
+            $('#paid_amount').val($('#total_charge').val());
+        });
+    }
+
+    $("#app_date").kendoDatePicker({
+        animation: {
+            close: {
+                effects: "fadeOut zoom:out",
+                duration: 300
+            },
+            open: {
+                effects: "fadeIn zoom:in",
+                duration: 300
+            }
+        }
+
+    });
+
+    $("#print_click").click(function () {
+
+        $("#submitbtn").hide();
+        //var url = '@Url.Action("GetAppoinmentInvoice", "Appoinment")?appoinmentId=' + appoinmentId;
+        //window.open(url, '_blank');
+        //redirect();
+        swal('confirmation', 'Your Appointment id is' + appoinmentId);
+    });
+
+
+
+    function redirect() {
+        window.location.href = '@Url.Action("Index", "Patient")';
+    }
+    //$(function () {
+    // ClearData();
+
+    @*$.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientById", "Patient")",
+            data: {
+                patientId: patientId
+            },
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $("#full_name").val(data.full_name);
+                $("#pateintId").val(data.patient_id);
+                $("#patientAddress").val(data.address);
+                $("#dob").val(data.dob);
+                $("#phone_no").val(data.phone_no);
+
+
+            }
+
+        });*@
+
+
+
+    $("#btnSubmit").click(function () {
+
+        var choose_service = $("#product_service_id").data("kendoComboBox").value();
+        var choose_sub_service = $("#product_subservice_id").data("kendoComboBox").value();
+        var patient_id = $("#patient_id").val();
+        var app_Date = $("#appoinment_date").val();
+        var appoinment_time = $("#appoinment_time").val();
+        var phone_no = $("#phone_no").val();
+
+        if (patient_id == "") {
+            alert("Please Enter Patient ID");
+            return false;
+        }
+        if (phone_no == "") {
+            alert("Please Enter Mobile No");
+            return false;
+        }
+
+        if (choose_service === "") {
+            alert("Please Choose Service");
+            return false;
+        }
+
+        if (choose_sub_service === "") {
+            alert("Please Chose Sub Service");
+            return false;
+        }
+
+        if (app_Date === "") {
+            alert("Please Select Appointment Date");
+            return false;
+        }
+
+        if (appoinment_time === "") {
+            alert("Please Select Appointment Time");
+            return false;
+        }
+
+
+        var fromData = $("#Appoinemtninfo").serializeArray();
+        var appo = {};
+        $.each(fromData, function (item, obj) {
+            appo[obj.name] = obj.value;
+        });
+        console.log(appo);
+        //return false;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("AppoinmentOnline", "Appoinment")",
+            data: appo,
+            dataType: "json",
+            success: function (data) {
+
+                console.log(data);
+                //return;
+                var id = data.returnValue;
+                $("#appoinment_id").val(data.returnvalue.appoinment_id);
+                appoinmentId = data.returnvalue.appoinment_id;
+                if (data.output == "success") {
+                    swal({
+                        title: "success",
+                        text: 'Your Appointment Id is ' + appoinmentId,
+                        type: "info",
+                        showCancelButton: false
+                    }, function () {
+                        //window.location.href = '@Url.Action("Index", "Patient")';
+
+
+                        //$("#full_name").val('');
+                        //$("#app_date").val('');
+                        //$("#app_time").val('');
+                        //$("#responsible_person").val('');
+                        //$("#product_service_id").val('');
+                        //window.location.reload(true);
+                        //var url = '@Url.Action("GetAppoinmentInvoice", "Appoinment")?appoinmentId=' + appoinmentId;
+                        //window.open(url, '_blank');
+                        $("#submitbtn").hide();
+
+                    });
+                    return false;
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+
+        });
+    });
+</script>

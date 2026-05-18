@@ -1,0 +1,990 @@
+﻿@{
+    ViewBag.Title = "Raw Material Edit";
+}
+
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+@* Edit product view completed by jakaria. Before my work edit product didn't work properly. Now it's working totally fine.*@
+<script type="text/javascript">
+    var product_category_id = 0;
+    //ready function
+    $(function () {
+        var product_id = '@ViewBag.product_id';
+
+
+
+        $("#tabstrip").kendoTabStrip({
+            animation: {
+                open: {
+                    effects: "fadeIn"
+                }
+            }
+        });
+
+        Loading(true);
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetProductById", "Product")",
+            data: {
+                product_id: product_id
+            },
+            dataType: "json",
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+                //return false;
+                if (data.product_type_id == 1) {
+                    $("#product_type_id_Fg").prop("checked", true);
+                }
+                if (data.product_type_id == 2) {
+                    $("#product_type_id_Rm").prop("checked", true);
+                }
+                if (data.product_type_id == 3) {
+                    $("#product_type_id_Os").prop("checked", true);
+                }
+                if (data.test_required == true) {
+                    $("#test_required").prop("checked", true);
+                }
+                if (data.can_be_sold == true) {
+                    $("#can_be_sold").prop("checked", true);
+                }
+
+                if (data.can_be_purchased == true) {
+                    $("#can_be_purchased").prop("checked", true);
+                }
+                loadAllDropDownList();
+                bind(data.product_category_id);
+                $("#product_name").val(data.product_name);
+                $("#product_type_id").val(data.product_type_id);
+
+                $("#product_category_id").val(data.product_category_id);
+                //$("#product_posting_group_id").val(data.product_posting_group_id);
+                //getDynamicProductProperties();
+                //$("uom_id").val(data.uom_id);
+                //$("#uom_id").val(data.uom_id);
+                //$("#sales_price").val(data.sales_price);
+                $("#cost_price").val(data.cost_price);
+                $("#barcode").val(data.barcode);
+                //$("#manufacture_lead_time").val(data.manufacture_lead_time);
+                $("#storage_life_time").val(data.storage_life_time);
+                $("#warranty").val(data.warranty);
+                $("#rbo_id").val(data.rbo_id);
+                $("#program_id").val(data.program_id);
+                $("#reorder_label").val(data.reorder_label);
+                //alert(data.product_sub_category_id);
+                ; $("#product_sub_category_id").val(data.product_sub_category_id);
+                $("#can_be_sold").val(data.can_be_sold);
+                $("#can_be_purchased").val(data.can_be_purchased);
+                //$("#hscode").val(data.hscode);
+                $.getJSON("@UrlConfig.Action("GetAllProductSupplierMappingByProductId", "ProductSupplierMapping")?product_id=" + product_id, null, function (data) {
+                    $("#ProductSupplierMappingTemp").data("kendoGrid").dataSource.data(data);
+                    console.log(data);
+                    //return false;
+                });
+
+                loadDatagrid();
+                product_category_id = data.product_category_id;
+                console.log(data.product_category_id);
+            }
+        });
+        //alert(cat_id);
+
+
+
+    });
+</script>
+
+<div class="row">
+    <form id="frmProductEdit">
+        <div class="panel panel-success">
+            <div class="panel-heading"><h4>Product Edit</h4></div>
+            <div class="panel-body">
+                <div id="kWindow"></div>
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="product_name">Product Name</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="product_name" id="product_name" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="product_category_id">Product Category</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" name="product_category_id" id="product_category_id" style="width:80%;">
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="product_type_id">Product Type</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="radio" name="product_type_id" id="product_type_id_Fg" value="1"> Finished Goods&nbsp;&nbsp;
+                            <input type="radio" name="product_type_id" id="product_type_id_Rm" value="2"> Raw Materials&nbsp;&nbsp;
+                            <input type="radio" name="product_type_id" id="product_type_id_Os" value="3"> Office Supply
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="product_nature">Product Nature</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="checkbox" name="product_nature" id="can_be_sold"> Can be sold &nbsp;&nbsp;
+                            <input type="checkbox" name="product_nature" id="can_be_purchased"> Can be purchased
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="uom_id">Unit</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" name="uom_id" id="uom_id" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="barcode">Barcode</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="barcode" id="barcode" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="cost_price">Cost Price</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="cost_price" id="cost_price" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="sales_price">Sales Price</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="sales_price" id="sales_price" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="manufacture_lead_time">Manufacture Lead Time (In Days)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="manufacture_lead_time" id="manufacture_lead_time" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="warranty">Warranty (In Months)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="warranty" id="warranty" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="hscode">HS Code</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="hscode" id="hscode" style="width: 80%;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="hscode">Product Posting Group</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input name="product_posting_group_id" id="product_posting_group_id" style="width: 80%;">
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="storage_life_time">Storage Life Time (In Days)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="storage_life_time" id="storage_life_time" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_category_id">Product Category</label><span style="color:red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="product_category_id" id="product_category_id" class="pcategory_ptype_change" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_sub_category_id">Product Sub Category</label><span style="color:red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="product_sub_category_id" id="product_sub_category_id" class="pcategory_ptype_change" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_name">Product Name</label><span style="color:red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="product_name" id="product_name" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="reorder_label">Reorder Label</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" class="k-textbox" name="reorder_label" id="reorder_label" style="width: 80%;">
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="product_nature">Product Nature</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="checkbox" name="product_nature" id="can_be_sold"> Can be sold &nbsp;&nbsp;
+                            <input type="checkbox" name="product_nature" id="can_be_purchased"> Can be purchased
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>*@
+
+
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="uom_id">Unit</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" name="uom_id" id="uom_id" style="width: 80%;">
+                        </div>
+                    </div>*@
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="barcode">Barcode</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="barcode" id="barcode" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="hscode">HS Code</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="hscode" id="hscode" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+                @*<div class="clearfix"></div>*@
+
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="cost_price">Cost Price</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="cost_price" id="cost_price" style="width: 80%;">
+                    </div>
+                </div>
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="sales_price">Sales Price</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="sales_price" id="sales_price" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+
+
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="manufacture_lead_time">Manufacture Lead Time (In Days)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="manufacture_lead_time" id="manufacture_lead_time" style="width: 80%;">
+                        </div>
+                    </div>*@
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="warranty">Warranty (In Months)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="warranty" id="warranty" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+                @*<div class="clearfix"></div>*@
+
+
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="hscode">Product Posting Group</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input name="product_posting_group_id" id="product_posting_group_id" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+                @*<div class="clearfix"></div>*@
+
+                @*<div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="storage_life_time">Storage Life Time (In Days)</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="storage_life_time" id="storage_life_time" style="width: 80%;">
+                        </div>
+                    </div>*@
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_type_id">Product Type</label><span style="color:red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        @*<input type="radio" name="product_type_id" id="product_type_id_Fg" class="pcategory_ptype_change" value="1">Finished Goods&nbsp;&nbsp;*@
+                        <input type="radio" name="product_type_id" id="product_type_id_Rm" value="2" checked="checked">Raw Materials&nbsp;&nbsp;
+                        @*<input type="radio" name="product_type_id" id="product_type_id_Os" value="3">Office Supply*@
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_type_id">Test Required</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="checkbox" name="test_required" id="test_required" />&nbsp;&nbsp;Yes/No
+                    </div>
+                </div>
+                <br />
+
+                @*  <div class="col-md-12" style="width: 90.5%;">
+                        <div class="widget" id="product_properties">
+                            <div class="widget-head">&nbsp;&nbsp;&nbsp;Product Properties</div>
+                            <div class="widget-body">
+                                <div id="dynamicControlBlock">
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+
+                <div class="clearfix"></div>
+                <br />
+
+                <div class="demo-section k-content">
+                    <div id="tabstrip">
+                        <ul>
+                            <li class="k-state-active">
+                                UOMs
+                            </li>
+                            @*<li class="k-state-active">
+                                    Variant
+                                </li>*@
+                            <li>
+                                Supplier
+                            </li>
+                            @*<li>
+                                    Sales
+                                </li>*@
+                        </ul>
+                        <div>
+                            <div id="ProductUomMapping"></div>
+                        </div>
+                        @*<div>
+                                <div id="productVariantTemp"></div>
+                            </div>*@
+                        <div>
+                            <div id="ProductSupplierMappingTemp"></div>
+                        </div>
+                        @*<div>
+                                <div id="ProductSalesMappingTemp"></div>
+                            </div>*@
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="col-md-6">
+                    <input type="button" class="k-button" id="btnUpdate" value="Update Information" />
+                </div>
+                <div class="clearfix"></div>
+                <br />
+            </div>
+        </div>
+    </form>
+</div>
+
+
+
+
+<!--Javascript and Ajax to Submit the Form-->
+<script type="text/javascript">
+
+    $("#product_category_id").change(function () {
+
+        var productCategoryId = $("#product_category_id").val();
+
+        bind(productCategoryId);
+
+    });
+
+    function loadDatagrid() {
+        function editNumberViewbag(container, options) {
+            $('<input data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoNumericTextBox({
+                    spinners: false
+                });
+        }
+
+        var dataSource = new kendo.data.DataSource({
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+
+                        //console.log(e.output);
+                        NotificationMessage(e);
+                        // KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "product_supplier_mapping_id",
+                    fields: {
+                        product_supplier_mapping_id: { editable: false, id: "product_supplier_mapping_id", nullable: true },
+                        supplier_id: { type: "string", validation: { required: true } },
+                        supplier_name: { type: "string" },
+                        uom_id: { type: "string" }, //maruf
+                        uom_name: { type: "string" }, //maruf
+                        quantity_from: { type: "string", editor: editNumberViewbag },
+                        quantity_to: { type: "string", editor: editNumberViewbag },
+                        price: { type: "string" },
+                        delivery_lead_time: { type: "string" }
+                    }
+
+                }
+            }
+
+        });
+
+        jQuery("#ProductSupplierMappingTemp").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            selectable: true,
+            save: function (e) {
+                console.log(e);
+
+
+                if (e.model.quantity_from == "" || e.model.quantity_from == null) {
+                    sweetAlert("Sorry", "From Quantity is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity_to == "" || e.model.quantity_to == null) {
+                    sweetAlert("Sorry", "To Quantity is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity_from > e.model.quantity_to) {
+                    sweetAlert("Sorry", "To Quantity is Less then From Quantity !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.price == "" || e.model.price == null) {
+                    sweetAlert("Sorry", "Price Field is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+            },
+            toolbar: [{ name: "create", text: "Add Supplier" }],
+            columns: [
+                { field: "product_supplier_mapping_id", id: "product_supplier_mapping_id", width: "100px", hidden: true },    // maruf: added for update by id
+                { field: "supplier_id", title: "Supplier", editor: supplierDropDownEditor, template: "#= supplier_name #", width: "150px" },
+                { field: "quantity_from", title: "Quantity From", width: "150px" },
+                { field: "quantity_to", title: "Quantity To", width: "150px" },
+                { field: "uom_id", id: "uom_id", title: "Unit", editor: uomDropDownEditorForSupplier, template: "#= uom_name #", width: "150px" },
+                { field: "price", title: "Price", width: "150px" },
+                //{ field: "delivery_lead_time", title: "Delivery Lead Time", width: "150px" },
+                { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+
+        //maruf: template drp for UOM in supplier grid -----
+        function uomDropDownEditorForSupplier(container, options) {
+            var uomDataGrid = $("#ProductUomMapping").data("kendoGrid")._data;
+            jQuery('<input required data-text-field="uom_name" data-value-field="uom_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoComboBox({
+                        autoBind: false,
+                        dataSource: uomDataGrid,
+                        change: function (e) {
+                            var dataItem = this.dataItem(e.item);
+                            console.log(dataItem);
+                            var grid = $("#ProductSupplierMappingTemp").data("kendoGrid");
+                            var sel = grid.select();
+                            var selIndex = sel.index();
+                            var gridData = grid.dataSource.data();
+                            gridData[0].uom_id = dataItem.uom_id;
+                            gridData[0].uom_name = dataItem.uom_name;
+                            $('#ProductUomMapping').data('kendoGrid').refresh();
+                        },
+                        optionLabel: "Select Uom"
+                    });
+        }
+
+        //template drp for Supplier-----
+        function supplierDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="supplier_name" data-value-field="supplier_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoComboBox({
+                        autoBind: false,
+                        dataSource: {
+                            transport: {
+                                read: {
+                                    url: "@UrlConfig.Action("GetAllSuppliers", "Supplier")",
+                                    type: "GET"
+                                }
+                            }
+
+                        },
+                        change: function (e) {
+                            var dataItem = this.dataItem(e.item);
+                            console.log(dataItem);
+                            var grid = $("#ProductSupplierMappingTemp").data("kendoGrid");
+                            var sel = grid.select();
+                            var sel_index = sel.index();
+                            var gridData = grid.dataSource.data();
+                            gridData[0].supplier_id = dataItem.supplier_id;
+                            gridData[0].supplier_name = dataItem.supplier_name;
+
+                        },
+                        optionLabel: "Select Supplier"
+                    });
+        }
+
+
+        @*//template drp for Uom-----
+    function uomForSupplierDropDownEditor(container, options) {
+        jQuery('<input required data-text-field="uom_name" data-value-field="uom_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoComboBox({
+                autoBind: false,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllUom", "Uom")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Uom"
+    });
+    }*@
+    }
+
+    function bind(cat_id) {
+        $("#product_sub_category_id").kendoComboBox({
+            dataTextField: "product_sub_category_name",
+            dataValueField: "product_sub_category_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+
+                        url: "@UrlConfig.Action("GetProductCategoryByCategoryId", "Product")?productCategoryId=" + cat_id
+                    }
+                }
+            },
+            optionLabel: "--Select Product Sub Category--"
+        });
+    }
+
+    //funtuion for all dropdown list of view.
+    function loadAllDropDownList() {
+        $("#product_category_id").kendoComboBox({
+
+            dataTextField: "product_category_name",
+            dataValueField: "product_category_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetGeneralProductCategory", "ProductCategories")?companyId=" + "@companyId"
+                    }
+                }
+            },
+            optionLabel: "--Select Product Category--"
+        });
+
+        //rbo drp
+        $("#rbo_id").kendoComboBox({
+            autoBind: true,
+            dataTextField: "rbo_name",
+            dataValueField: "rbo_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllRBO", "RBO")"
+                    }
+                }
+            },
+            optionLabel: "--Select RBO--"
+        });
+        //label type drp
+        $("#product_posting_group_id").kendoComboBox({
+            autoBind: true,
+            placeholder: "--Select Posting Group--",
+            dataTextField: "product_posting_group_name",
+            dataValueField: "product_posting_group_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetPostingGroups", "ProductPostingGroup")?company_id=" + '@companyId'
+                    }
+                }
+            }
+        });
+
+        //uom drp
+        $("#uom_id").kendoComboBox({
+            autoBind: true,
+            dataTextField: "uom_name",
+            dataValueField: "uom_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllUom", "Uom")"
+                    }
+                }
+            },
+            optionLabel: "--Select Uom--"
+        });
+
+    }
+
+
+    //product category drp
+
+
+
+    $("#btnUpdate").click(function () {
+
+        var product_type_id = "";
+        var test_required = false;
+        if ($("#product_type_id_Fg").is(':checked')) {
+            product_type_id = 1;
+        }
+        if ($("#product_type_id_Rm").is(':checked')) {
+            product_type_id = 2;
+        }
+        if ($("#product_type_id_Os").is(':checked')) {
+            product_type_id = 3;
+        }
+        if ($("#test_required").is(':checked')) {
+            test_required = true;
+        }
+
+        var can_be_sold = false;
+        if ($("#can_be_sold").is(':checked')) {
+            can_be_sold = true;
+        }
+
+        var can_be_purchased = false;
+        if ($("#can_be_purchased").is(':checked')) {
+            can_be_purchased = true;
+        }
+
+        var product_id = '@ViewBag.product_id';
+        var product_name = $("#product_name").val();
+        var product_type_id = product_type_id;
+        var product_category_id = $("#product_category_id").val();
+        var uom_id = $("#uom_id").val();
+        //var sales_price = $("#sales_price").val();
+        var cost_price = $("#cost_price").val();
+        var barcode = $("#barcode").val();
+        //var manufacture_lead_time = $("#manufacture_lead_time").val();
+        var storage_life_time = $("#storage_life_time").val();
+        var warranty = $("#warranty").val();
+        var rbo_id = $("#rbo_id").val();
+        var program_id = $("#program_id").val();
+        var can_be_sold = can_be_sold;
+        var can_be_purchased = can_be_purchased;
+        var reorder_label = $("#reorder_label").val();
+        //var product_posting_group_id = $("#product_posting_group_id").val();
+        var test_required = test_required;
+
+        var product_sub_category_id = $("#product_sub_category_id").val();
+
+        var oProductModel = {
+            product_id: product_id,
+            product_name: product_name,
+            product_type_id: product_type_id,
+            product_category_id: product_category_id,
+            uom_id: uom_id,
+            //sales_price: sales_price,
+            cost_price: cost_price,
+            barcode: barcode,
+            //manufacture_lead_time: manufacture_lead_time,
+            storage_life_time: storage_life_time,
+            warranty: warranty,
+            rbo_id: rbo_id,
+            program_id: program_id,
+            can_be_sold: can_be_sold,
+            can_be_purchased: can_be_purchased,
+            reorder_label: reorder_label,
+            //product_posting_group_id: product_posting_group_id,
+            test_required: test_required,
+            product_sub_category_id: product_sub_category_id,
+            lstProductSupplierMappings: $("#ProductSupplierMappingTemp").data("kendoGrid").dataSource.data(),
+
+            company_id: '@companyId'
+        };
+        var listProductUomMappings = [];
+        var gridvalue = $('#ProductUomMapping').data("kendoGrid").dataSource.data();
+        console.log(gridvalue);
+        var i, gridval;
+        var Incomplete = false;
+        for (i = 0; i < gridvalue.length; i++) {
+            if (gridvalue[i].conversion_rate == 0 || gridvalue[i].conversion_rate == "") {
+                Incomplete = true;
+                alert("please fill up uom conversion rate");
+            }
+            var sequence = gridvalue[i].sequence;
+            var isDefault = (sequence == 1) ? 1 : 0;
+            gridval = {
+                product_uom_mapping_id: gridvalue[i].product_uom_mapping_id,
+                uom_id: gridvalue[i].uom_id,
+                sequence: sequence,
+                conversion_rate: gridvalue[i].conversion_rate,
+                barcode: gridvalue[i].barcode,
+                is_default: isDefault
+            }
+            listProductUomMappings.push(gridval);
+        }
+        oProductModel.ProductUomMappings = listProductUomMappings;
+        console.log(oProductModel);
+        if (Incomplete) {
+
+            return false;
+        }
+        else {
+            Loading(true);
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("Put", "Product")",
+                data: JSON.stringify(oProductModel),
+                dataType: "json",
+                contentType: "application/json",
+                success: function (data) {
+                    Loading(false);
+                    console.log(data);
+
+                    if (data.output === "success") {
+                        // NotificationMessageWithRefresh(data);
+                        swal("success", data.msg, "success");
+                        setTimeout(function () {
+                            var url = '@Url.Action("RawMaterialsList", "Product")';
+                            window.location.href = url;
+                        }, 1000);
+
+                        return false;
+                    } else {
+                        NotificationMessage(data);
+                        // KendoWindowFunction(data.msg, "error", "");
+                        return false;
+                    }
+                }
+            });
+        }
+
+
+    });
+
+    $(document).ready(function () {
+
+        //----------------------------------------------
+        // Maruf: Product UOM mapping: 03.May.2016
+        //
+        var uomDataSource = new kendo.data.DataSource({
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        //console.log(e.output);
+                        NotificationMessage(e);
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "product_uom_mapping_id",
+                    fields: {
+                        product_uom_mapping_id: { editable: false, id: "product_uom_mapping_id", nullable: true },
+                        //product_id: { type: "string", validation: { required: true } },
+                        //product_name: { type: "string" },
+                        uom_id: { type: "string" },
+                        uom_name: { type: "string" },
+                        sequence: { type: "string" },
+                        conversion_rate: { type: "string" }
+                    }
+
+                }
+            }
+
+        });
+
+        $("#ProductUomMapping").kendoGrid({
+            dataSource: uomDataSource,
+            resizable: true,
+            selectable: true,
+            toolbar: [{ name: "create", text: "Add UoM" }],
+            columns: [
+                { field: "product_uom_mapping_id", id: "product_uom_mapping_id", width: "100px", hidden: true },
+                { field: "uom_id", title: "Unit", editor: uomDropDownEditor, template: "#= uom_name #", width: "150px" },
+                { field: "sequence", title: "Sequence", width: "50px" },
+                
+                { field: "conversion_rate", title: "Conversion Rate", width: "100px", editor: editNumberViewbag },
+                { command: ["destroy"], title: "Action", width: "200px" }],
+            editable: "incell",
+            edit: function (e) {
+                var grid = $("#ProductUomMapping").data("kendoGrid");
+                var sel = grid.select();
+                var selIndex = sel.index();
+                var gridData = grid.dataSource.data();
+                var columnIndex = this.cellIndex(e.container);
+                var fieldName = this.thead.find("th").eq(columnIndex).data("field");
+
+                if (fieldName == 'sequence') this.closeCell();
+                try {
+                    if (gridData[0].sequence == '1' && fieldName == 'conversion_rate') this.closeCell();
+                } catch (exception) { }
+            },
+            save: function (e) { }
+
+        });
+        //template drp for UOM-----
+        function uomDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="uom_name" data-value-field="uom_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoComboBox({
+                        autoBind: false,
+                        dataSource: {
+                            transport: {
+                                read: {
+                                    url: "@UrlConfig.Action("GetAllUom", "Uom")",
+                                    type: "GET"
+                                }
+                            }
+                        },
+                        change: function (e) {
+
+                            var dataItem = this.dataItem(e.item);
+
+                            console.log(dataItem);
+
+                            var grid = $("#ProductUomMapping").data("kendoGrid");
+                            var sel = grid.select();
+                            var selIndex = sel.index();
+                            var gridData = grid.dataSource.data();
+                            var sequencevalue = gridData.length;
+                            gridData[0].uom_id = dataItem.uom_id;
+                            gridData[0].uom_name = dataItem.uom_name;
+                            if (gridData[0].sequence == "") {
+                                gridData[0].sequence = sequencevalue;
+                                if (sequencevalue == 1) {
+                                    gridData[0].conversion_rate = "1";
+                                }
+                            }
+                            $('#ProductUomMapping').data('kendoGrid').refresh();
+                        },
+                        optionLabel: "Select Unit"
+                    });
+        }
+
+        function editNumberViewbag(container, options) {
+            $('<input data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoNumericTextBox({
+                    spinners: false
+                });
+        }
+        //----------------------------------------------------------------
+
+        /* Maruf: 03.Mar.2016, load uom grid with product uom */
+        var productId = '@ViewBag.product_id';
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetProductUomMaps", "Product")",
+            dataType: 'json',
+            data: { productId: productId },
+            success: function (uomData) {
+                if (uomData != null) {
+                    console.log(uomData);
+                    $("#ProductUomMapping").data("kendoGrid").dataSource.data(uomData);
+                    $("#ProductUomMapping").data("kendoGrid").refresh();
+                }
+            }
+        });
+    });
+</script>

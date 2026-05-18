@@ -1,0 +1,273 @@
+﻿@{
+    ViewBag.Title = "Raw Materials Requsition";
+}
+@{
+    var employee_id = "";
+    if (Session["employee_id"] != null)
+    {
+        employee_id = Session["employee_id"].ToString();
+    }
+    
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+    var requisitionType = ViewBag.requisitionType;
+    var requisitionQty = ViewBag.requisitionQty;
+    var purpose = ViewBag.purpose;
+    var srsTrackingId = ViewBag.srsTrackingId;
+    var productionTrackingMasterId = ViewBag.productionTrackingMasterId;
+}
+<h2>Requisition</h2>
+
+<form id="frmrequisiton">
+    <div class="panel panel-success">
+        <div class="panel-heading">Requisition Form</div>
+        <div class="panel-body">
+            <div class="row" id="requisitionForJobBag">
+                <div class="col-md-12">
+                    <div>
+                        <div class="col-md-2"><label for="requisitionType">Requisition Type&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                        <div class="col-md-3"><input id="requisitionType" name="requisitionType" /></div>
+                    </div>
+                    <div class="col-md-2"></div>
+                    <div id="modiv">
+                        <div class="col-md-2"><label for="btnimportmo">Select Mo&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                        <div class="col-md-3"><input id="btnimportmo" name="btnimportmo" class="k-button" type="button" style="    margin-left: 5px;" value="Import Mo" /></div>
+                        <div class="col-md-2">
+                            <div id="window">
+                                <div id="ImportMoGrid"></div>
+                                <div class="clearfix"></div><br />
+                                <div><input type="button" class="k-button" id="btnsubmitmo" value="&nbsp;Import MO&nbsp;" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-2"><label for="requisition_code">Requisition Code&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="requisition_code" name="requisition_code" class="k-textbox" readonly="readonly" /></div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="requisition_date">Date&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="requisition_date" name="requisition_date" /></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                   
+                    <div class="col-md-2"><label for="expected_date">Expected Date</label></div>
+                    <div class="col-md-3"><input id="expected_date" name="expected_date" /></div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="requisition_by">Requisition By&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="requisition_by" value="@employee_id" name="requisition_by" /></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-2"><label for="purpose">Purpose&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="purpose" name="purpose"  /></div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="status">Status</label></div>
+                    <div class="col-md-3"><input id="status" name="status" readonly="readonly" class="k-textbox" /></div>
+        
+                </div>
+            </div>
+          
+        </div>
+    </div>
+    <div id="otherspartial"></div>
+    <div class="row">
+        <input type="button" class="k-button" id="btnrequisitionfrmSave" style="margin-left: 5px; background-color: #d6e9c6;" value="Send Requisition" />
+        <input type="button" class="k-button" id="gotobomsetup" style="margin-left: 5px; background-color: #d6e9c6;" value="Go TO BOM Setup Page" />
+    </div>
+</form>
+
+<script>
+    function onDataBound(e) {
+        var grid = $("#requisition_grid").data("kendoGrid");
+
+        $(grid.tbody).on("click", "td", function (e) {
+            var row = $(this).closest("tr");
+            rowIdx = $("tr", grid.tbody).index(row);
+            colIdx = $("td", row).index(this);
+        });
+
+        var dataList = $("#requisition_grid").data("kendoGrid").dataSource.data();
+        var grand_vat_amount = 0;
+        if (dataList.length == 0) {
+            $("#total_item").val(0);
+        }
+        for (var i = 0; i < dataList.length; i++) {
+            if (dataList[0].product_id != "") {
+                $("#total_item").val(i + 1);
+                grand_vat_amount += dataList[i].quantity;
+                $("#total_quantity").val(grand_vat_amount);
+            }
+        }
+    }
+    function editNumber(container, options) {
+        $('<input data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoNumericTextBox({
+                spinners: false
+            });
+    }
+
+    function checkquantity(gridlengthvalidation) {
+        if (gridlengthvalidation[0].quantity == 0) {
+            var a = "<b>" + gridlengthvalidation[0].product_name + "</b>";
+            swal({
+                title: "Alert !!!",
+                text: "how many quantity do you need for <span style=color:#ff6666>" + a + "</span> , Please mention",
+                type: "warning",
+                html: true
+            });
+            return false;
+        }
+        return true;
+    }
+
+    $("#window").hide();
+    $('#modiv').hide();
+
+    $("#window").kendoWindow({
+        actions: ["Close"],
+        draggable: true,
+        height: "400px",
+        modal: true,
+        pinned: false,
+        position: {
+            top: 100,
+            left: 100
+        },
+        resizable: true,
+        title: "Import Requisition From Manufacturing Order",
+        width: "800px"
+    });
+
+
+
+
+    $(function () {
+
+        var requisitiontype;
+        var purpose;
+        var trackingId = 0;
+
+        purpose = "@purpose";
+
+        if (purpose == "sample")
+            trackingId = "@srsTrackingId";
+        else if (purpose == "bulk")
+            trackingId = "@productionTrackingMasterId";
+
+
+        var requisitiontypedata = [
+            { text: "Inhouse raw materials", value: "rawmaterials" },
+            { text: "Finished goods", value: "finishedgoods" },
+            { text: "Chirkut", value: "consumption" },
+            { text: "Store", value: "stationaryNothers" }
+        ];
+
+
+        var requisitionType=$("#requisitionType").kendoComboBox({
+            placeholder: "------ Select requistion type  ------",
+            dataTextField: "text",
+            dataValueField: "value",
+            dataSource: requisitiontypedata
+        });
+        // Initialize Data
+
+        requisitionType.data("kendoComboBox").value("@requisitionType");
+        requisitionType.data("kendoComboBox").enable(false);
+
+        if ("@requisitionType" == "finishedgoods") {
+            $('#otherspartial').load('/Requisition/FinishedGoodsP');
+            $('#modiv').hide();
+        }
+        else if ("@requisitionType" == "rawmaterials") {
+            $('#otherspartial').load('/Requisition/ProductionRequisitionP?trackingId=' + trackingId + '&purpose=' + purpose + '&requisitionQty=' + @requisitionQty);
+            $('#modiv').hide();
+        }
+        else if ("@requisitionType" == "consumption") {
+            $('#otherspartial').load('/Requisition/consumptionP');
+            $('#modiv').show();
+        }
+        else if ("@requisitionType" == "stationaryNothers") {
+            $('#otherspartial').load('/Requisition/StationaryP');
+            $('#modiv').hide();
+        }
+        // Data Initialization Ends
+        $("#requisition_date,#expected_date").kendoDatePicker({
+            format: "yyyy/MM/dd",
+            value: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 150
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 150
+                }
+            }
+        });
+
+        var purpose=$("#purpose ").kendoComboBox({
+            placeholder: "------ Purpose  ------",
+            dataTextField: "text ",
+            dataValueField: "value",
+            enabled:true,
+          
+            dataSource: [
+            { text: "Bulk Development", value: "bulk" },
+            { text: "Sample Development", value: "sample" }]
+        });
+        purpose.data("kendoComboBox").value("@purpose");
+        purpose.data("kendoComboBox").enable(false);
+
+
+        $("#requisition_by").kendoComboBox({
+            placeholder: "------ Requisition By ------",
+            dataTextField: "emp_firstname ",
+            dataValueField: "emp_id",
+            enabled:true,
+            template: kendo.template($("#nested-template").html()),
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetEmployeeddl", "Requisition")"
+                    }
+                }
+            }
+        });
+    });
+
+    
+
+
+</script>
+<script id="nested-template" type="text/x-kendo-template">
+    # if(typeof  emp_lastname==='undefined') {#
+    <span class="k-state-default">#: emp_firstname #</span>
+    #} else if(typeof  emp_firstname==='undefined'){#
+    <span class="k-state-default">#: emp_lastname #</span>
+    #}
+    else {#
+    <span class="k-state-default">#: emp_firstname #  #: emp_lastname #</span>
+    #}#
+</script>

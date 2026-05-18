@@ -1,0 +1,459 @@
+﻿@{
+    ViewBag.Title = "Add";
+
+}
+
+@{
+    var userId = "";
+    var branch_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        branch_id = Session["branch_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+}
+
+<h2>GRN</h2>
+
+<div class="panel panel-success">
+    <div class="panel-heading">Detail</div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="po_order_id">PO NO</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="po_order_id" name="po_order_id" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="po_date">PO Date</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="order_date" class="k-textbox" name="order_date" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="requisition_code">Requisition Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="requisition_code" name="requisition_code" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="requisition_date">Requisition Date</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="requisition_date" name="requisition_date" class="k-textbox" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="supplier_name">Supplier Name</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="supplier_id" name="supplier_id" type="hidden" class="k-textbox" />
+                    <input id="supplier_name" name="supplier_name" readonly="readonly" class="k-textbox" />
+                </div>
+
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="receive_date">Receiving Date</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="receive_date" name="receive_date" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="receive_code">Receiving Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="receive_code" name="receive_code" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="lot_no">Lot No.</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="lot_no" type="number" name="lot_no" min="1" class="k-textbox" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="chalan_code">Chalan Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="chalan_code" name="chalan_code" class="k-textbox" />
+                </div>
+                <div class="col-md-2"></div>
+
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="col-md-2"></div>
+            <input type="checkbox" id="partial_receive" class="k-checkbox">
+            <label class="k-checkbox-label" for="partial_receive">Partial Receive</label>
+        </div>
+    </div>
+</div>
+
+
+<div class="panel panel-success">
+    <div class="panel-heading">Receive Product</div>
+    <div class="panel-body">
+        <div class="col-md-12"><div id="receivegrid"></div></div>
+    </div>
+</div>
+<div class="row">
+    <input type="button" class="k-button" id="btnreceivefrmSave" style="margin-left: 5px; background-color: #d6e9c6;" value="Receive Information" />
+</div>
+<script>
+    function post() {
+        var receiveDate = $('#receive_date').val();
+        var supplierId = $('#supplier_id').val();
+        var receiveCode = $('#receive_code').val();
+        var requisitionCode = $('#requisition_code').val();
+        var chalanCode = $('#chalan_code').val();
+        var lotNo = $('#lot_no').val();
+        
+        var receivingMaster = {
+            po_master_id: po_master_id,
+            receive_date: receiveDate,
+            receive_code: receiveCode,
+            supplier_id: supplierId,
+            requisition_code: requisitionCode,
+            chalan_code: chalanCode,
+            lot_no: lotNo,
+            company_id: '@companyId',
+            status: status,
+           
+        }
+        
+
+        var receivingDetails = [];
+        var requistiongrid = $("#receivegrid").data("kendoGrid").dataSource.data();
+     
+
+        for (var x = 0; x < requistiongrid.length; x++) {
+            var receivingdetails = {
+                product_id: requistiongrid[x].product_id,
+                inventory_id: requistiongrid[x].inventory_id,
+                purchase_order_details_id: requistiongrid[x].po_details_id,
+                quantity: requistiongrid[x].receivablequantity,
+                received_quantity: requistiongrid[x].received_quantity,
+                uom_id: requistiongrid[x].unit_id,
+                receive_details_id: requistiongrid[x].po_details_id,
+                warehouse_id: requistiongrid[x].warehouse_id,
+                product_store_rack: requistiongrid[x].product_store_rack,
+                box_no: requistiongrid[x].box_no,
+                product_store_almira: requistiongrid[x].product_store_almira
+
+            };
+            receivingDetails.push(receivingdetails);
+        }
+        var ReceiveModel = {
+            branch_id: "@branch_id",
+            receiving_master: receivingMaster,
+            receiving_details: receivingDetails
+        };
+     
+        
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("ReceiveFromSupplier", "Receiving")",
+            data: JSON.stringify(ReceiveModel),
+            dataType: "json",
+            contentType: 'application/json; charset=utf-8',
+            success: function (data) {
+                console.log(data);
+                if (data) {
+                    if (data) {
+                        swal("success", data.msg, "success");
+                        $('.confirm').click(function () {
+                            var loc = '@Url.Action("Index", "GRN")';
+                            var checkquerystring = loc.split('?')[0];
+                            if (checkquerystring != null) {
+                                location.replace(checkquerystring);
+                            } else {
+                                location.replace(loc);
+                            }
+                        });
+
+                        //return false;
+                    }
+
+                }
+
+            }
+        });
+    }
+    $(function () {
+        $("#receive_date").kendoDatePicker({
+            format: "yyyy/MM/dd",
+            value: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 150
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 150
+                }
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetRecevieCode", "Receiving")",
+            dataType: 'json', //you may use jsonp for cross origin request
+            crossDomain: true,
+            success: function (data) {
+                $("#receive_code").val(data);
+            }
+        });
+    });
+    var po_master_id = 0;
+    po_master_id = '@ViewBag.po_master_id';
+
+    if (po_master_id > 0) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("PurchaseOrderMasterData", "Receiving")?pomasterid=" + po_master_id,
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $("#supplier_name").val(data.supplier_name);
+                $("#supplier_id").val(data.supplier_id);
+                $("#po_order_id").val(data.order_no);
+                $("#requisition_code").val(data.requisition_code);
+                $("#requisition_date").val(data.requisition_date);
+                $("#order_date").val(data.order_date);
+                if (data.status == "Partial_Received") $("#partial_receive").prop('checked', true);
+            }
+        });
+
+        $("#receivegrid").kendoGrid({
+            resizable: true,
+            save: function (e) {
+             
+                if (e.values.product_store_rack != null && e.values.product_store_rack > e.model.rack_quantity) {
+                    e.model.set('product_store_rack', e.model.rack_quantity);
+                    e.preventDefault();
+                }    
+                
+                if (e.values.received_quantity != null && e.values.received_quantity > e.model.receivablequantity) {
+                    e.model.set('received_quantity', e.model.receivablequantity);
+                    e.preventDefault();
+                }
+               
+            },
+            pageable: {
+                refresh: true,
+
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllProduct", "Receiving")?pomasterid=" + po_master_id,
+                        type: "GET"
+                
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "po_details_id",
+                        fields: {
+                            po_details_id: { type: "number", editable: false },
+                            product_name: { type: "string", editable: false },
+                            product_id: { type: "number", editable: false },
+                            unit_id: { type: "number", editable: false },
+                            uom_name: { type: "string", editable: false },
+                            amount: { type: "number", editable: false },
+                            discount_amount: { type: "number", editable: false },
+                            discount_percentage: { type: "number", editable: false },
+                            vat_amount: { type: "number", editable: false },
+                            vat_percentage: { type: "number", editable: false },
+                            tax_amount: { type: "number", editable: false },
+                            tax_percentage: { type: "string", editable: false },
+                            line_total: { type: "number", editable: false },
+                            receivablequantity: { type: "number", editable: false },
+                            received_quantity: { type: "number" },
+                            quantity: { type: "number", editable: false },
+                            rack_quantity: { type: "number", editable: false },
+                            product_store_rack: { type: "number" },
+                            warehouse_name: { type: "stirng", editable: false },
+                            box_no: { type: "string" },
+                            almira_quantity: { type: "string", editable: false },
+                            product_store_almira: { type: "string" },
+                            purchase_order_details_id: { type: "number" }
+                        }
+                    }
+                },
+                pagesize: 10,
+            },
+            columns: [
+                {
+                    field: "po_details_id",
+                    hidden: true
+                },
+                {
+                    field: "product_id",
+                    title: "Product",
+                    template: "#= product_name #"
+                },
+                {
+                    field: "unit_id",
+                    title: "Unit",
+                    template: "#= uom_name #"
+                },
+                {
+                    field: "amount",
+                    title: "Amount"
+                },
+
+                {
+                    field: "line_total",
+                    title: "Line Total"
+                },
+                {
+                    field: "receivablequantity",
+                    title: "Receivable Quantity"
+                },
+                    {
+                        field: "received_quantity",
+                        title: "received quantity"
+                    },
+                {
+                    title: "Warehouse Name",
+                    field: "warehouse_name"
+                },
+                {
+                    title: "Total Rack",
+                    field: "rack_quantity"
+                },
+                 {
+                     title: "Product Store Rack",
+                     field: "product_store_rack"
+                 },
+                {
+                    title: "Box No",
+                    field: "box_no"
+                },
+                  {
+                      title: "Almira Quantity",
+                      field: "almira_quantity"
+                  },
+
+                   {
+                       title: "Product Store Almira",
+                       field: "product_store_almira"
+                   },
+
+
+            ],
+            editable: true,
+          
+        });
+        excellGrid('receivegrid');
+
+    }
+
+
+
+    $('#btnreceivefrmSave').click(function () {
+    
+
+        var gridvalue = $("#receivegrid").data("kendoGrid").dataSource.data();
+        var count = 0;
+
+        for (var i = 0; i < gridvalue.length; i++) {
+            if (gridvalue[i].product_store_rack > gridvalue[i].rack_quantity) {
+                swal("", "Product store rack can not be greater than total rack for " + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+            if (gridvalue[i].rack_quantity > 0 && gridvalue[i].product_store_rack <= 0) {
+                swal("", "Product store rack can not be 0  or less than 0 for" + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+            if (gridvalue[i].almira_quantity > 0 && gridvalue[i].product_store_almira <= 0) {
+                swal("", "Product store almira can not be 0 or less than 0 for" + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+            if (gridvalue[i].almira_quantity == 0 && gridvalue[i].product_store_almira <= 0) {
+                swal("", "Product store almira can not be 0 or less than 0 for" + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+
+            if (gridvalue[i].product_store_almira > gridvalue[i].almira_quantity) {
+                swal("", "Product store Almira can not be greater than Almira quantity for " + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+            if (typeof gridvalue[i].product_store_rack == "undefined" || gridvalue[i].product_store_rack == null) {
+                swal("", "Please Enter Valid value in product store rack for product " + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+            if (typeof gridvalue[i].box_no == "undefined") {
+                swal("", "Please Enter Valid Box no " + gridvalue[i].product_name, "warning");
+                return false;
+            }
+
+
+
+            if (gridvalue[i].quantity > gridvalue[i].received_quantity) {
+                count++;
+                break;
+            }
+
+        }
+        //return;
+        if (count == 0) {
+            post();
+        }
+        if (count > 0) {
+            swal({
+                title: "Are you sure ?",
+                text: "For <span style='color:red;'>" + gridvalue[i].product_name + "</span>, received quantity < receivable quantity  , do you want to save it as a full  receiving!",
+                type: "warning",
+                showCancelButton: true,
+                html: true,
+                confirmButtonColor: "#DD6B55",
+                confirmButtonText: "Yes, Take it!",
+                closeOnConfirm: false
+            },
+                function () {
+                    post();
+
+                });
+        }
+    });
+
+</script>
+

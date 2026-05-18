@@ -1,0 +1,258 @@
+﻿@{
+    ViewBag.Title = "Index";
+
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+
+<h2>Inventory Stock</h2>
+
+<form id="frminventorystock">
+    <div class="panel panel-success">
+        <div class="panel-heading">Search Stock</div>
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="row">
+
+                    <div class="col-md-1">
+                        <label for="branch_id">Production Unit&nbsp;</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input id="branch_id" name="branch_id" />
+                    </div>
+                    <div class="col-md-1 ">
+                        <label for="warehouse_id">Warehouse&nbsp;</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input id="warehouse_id" name="warehouse_id"/>
+                    </div>
+
+
+                    <div class="col-md-1">
+                        <label for="product_category_id">Product Category&nbsp;</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input id="product_category_id" name="product_category_id" />
+                    </div>
+                    <div class="col-md-1">
+                        <label for="product_id">Product Name&nbsp;</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input id="product_id" name="product_id" />
+                    </div>
+
+
+                </div>
+
+                <input type="button" class="k-button" id="inventorystocksearch" value="Search" />
+            </div>
+
+        </div>
+
+        <br />
+        <div class="row"><div class="col-md-12"><div id="grid"></div></div></div>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(function () {
+        $("#branch_id").kendoComboBox({
+            placeholder: "------ Select Production Unit  ------",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            select: function (e) {
+                var dataItem = this.dataItem(e.item.index());
+
+                var warehouseDataSource = new kendo.data.DataSource({
+                    type: "GET",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllWarehouses", "Warehouse")",
+                            data: { company_id: '@companyId', branch_id: dataItem.branch_id }
+                        }
+                    }
+                });
+
+                var combobox = $("#warehouse_id").data("kendoComboBox");
+                combobox.setDataSource(warehouseDataSource);
+            },
+            dataSource: {
+                type: "GET",
+                serverFiltering: true,
+                transport: {
+                    read: "@UrlConfig.Action("GetBranchForWarehouse", "Warehouse")?companyid=@companyId"
+                }
+            }
+        }).data("kendoComboBox");
+
+        $("#warehouse_id").kendoComboBox({
+            placeholder: "------ Select Production Unit  ------",
+            dataTextField: "warehouse_name",
+            dataValueField: "warehouse_id",
+            select: function (e) {
+                var dataItem = this.dataItem(e.item.index());
+
+                var productCategoryDataSource = new kendo.data.DataSource({
+                    type: "GET",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllProductCategoryForRequisition", "MaterialRequisition")",
+                            data: { branch_id: '@branchId', warehouse_id: dataItem.warehouse_id }
+                        }
+                    }
+                });
+                var combobox = $("#product_category_id").data("kendoComboBox");
+                combobox.setDataSource(productCategoryDataSource);
+            }
+        }).data("kendoComboBox");
+
+
+        $("#product_category_id").kendoComboBox({
+            placeholder: "------ Select Product Category ------",
+            dataTextField: "product_category_name",
+            dataValueField: "product_category_id",
+          
+        });
+
+
+
+        $("#product_id").kendoComboBox({
+            autoBind: false,
+            //cascadeFrom: "pcid",
+            placeholder: "------ Select Product  ------",
+            dataTextField: "product_name",
+            dataValueField: "product_id",
+            cascadeFrom: "product_category_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetProductFromProductCategory", "Product")",
+                        type: "GET"
+                    }
+                }
+            }
+        });
+
+
+
+
+    });
+
+
+
+
+    $('#inventorystocksearch').click(function () {
+
+
+
+        var companyid = '@companyId';
+        var branchid = $('#branch_id').val();
+        var warehouseid = $('#warehouse_id').val();
+        var productCategoryId = $('#product_category_id').val();
+        var productid = $('#product_id').val();
+        if (branchid == "" || branchid == null) {
+            //branchid = 0;
+            swal("", "Please Select Production Unit", "error");
+            return;
+        }
+        if (warehouseid == "" || warehouseid == null) {
+            //branchid = 0;
+            swal("", "Please Select Warehouse", "error");
+            return;
+        }
+        if (warehouseid == "" || warehouseid == null) warehouseid = 0;
+        if (productid == "" || productid == null) productid = 0;
+        if (productCategoryId == "" || productCategoryId == null) productCategoryId = 0;
+
+        //console.log('branchid=' + branchid, 'warehouseid=' + warehouseid, 'productid=' + productid, 'productCategoryid=' + productCategoryId);
+
+
+
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetInventoryStock", "InventoryStock")?companyid=" + companyid + "&branchid=" + branchid + "&warehouseid=" + warehouseid + "&productid=" + productid + "&productCategoryId=" + productCategoryId,
+                    type: "GET",
+                    complete: function (a) {
+                        console.log(a);
+                    }
+                }
+            }
+        });
+
+        $("#grid").kendoGrid({
+            dataSource: dataSource,
+            scrollable: true,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+            },
+            toolbar: ['excel'],
+            excel: {
+                allPages: true,
+                fileName: "Product List.xlsx"
+            },
+            columns: [
+                { field: "inventory_id", title: "INV ID", width: "150px" },
+                { field: "branch_name", title: "Production Unit", width: "150px" },
+                { field: "warehouse_name", title: "Warehouse Name", width: "150px" },
+                { field: "product_category_name", title: "Product Category", width: "150px" },
+                { field: "product_name", title: "Product Name", width: "150px" },
+                { field: "uom_name", title: "Unit", width: "150px" },
+                { field: "total_in", title: "Total In", width: "150px" },
+                { field: "total_out", title: "Total Out", width: "150px" },
+                {
+                    field: "balance",
+                    title: "Current Balance",
+                    width: "150px",
+                    template: "#if(balance < stock_limit){" +
+                        "#<span class='red'>#: balance #</span>#" +
+                        "}else{" +
+                        "#<span class='blue'>#: balance #</span>#" +
+                        "}#"
+
+                },
+                { field: "stock_limit", title: "Stock Limit", width: "150px" }
+            ]
+        });
+    });
+
+
+</script>
+<style>
+    .blue {
+        color: blue;
+    }
+
+    .red {
+        color: red;
+    }
+</style>
+

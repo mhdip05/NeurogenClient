@@ -1,0 +1,444 @@
+﻿@{
+    ViewBag.Title = "Add Income Head";
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    string roleid = "";
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Income</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="box box-primary">
+                    <div class="box-header with-border" style="border: 3px;">
+                        <h3 class="box-title">Add Income</h3>
+                    </div>
+                    <form>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="income_head">Income Head<small class="req"> *</small></label>
+                                <input id="income_head" name="income_head" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="name">Name<small class="req"> *</small></label>
+                                <input id="name" name="name" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice_no">Invoice Number</label>
+                                <input id="invoice_no" name="invoice_no" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Date<small class="req"> *</small></label>
+                                <input id="date" name="date" placeholder="" type="text" value="" style="width: 100%;">
+
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount<small class="req"> *</small></label>
+                                <input id="amount" name="amount" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="currency_id">Currency<small class="req"> *</small></label>
+                                <input id="currency_id" name="currency_id" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="payment_method_id">Payment Method<small class="req"> *</small></label>
+                                <input id="payment_method_id" name="payment_method_id" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" class="k-textbox" name="description" placeholder="" rows="3" style="width: 100%;"></textarea>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-primary" style="width: 100%;" id="saveIncomeData"><b>SAVE </b></button>
+                                <button type="button" class="btn btn-primary" style="width: 100%;" id="updaetIncomeData"><b>UPDATE</b></button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-success" style="width: 100%;" id="resetData"><b>RESET</b></button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="income_id"/>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-1">
+                                    <label for="from_date">From Date</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="from_date" id="from_date" style="width: 100%;">
+                                </div>
+                                <div class="col-md-1">
+                                    <label for="to_date">To Date</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="to_date" id="to_date" style="width: 100%;">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-success" style="width: 100%;" id="search_by_date"><b>SEARCH</b></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="grid" style="height: 580px; font-size: 12px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $("document").ready(function () {
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+            //dateInput: true
+        });
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+            //dateInput: true
+        });
+
+        $("#updaetIncomeData").hide();
+
+        jQuery("#income_head").kendoComboBox({
+            placeholder: "Select Income Head...",
+            dataTextField: "income_heading",
+            dataValueField: "income_head_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetIncomeHead", "Accounts")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+
+        }).data("kendoComboBox");
+
+        jQuery("#payment_method_id").kendoComboBox({
+            placeholder: "Select Payment Method...",
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@companyId",
+                    type: "GET"
+                }
+            }
+        },
+            filter: "contains",
+        suggest: true
+    }).data("kendoComboBox");
+
+        jQuery("#currency_id").kendoComboBox({
+            placeholder: "Select Currency...",
+            dataTextField: "currency_symbol",
+            dataValueField: "currency_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCurrencyForCompany", "Currency")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        $("#date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            max: new Date()
+
+    });
+
+        jQuery("#grid").kendoGrid({
+            toolbar: [
+               { name: "excel" }
+            ],
+            excel: {
+                allPages: true
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllIncome", "Accounts")",
+                        type: "GET"
+
+                    },
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "income_id",
+                        fields: {
+                            income_id: { type: "number" },
+                            income_heading: { type: "string" },
+                            name: { type: "string" },
+                            invoice_no: { type: "string" },
+                            date: { type: "string" },
+                            amount: { type: "number" },
+                            currency_symbol: { type: "string" },
+                            description: { type: "string" },
+                            payment_method_name : {type: "string"}
+
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            scrollable: true,
+            groupable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+            columns: [
+                { field: "income_heading", title: "Income Heading" },
+                { field: "name", title: "Income Head Desc" },
+                { field: "invoice_no", title: "Invoice Number" },
+                { field: "date", title: "Income Date" },
+                { field: "amount", title: "Amount", template: "#= currency_symbol +'- '+amount  #" },
+                { field: "payment_method_name", title: "Payment Method" },
+                { field: "description", title: "Description" },
+                  {
+                      title: "Action", width: "150px",
+                      template: kendo.template($("#action-template").html())
+
+                  }
+
+            ],
+            editable: "inline"
+        });
+    });
+
+    $.fn.inputFilter = function (inputFilter) {
+        return this.on("input keydown keyup mousedown mouseup select contextmenu drop", function () {
+            if (inputFilter(this.value)) {
+                this.oldValue = this.value;
+                this.oldSelectionStart = this.selectionStart;
+                this.oldSelectionEnd = this.selectionEnd;
+            } else if (this.hasOwnProperty("oldValue")) {
+                this.value = this.oldValue;
+                this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+            } else {
+                this.value = "";
+            }
+        });
+    };
+
+    $("#amount").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#resetData").click(function () {
+        window.location.reload();
+    });
+
+    //income by date
+    $("#search_by_date").click(function () {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val() || "";
+
+        if (from_date === "") {
+            swal("warning", "Please Select From Date", "warning");
+            return;
+        }
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetIncomeByDate", "Accounts")?from_date=" + from_date + "&to_date=" + to_date,
+            type: "GET",
+            success: function (e) {
+                jQuery("#grid").data("kendoGrid").dataSource.data(e);
+            }
+        });
+
+    });
+
+    //get income
+    function editIncomeData(income_id) {
+        $("#saveIncomeData").hide();
+        $("#updaetIncomeData").show();
+        $("#income_id").val(income_id);
+        $("#payment_method_id").data("kendoComboBox").value("");
+        $.ajax({
+            url: "@UrlConfig.Action("GetIncomeById", "Accounts")?income_id=" + income_id,
+            type: "GET",
+            success: function (e) {
+                var data = e[0];
+                $("#income_head").data("kendoComboBox").value(data.income_heading_id);
+                $("#name").val(data.name);
+                $("#invoice_no").val(data.invoice_no);
+                $("#date").val(data.date);
+                $("#amount").val(data.amount);
+                $("#currency_id").data("kendoComboBox").value(data.currency_id);
+                $("#payment_method_id").data("kendoComboBox").value(data.payment_method_id);
+                $("#description").val(data.description);
+
+            }
+        });
+    }
+
+    //update income
+    $("#updaetIncomeData").click(function () {
+        var income_id = $("#income_id").val()
+        var income_heading_id = $("#income_head").val();
+        var name = $("#name").val();
+        var invoice_no = $("#invoice_no").val();
+        var date = $("#date").val();
+        var amount = $("#amount").val();
+        var description = $("#description").val();
+        var currency_id = $("#currency_id").val();
+        var payment_method_id = $("#payment_method_id").val();
+
+        var IncomeData = {
+            income_heading_id: income_heading_id,
+            name: name,
+            invoice_no: invoice_no,
+            date: date,
+            amount: amount,
+            description: description,
+            payment_method_id:payment_method_id,
+            updated_by: "@userId",
+            currency_id: currency_id
+        }
+
+        if (income_heading_id === "" || name === "" || Date === "" || amount === "" || currency_id === "" || payment_method_id === "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return;
+        }
+
+        //console.log(IncomeData);
+
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdateIncome","Accounts")?income_id=" + income_id,
+            data: IncomeData,
+            dataType: "json",
+            success: function (data) {
+                jQuery("#grid").data("kendoGrid").dataSource.read();
+                console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+
+    //save income
+    $("#saveIncomeData").click(function () {
+        var income_heading_id = $("#income_head").val();
+        var name = $("#name").val();
+        var invoice_no = $("#invoice_no").val();
+        var date = $("#date").val();
+        var amount = $("#amount").val();
+        var description = $("#description").val();
+        var currency_id = $("#currency_id").val();
+        var payment_method_id = $("#payment_method_id").val();
+
+        var IncomeData = {
+            income_heading_id: income_heading_id,
+            name: name,
+            invoice_no: invoice_no,
+            date: date,
+            amount: amount,
+            payment_method_id:payment_method_id,
+            description: description,
+            created_by: "@userId",
+            currency_id: currency_id
+        }
+
+        if (income_heading_id === "" || name === "" || Date === "" || amount === "" || currency_id === "" || payment_method_id === "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return;
+        }
+
+        //console.log(IncomeData);
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("AddIncome","Accounts")",
+            data: IncomeData,
+            dataType: "json",
+            success: function (data) {
+                jQuery("#grid").data("kendoGrid").dataSource.read();
+                console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+
+
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-primary income_edit" onclick="editIncomeData('#=income_id#')" style="width: 20%;" id="editIncomeData" data-income_id="#=income_id#">Edit</button>
+
+</script>

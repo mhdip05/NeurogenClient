@@ -1,0 +1,260 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    <link href="~/Content/CSS/CustomStyle/CustomStyle.css" rel="stylesheet" />
+}
+<style>
+    tr:nth-child(even) {
+        background: #EDE7F6;
+        font-weight: bolder;
+    }
+
+    tr:nth-child(odd) {
+        background: #E0F7FA;
+        font-weight: bolder;
+    }
+</style>
+<h2></h2>
+<style>
+    .k-i-del {
+        background: transparent;
+        border: none;
+        background-image: url('../../Content/images/rejected2.png');
+        background-repeat: no-repeat;
+        background-size: 19px 18px !important;
+        height: 22px !important;
+        width: 15px !important;
+        border-radius: 12px;
+    }
+</style>
+<form id="frmrequisitonlist">
+    <div class="panel panel-success">
+        <div class="panel-heading" style="font-size:14px">Purchase Order</div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="PurchaseOrderList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(function () {
+        $("#PurchaseOrderList").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetApprovedPO", "PurchaseOrder")",
+                        type: "GET",
+                        dataType: "json",
+                        complete: function (a) {
+
+                            console.log(a);
+                        }
+                        
+                    }
+                }
+            },
+//            toolbar: [{ name: "create", template: kendo.template("<a  class='k-button k-button-icontext' id='createPO' href='@Url.Action("Add", "purchaseorder")'>Create PO</a>") }],
+            filterable: true,
+            resizable: true,
+            scrollable: true,
+            refreshable: true,
+           
+            columns: [
+                {
+                    field: "po_master_id",
+                    hidden: true
+                },
+                {
+                    field: "order_no",
+                    title: "Purchase Order No",
+                    filterable: false,
+                    width: "120px"
+                },
+                {
+                    field: "order_date",
+                    title: "Order Date",
+//                    template: "# kendo.toString(kendo.parseDate(order_date, 'yyyy-MM-dd'), 'MM/dd/yyyy') #",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "90px"
+                },
+                {
+                    field: "supplier_id",
+                    title: "Supplier Name",
+                    template: "#= supplier_name #",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "180px"
+                },
+             
+                {
+                    field: "amount_include_vat",
+                    title: "Amount",
+                    template: "#= currency_symbol +' '+ kendo.toString(amount_include_vat,'0.00') #",
+                    width: "120px",
+                    attributes: { style: "text-align:right;" }
+                },
+                
+
+                {
+                    field: "status",
+                    title: "Status",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "100px",
+                    attributes: { style: "text-align:center;" }
+                },
+                 {
+                     field: "receiving_status",
+                     title: "GRN",
+                     filterable: {
+                         extra: false,
+                         messages: {
+                             filter: "apply",
+                             clear: "delete",
+                             info: "Filter :"
+                         },
+                         operators: {
+                             string: {
+                                 eq: "equal",
+                                 neq: "not equal",
+                                 contains: "contains"
+                             }
+                         }
+                     },
+                     width: "100px",
+                     attributes: { style: "text-align:center;" }
+                 },
+                {
+                    field: "delivery_date",
+                    title: "Delivery Date",
+                    template: "#= kendo.toString(kendo.parseDate(delivery_date, 'yyyy-MM-dd'), 'MM/dd/yyyy') #",
+                    filterable: {
+                        extra: false,
+                        messages: {
+                            filter: "apply",
+                            clear: "delete",
+                            info: "Filter :"
+                        },
+                        operators: {
+                            string: {
+                                eq: "equal",
+                                neq: "not equal",
+                                contains: "contains"
+                            }
+                        }
+                    },
+                    width: "90px"
+                },
+                {
+                    template: kendo.template($("#del-template").html()),
+                    title: "Action",
+                    width: "240px"
+                }
+               
+            ]
+        });
+    });
+
+    function post(path, params, method) {
+        method = method || "post"; // Set method to post by default if not specified.
+        var form = document.createElement("form");
+        form.setAttribute("method", method);
+        form.setAttribute("action", path);
+
+        for (var key in params) {
+            if (params.hasOwnProperty(key)) {
+                var hiddenField = document.createElement("input");
+                hiddenField.setAttribute("type", "hidden");
+                hiddenField.setAttribute("name", key);
+                hiddenField.setAttribute("value", params[key]);
+                form.appendChild(hiddenField);
+            }
+        }
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    function deletePo(poMasterId) {
+
+        swal({
+            title: "Are you sure?",
+            text: "You will Want To Delete this PO!",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes',
+            cancelButtonText: "No",
+            closeOnConfirm: false,
+            closeOnCancel: true
+        },
+        function (isConfirm) {
+            if (isConfirm) {
+                $.ajax({
+                    url: "@UrlConfig.Action("DeletePurchaseOrder", "PurchaseOrder")?po_master_id=" + poMasterId,
+                    type: "GET",
+                    success: function (data) {
+                        if (data) {
+                            swal("Purchase Order Deleted Successfully");
+                            jQuery("#PurchaseOrderList").data("kendoGrid").dataSource.read();
+
+                        }
+                    }
+                });
+
+            }
+        });
+
+    }
+
+
+</script>
+<script id="del-template" type="text/x-kendo-template">
+    #if(receiving_status=="Not Received" || receiving_status=="Partial Received" ){#
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("Add","GRN")?po_master_id=#=po_master_id#" class="k-button k-button-icontext k-grid-edit"><span class="k-icon k-edit"></span>GRN</a>
+    #}#
+    
+</script>

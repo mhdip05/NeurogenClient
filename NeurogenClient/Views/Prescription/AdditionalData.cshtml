@@ -1,0 +1,270 @@
+﻿@{
+    ViewBag.Title = "Presscription Additional Data";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+<style>
+    
+    .grid_style {
+        font-size: 11px;
+    }
+</style>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Prescription Additonal Data</h4>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-4">
+                <p class ="text-center">Drug Alergies</p>
+                <div id="drug-alergies-grid" class="grid_style"></div>
+            </div>
+            <div class="col-md-4">
+                <p class="text-center">Health Condition</p>
+                <div id="health_condition_grid" class="grid_style"></div>
+            </div>
+            <div class="col-md-4">
+                <p class="text-center">Suggestion</p>
+                <div id="suggestion" class="grid_style"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        DrugAlargiesGrid();
+        HealthCondition();
+        Suggestion();
+    });
+
+    function DrugAlargiesGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetDrugAlergies", "Presscription")",
+                    type: "GET"
+                },
+                create: {
+                    url: "@UrlConfig.Action("SaveDrugAlergies", "Presscription")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#drug-alergies-grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                update: {
+                    url: "@UrlConfig.Action("SaveDrugAlergies", "Presscription")",
+                type: "POST",
+                complete: function (e) {
+                    jQuery("#drug-alergies-grid").data("kendoGrid").dataSource.read();
+                }
+            },
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "presscritption_drug_alergies_id",
+                    fields: {
+                        presscritption_drug_alergies_id: { editable: false, nullable: true },
+                        drug_alergies_name: { type: "string" },
+
+                    }
+                }
+            }
+        });
+        jQuery("#drug-alergies-grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            toolbar: ["create"],
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            dataBound: function () {
+                var data = jQuery("#drug-alergies-grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                        data[i].updated_by = "@userId";
+                    }
+            },
+            columns: [
+                { field: "drug_alergies_name", title: "Drug Alergies Name", width: "150px" },
+                 { command: ["edit", "destroy"], title: "&nbsp;", width: "150px" },
+            ],
+            editable: "inline"
+        });
+            }
+            function HealthCondition() {
+                var hdataSource = new kendo.data.DataSource({
+                    pageSize: 20,
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetHealthInfo", "Presscription")",
+                        type: "GET"
+                    },
+                    create: {
+                        url: "@UrlConfig.Action("SaveHealthCondition", "Presscription")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#health_condition_grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                    update: {
+                    url: "@UrlConfig.Action("SaveHealthCondition", "Presscription")",
+                    type: "POST",
+                complete: function (e) {
+                    jQuery("#health_condition_grid").data("kendoGrid").dataSource.read();
+                }
+            },
+            },
+            autoSync: false,
+                schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                            id: "presscritption_drug_alergies_id",
+                            fields: {
+                        presscritption_health_condition_id: { editable: false, nullable: true },
+                        health_condition_name: { type: "string" },
+
+                    }
+                }
+                }
+            });
+                jQuery("#health_condition_grid").kendoGrid({
+                  dataSource: hdataSource,
+                filterable: true,
+                toolbar: ["create"],
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                resizable: true,
+                dataBound: function () {
+                    var data = jQuery("#health_condition_grid").data("kendoGrid").dataSource.data();
+                    for (var i = 0; i < data.length; i++) {
+                        data[i].created_by = "@userId";
+                        data[i].updated_by = "@userId";
+                    }
+                },
+                columns: [
+                    { field: "health_condition_name", title: "Helath Condtion Name", width: "150px" },
+                     { command: ["edit", "destroy"], title: "&nbsp;", width: "150px" },
+                ],
+                editable: "inline"
+            });
+            }
+            function Suggestion() {
+                var hdataSource = new kendo.data.DataSource({
+                    pageSize: 20,
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetSuggestion", "Presscription")",
+                        type: "GET"
+                    },
+                    create: {
+                        url: "@UrlConfig.Action("Savesuggestion", "Presscription")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#suggestion").data("kendoGrid").dataSource.read();
+                    }
+                },
+                    update: {
+                    url: "@UrlConfig.Action("Savesuggestion", "Presscription")",
+                    type: "POST",
+                complete: function (e) {
+                    jQuery("#suggestion").data("kendoGrid").dataSource.read();
+                }
+            },
+            },
+            autoSync: false,
+                schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                            id: "presscritption_drug_alergies_id",
+                            fields: {
+                                presscritption_suggestion_id: { editable: false, nullable: true },
+                        suggestion_name: { type: "string" },
+
+                    }
+                }
+                }
+            });
+                jQuery("#suggestion").kendoGrid({
+                dataSource: hdataSource,
+                filterable: true,
+                toolbar: ["create"],
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                resizable: true,
+                dataBound: function () {
+                    var data = jQuery("#suggestion").data("kendoGrid").dataSource.data();
+                    for (var i = 0; i < data.length; i++) {
+                        data[i].created_by = "@userId";
+                        data[i].updated_by = "@userId";
+                    }
+                },
+                columns: [
+                    { field: "suggestion_name", title: "Suggestion Name", width: "150px" },
+                     { command: ["edit", "destroy"], title: "&nbsp;", width: "150px" },
+                ],
+                editable: "inline"
+            });
+            }
+</script>

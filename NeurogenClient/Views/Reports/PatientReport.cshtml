@@ -1,0 +1,240 @@
+﻿@{
+    ViewBag.Title = "Patient Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userId = "";
+    string employee_id = "";
+    string emp_role_name = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    if (Session["employee_id"] != null)
+    {
+        employee_id = (string)Session["employee_id"];
+    }
+    if (Session["user_role_name"] != null)
+    {
+        emp_role_name = (string)Session["user_role_name"];
+    }
+
+
+}
+<style>
+    label {
+        margin-left: 2px;
+        font-size: 12px;
+    }
+
+    .panel-heading > h3 {
+        font-size: 20px;
+    }
+
+    .search-area {
+        margin-top: 10px;
+    }
+    #patient_grid {
+        font-size: 12px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Patient Report</h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="from-group">
+                    <label class="col-form-label" for="from_date">From Date</label><br>
+                    <input type="text" id="from_date" placeholder="">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="to_date">To Date</label><br>
+                    <input type="text" id="to_date" placeholder="">
+                </div>
+                <div class="from-group search-area">
+                    <button id="search" class="btn btn-info">Search</button>
+                    <button id="success" class="btn btn-info">Reset</button>
+                </div>
+            </div>
+            <div class="col-md-10" style="background-color: white; border-left: 5px solid #00c0ef; padding: 1px; min-height: 780px; border-radius: 4px;">
+                <div class="row" style="margin: 3px 5px 0px 0px;">
+                    <div class="col-md-12">
+                        <div id="patient_grid"></div><br>
+                    </div>                   
+                </div>
+               
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+
+        loadComboBox();  
+        PatientData(from_date, to_date);
+    });
+
+    function loadComboBox() {
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+
+        });
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            change: onToDateChange,
+        });
+    }
+
+    function onToDateChange() {
+        var from_date = $("#from_date").val();
+        if (from_date == "") {
+            alert("Please Select From Date First");
+            $("#to_date").val("");
+            return;
+        }
+    }
+
+    $("#reset").click(function () {
+        $("#from_date").val("");
+        $("#to_date").val("");
+
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        PatientData(from_date, to_date);
+
+    });
+
+    $("#search").click(function() {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+
+        if (from_date == "") {
+            alert("Please Select From Date");          
+            return;
+        }
+
+        PatientData(from_date, to_date);
+
+    });
+
+    function PatientData(from_date, to_date) {
+  
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAllPatient", "Reports")?from_date=" + from_date + "&to_date=" + to_date,
+            success: function(data) {
+                //console.log(data);
+                PatientGrid();
+                $("#patient_grid").data("kendoGrid").dataSource.data(data);
+
+            }
+        });
+    }
+
+
+    function PatientGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "patient_id",
+                    fields: {
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string" },
+                        phone_no: { type: "string" },
+                        dob: { type: "string" },
+                        blood_group: { type: "string" },
+                        status: { type: "string" },
+                        gender: { type: "string" },
+                        updated_on: { type: "string" },
+                    }
+
+                }
+            }
+
+        });
+
+        jQuery("#patient_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+            toolbar: ["excel"],
+            excel: {
+                allPages: true
+            },
+            columns: [
+                { field: "patient_id", title: "ID", width:"70px" },
+                { field: "full_name", title: "Patient Name", width: "100px" },
+                { field: "gender", title: "Gender", width: "100px" },
+                { field: "blood_group", title: "Blood group", width: "100px" },
+                { field: "dob", title: "DOB", width: "100px" },
+                { field: "phone_no", title: "Phone", width: "100px" },
+                { field: "status", title: "Status", width: "150px" },
+                { field: "updated_on", title: "Updated Date", width: "150px" },
+                {
+                    title: "Action",
+                    template: kendo.template($("#action-template").html()),
+                    width:"150px"
+                }
+            ]
+        });
+    }
+
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none; color:white; font-weight:bold" href="/Patient/AddNew" target="_blank" class="k-button btn-primary">More Info</a>
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

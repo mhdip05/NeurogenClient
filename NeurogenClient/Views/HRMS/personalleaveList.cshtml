@@ -1,0 +1,468 @@
+﻿@*  Author- MH dip
+    Date- 9-1-2019 *@
+@{
+    ViewBag.Title = "Personal Leave List";
+
+}
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+    }
+}
+
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Personal Leave List</h3>
+    </div>
+
+    <div class="panel-body">
+
+        <div class="panel panel-info">
+            <div class="col-md-offset-5" style="margin:5px 0 5px 0;">
+                <button type="button" class="btn btn-info" id="btnbackLeaveForm">Go To Leave Form</button>
+            </div>
+            <div class="panel-heading">
+                <h6>List Of Your Leave</h6>
+            </div>
+            <hr/>
+
+            <div class="row" style="margin-left: 5px;">
+                <div class="clearfix"></div>
+                <div class="col-md-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="">Your ID </label>
+                        </div>
+
+                        <div class="col-md-1">
+                            <label for=""> : </label>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="" id="employee_code"> </label>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="">Name </label>
+                        </div>
+
+                        <div class="col-md-1">
+                            <label for=""> : </label>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="" id="employee_name"> </label>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for=""> Designation </label>
+                        </div>
+
+                        <div class="col-md-1">
+                            <label for=""> : </label>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="" id="designation"> </label>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="">Department </label>
+                        </div>
+
+                        <div class="col-md-1">
+                            <label for=""> : </label>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="" id="department"> </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="">Taken Casual Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="taken_casual_live"> </label>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="">Taken Sick Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="taken_sick_leave"> </label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="">Taken Earned Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="taken_earned_leave"> </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="" id="remain_casual_leave">Remain Casual Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="remain_casual_leave_days"> </label>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="" id="remain_sick_leave">Remain Sick Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="remain_sick_leave_days"></label>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="" id="earned_leave">Remain Earned Leave </label>
+                            </div>
+
+                            <div class="col-md-1">
+                                <label for=""> : </label>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="" id="remain_earned_leave_days"> </label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr/>
+
+            <div class="col-md-12">
+                <p style="margin-left: 5px; font-size: 13px; color: green"><b>***The first list is your last created leave***</b>
+                </p>
+                <div id="leaveGrid"></div>
+            </div>
+            <div class="clearfix"></div>
+            <br/>
+
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        casual = 'casual';
+        sick = 'sick';
+        earned = 'earned';
+
+        var d = new Date();
+        var year = d.getFullYear();
+
+
+        $("#btnbackLeaveForm").click(function() {
+            var url = '@Url.Action("leaveForm", "HRMS")';
+            window.location.replace(url);
+        });
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetEmployeeByID", "Employee")?employee_id=@employee_id",
+            type: "GET",
+            success: function (data) {
+                //console.log(data);
+
+                $("#employee_code").html(data.emp_code);
+                $("#employee_name").html(data.emp_firstname + " " + data.emp_lastname);
+                $("#department").html(data.department_name);
+                $("#designation").html(data.designation_name);
+            }
+        });
+
+
+        if (casual) {
+            $.ajax({
+                url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@employee_id" + "&nature_of_leave=" + casual + "&year=" + year,
+                type: "GET",
+                success: function (data) {
+                    if (data[0] != null) {
+
+                        $("#taken_casual_live").html(data[0].total_days);
+                        // Remain Casual
+                        $.ajax({
+                            url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + casual,
+                            type: "GET",
+                            success: function (data2) {
+
+                                $("#remain_casual_leave_days").html(data2[0].total_days-data[0].total_days);
+                                // alert(remainCasual);
+                
+                            }
+                        });
+
+                    } else {
+                        $("#taken_casual_live").html(0);
+                    }
+
+                }
+            });
+        }
+
+        if (sick) {
+            $.ajax({
+                url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@employee_id" + "&nature_of_leave=" + sick + "&year=" + year,
+                type: "GET",
+                success: function (data) {
+                    // console.log(data);
+                    if (data[0] != null) {
+                        $("#taken_sick_leave").html(data[0].total_days);
+                        //remain sick
+                        $.ajax({
+                            url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + sick,
+                            type: "GET",
+                            success: function (data2) {
+                                $("#remain_sick_leave_days").html(data2[0].total_days-data[0].total_days);
+                            }
+                        });
+
+                    } else {
+                        $("#taken_sick_leave").html(0);
+                    }
+                }
+            });
+        }
+
+        if (earned) {
+            $.ajax({
+                url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@employee_id" + "&nature_of_leave=" + earned + "&year=" + year,
+                type: "GET",
+                success: function (data) {
+                    //console.log(data);
+                    if (data[0] != null) {
+                        $("#taken_earned_leave").html(data[0].total_days);
+                        $.ajax({
+                            url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + earned,
+                            type: "GET",
+                            success: function (data1) {
+                                //console.log(data1);
+                                var a = $("#remain_earned_leave_days").html(data1[0].total_days - data[0].total_days);
+                                //console.log(a);
+                            }
+                        });
+                    } else {
+                        $("#taken_earned_leave").html(0);
+                    }
+                }
+            });
+        }
+
+        if (casual) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + casual,
+                type: "GET",
+                success: function (data1) {
+                    //console.log(data1);
+                    $("#remain_casual_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+        if (sick) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + sick,
+                type: "GET",
+                success: function (data1) {
+                    // console.log(data1);
+                    $("#remain_sick_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+        if (earned) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + earned,
+                type: "GET",
+                success: function (data1) {
+                    //console.log(data1);
+                    $("#remain_earned_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+
+        $("#leaveGrid").kendoGrid({
+            dataSource: {
+                pageSize: 20,
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("getEmployeeOwnLeaveList", "HRMS")?employee_id=@employee_id",
+                        type: "GET"
+
+                    },
+                    //
+                    //                    update: {
+                    //                        url: "@UrlConfig.Action("saveCustomerProductPrice", "PriceMatrix")",
+                    //                        type: "PUT",
+                    //                        complete: function (e) {
+                    //                            jQuery("#grid").data("kendoGrid").dataSource.read();
+                    //                            swal("Confirmation", "Customer Product price details has saved successfully", "success");
+                    //
+                    //                        }
+                    //                    },
+                    //
+                    autoSync: false,
+                },
+                schema: {
+                    //                    errors: function (e) {
+                    //                        console.log(e.errors);
+                    //                        alert(e.error);
+                    //                        if (e.output === "error") {
+                    //                            console.log(e.output);
+                    //                            KendoWindowFunction(e.msg, "error", "");
+                    //                            this.cancelChanges();
+                    //                        }
+                    //                    },
+                    model: {
+                        id: "employee_id",
+                        fields: {
+                            employee_leave_master_id: { type: "number" },
+                            employee_id: { type: "number" },
+                            leave_type: { type: "string" },
+                            specific_reason: { type: "string" },
+                            details_of_leave: { type: "string" },
+                            from_date: { type: "string" },
+                            to_date: { type: "string" },
+                            total_days: { type: "number" },
+                            status: { type: "string" },
+                            hr_status : {type: "string"},
+                            handed_over_employee_id: { type: "number" }
+
+                        }
+                    }
+
+                }
+
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                //                var data = jQuery("#leaveGrid").data("kendoGrid").dataSource.data();
+                ////                for (var i = 0; i < data.length; i++) {
+                ////                    data[i].created_by = "";
+                ////                    data[i].updated_by = "";
+                ////                    data[i].customer_id = property_customer_name;
+                ////                }
+            },
+
+            columns: [
+                { field: "leave_type", title: "Nature of leave", width: "150px" },
+                //{ field: "specific_reason", title: "Specific Reason", width: "150px" },
+                { field: "details_of_leave", title: "Details of Leave", width: "150px" },
+                { field: "from_date", title: "From Date", width: "150px" },
+                { field: "to_date", title: "To Date", width: "150px" },
+                { field: "total_days", title: "Total Days", width: "150px" },
+                { field: "status", title: "Status", width: "150px", template:"#=status=='Approved'?'Pending':status#" },
+                { field: "hr_status", title: "HR Status", width: "150px" },
+
+                {
+                    title: "Action",
+                    width: "230px",
+                    template: kendo.template($("#deltails-button-template").html())
+
+                }
+            ],
+            editable: "inline"
+        });
+    });
+</script>
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+    #if (status == "Not approved by employee yet" || hr_status== "Rejected by HR" || status=="Approved by employee" || status=="Rejected by department head" || hr_status== "Not approved by HR yet" ) {#
+           
+        #if (!(status == "Approved by department head" && hr_status== "Not approved by HR yet")) {#
+    <a id="edit_leave" style="font-size:11px; text-decoration: none;" href="@Url.Action("editEmployeOwnLeave", "HRMS")?emp_id=#=employee_id#&employee_leave_master_id=#=employee_leave_master_id#" class="k-button k-grid-even request" target="_blank">Edit</a> 
+        #}#
+        
+    #}#
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("viewEmployeOwnLeave", "HRMS")?emp_id=#=employee_id#&&employee_leave_master_id=#=employee_leave_master_id#" class="k-button k-grid-even request" target="_blank">View</a>
+    
+
+</script>

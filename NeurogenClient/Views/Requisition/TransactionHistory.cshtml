@@ -1,0 +1,402 @@
+﻿@{
+    ViewBag.Title = "TransactionHistory";
+
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<style>
+    .k-grid {
+        font-size: 11px;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Inventory transaction history</h4>
+    </div>
+    <div class="panel-body">
+        <form id="frminventoryjournalo" class="form-horizotal">
+
+            <div class="panel-body">
+
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <label for="transaction_date_from">Start date&nbsp;</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="transaction_date_from" name="transaction_date_from" />
+                    </div>
+
+                    <div class="col-md-2 col-md-offset-1">
+                        <label for="transaction_date_to">End Date&nbsp;</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="transaction_date_to" name="transaction_date_to" />
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <label for="warehouse_id">Ware House Name</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="warehouse_id" name="warehouse_id" />
+                    </div>
+
+                    <div class="col-md-2 col-md-offset-1">
+                        <label for="product_category_id">Product Category&nbsp;</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="product_category_id" name="product_category_id" />
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <label for="product_id">Product Name&nbsp;</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="product_id" name="product_id" />
+                    </div>
+
+                    <div class="col-md-2 col-md-offset-1">
+                        <label for="transaction_type">Transaction Type&nbsp;</label>
+                    </div>
+                    <div class="col-md-3">
+                        <input id="transaction_type" name="transaction_type" />
+                    </div>
+
+                </div>
+
+
+
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-md-6 ">
+                    <div>
+                        <input type="button" class="k-button" id="InventoryHistorySearch" value="Search" />
+                        <input type="button" class="k-button" id="TransactionReport" value="Transaction Report" />
+                        <input type="button" class="k-button" id="InventoryStockReport" value="Inventory Stock Report" />
+                    </div>
+
+
+                </div>
+
+            </div>
+            <br />
+            <div class="row"><div class="col-md-12"><div id="grid"></div></div></div>
+
+        </form>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="requisitionGrid"></div>
+            </div>
+        </div><br>
+    </div>
+</div>
+<script>
+
+
+
+
+
+
+
+    $("#transaction_date_from,#transaction_date_to").kendoDatePicker({
+        format: "dd-MM-yyyy",
+        //value: new Date(),
+        animation: {
+            close: {
+                effects: "fadeOut zoom:out",
+                duration: 150
+            },
+            open: {
+                effects: "fadeIn zoom:in",
+                duration: 150
+            }
+        }
+    });
+
+
+
+    $("#warehouse_id").kendoComboBox({
+        dataTextField: "warehouse_name",
+        dataValueField: "warehouse_id",
+        placeholder: "------ Select Warehouse  ------",
+        select: function (e) {
+            var warhouse = this.dataItem(e.item.index());
+
+            $("#product_category_id").kendoComboBox({
+                dataTextField: "product_category_name",
+                dataValueField: "product_category_id",
+                placeholder: "Select Product Category",
+
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item.index());
+                    $.ajax({
+                        url: "@UrlConfig.Action("GetAllRawMaterialsForRequisition", "MaterialRequisition")",
+                        data: { branch_id: '@branchId', warehouseid: warhouse.warehouse_id, productCategoryid: dataItem.product_category_id },
+                        type: "GET",
+                        success: function (data) {
+                            $("#input_grid").data('kendoGrid').dataSource.data(data);
+                        }
+                    });
+
+                },
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllProductCategoryForRequisition", "MaterialRequisition")",
+                            data: { branch_id: '@branchId', warehouse_id: warhouse.warehouse_id }
+                        }
+                    }
+                },
+                filter: "contains",
+                suggest: true
+
+            });
+        },
+        dataSource: {
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllWarehouses", "Warehouse")",
+                    data: { company_id: '@companyId', branch_id: '@branchId' }
+
+                }
+            }
+        },
+        filter: "contains",
+        suggest: true
+
+    });
+
+
+    $("#transaction_type").kendoComboBox({
+        placeholder: "------ Select WareHouse  ------",
+        dataTextField: "text",
+        dataValueField: "value",
+        dataSource: [
+            { text: "Bulk", value: "bulk" },
+            { text: "Sample", value: "sample" },
+            { text: "Inventory", value: "Inventory" },
+        ],
+        filter: "contains",
+        suggest: true,
+        index: 4
+    });
+
+    $("#product_category_id").kendoComboBox({
+        placeholder: "------ Select Product Category ------",
+        dataTextField: "product_category_name",
+        dataValueField: "product_category_id",
+
+    });
+
+
+    $('#product_category_id').change(function () {
+        var pcid = $('#product_category_id').val();
+        cascadepc(pcid);
+    });
+
+    function cascadepc(pcid) {
+        var warhouse = $("#warehouse_id").data('kendoComboBox');
+        var dataItem = warhouse.dataItem(warhouse.select());
+        $("#product_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "pcid",
+            placeholder: "------ Select Product  ------",
+            dataTextField: "product_name",
+            dataValueField: "product_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllRawMaterialsForRequisition", "MaterialRequisition")",
+                        data: { branch_id: '@branchId', warehouseid: dataItem.warehouse_id, productCategoryid: pcid },
+                    }
+                }
+            }
+        });
+    }
+
+    $("#product_id").kendoComboBox({
+        placeholder: "------ Select Product------"
+    });
+
+    $(document).ready(function () {
+
+
+        $("#InventoryStockReport").click(function () {
+            var productid = $("#product_id").val();
+            var warehouseid = $("#warehouse_id").val();
+            var transaction_date_from = $("#transaction_date_from").val();
+            var transaction_date_to = $("#transaction_date_to").val();
+            var product_category_id = $("#product_category_id").data("kendoComboBox").value();
+            var transaction_type = $("#transaction_type").data("kendoComboBox").value();
+            var product = $("#product_id").data("kendoComboBox").value();
+
+
+            if (productid == "" || productid == null) productid = 0;
+            if (warehouseid == "" || warehouseid == null) warehouseid = 0;
+            if (transaction_date_to == "" || transaction_date_to == null) transaction_date_to = "N/A";
+            if (transaction_date_from == "" || transaction_date_from == null) transaction_date_from = "N/A";
+            if (product_category_id == "" || product_category_id == null) product_category_id = 0;
+            if (transaction_type == "" || transaction_type == null) transaction_type = "N/A";
+
+
+
+            var url = "@Url.Action("InventoryStockReport", "Requisition")?branch_id=@branchId" + "&product_id=" + productid + "&product_category_id=" + product_category_id + "&warehouse_id=" + warehouseid + "&transaction_date_from=" + transaction_date_from + "&transaction_date_to=" + transaction_date_to + "&company_id=@companyId" + "&transaction_type=" + transaction_type;
+            window.open(url);
+        });
+
+        $("#InventoryHistorySearch").click(function () {
+
+
+            var productid = $("#product_id").val();
+            var warehouseid = $("#warehouse_id").val();
+            var transaction_date_from = $("#transaction_date_from").val();
+            var transaction_date_to = $("#transaction_date_to").val();
+            var product_category_id = $("#product_category_id").data("kendoComboBox").value();
+
+            if (productid == "" || productid == null) productid = 0;
+            if (warehouseid == "" || warehouseid == null) warehouseid = 0;
+
+            if (transaction_date_from == "" || transaction_date_from == null) transaction_date_from = "N/A";
+            if (transaction_date_to == "" || transaction_date_to == null) transaction_date_to = "N/A";
+            if (product_category_id == "" || product_category_id == null) product_category_id = 0;
+
+            $("#requisitionGrid").kendoGrid({
+                pageSize: 20,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetRequsitionHistory", "Requisition")?branch_id=@branchId" + "&product_id=" + productid + "&product_category_id=" + product_category_id + "&warehouse_id=" + warehouseid + "&transaction_date_from=" + transaction_date_from + "&transaction_date_to=" + transaction_date_to,
+                            type: "GET"
+                        },
+                    },
+
+                    schema: {
+                        model: {
+                            id: "journal_master_id",
+                            fields: {
+                                journal_master_id: { type: "number", editable: true },
+                                product_in: { type: "number" },
+                                product_out: { type: "number" },
+                                uom_name: { type: "string" },
+                                current_balance: { type: "number" },
+                                product_id: { type: "number" },
+                                transaction_date: { type: "date" },
+                                transaction_type: { type: "string" },
+                                product_name: { type: "string" },
+                                warehouse_name: { type: "string" },
+                                po_master_id: { type: "string" },
+                                order_code: { type: "string" },
+                                product_category_name: { type: "string" },
+
+                            }
+                        }
+                    }
+                },
+                save: function (data) {
+
+                },
+                filterable: true,
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                groupable: true,
+                resizable: true,
+                toolbar: ['excel'],
+
+                //toolbar: [{ name: "create", text: "Add Requisition" }],
+                columns: [
+                     { field: "warehouse_name", title: "Warehouse" },
+                     { field: "product_category_name", title: "Product Category" },
+                     { field: "product_name", title: "Product" },
+                     { field: "transaction_type", title: "Transaction Type" },
+                     { field: "po_master_id", title: "Purchase Order ID" },
+                     { field: "order_code", title: "Order Code" },
+                     { field: "product_in", title: "Product In" },
+                     { field: "product_out", title: "Product OUT" },
+                     { field: "current_balance", title: "Current Balance" },
+                     { field: "uom_name", title: "UNIT" },
+                     { field: "transaction_date", title: "Transaction Date", template: "#= kendo.toString(kendo.parseDate(transaction_date, 'yyyy-MM-dd'), 'dd/MM/yyyy') #" }
+
+
+
+                ],
+                editable: "inline"
+            });
+
+        });
+
+        $("#TransactionReport").click(function () {
+            var productid = $("#product_id").val();
+            var warehouseid = $("#warehouse_id").val();
+            var transaction_date_from = $("#transaction_date_from").val();
+            var transaction_date_to = $("#transaction_date_to").val();
+            var product_category_id = $("#product_category_id").data("kendoComboBox").value();
+            var transaction_type = $("#transaction_type").data("kendoComboBox").value();
+            var product = $("#product_id").data("kendoComboBox").value();
+
+
+            if (productid == "" || productid == null) productid = 0;
+            if (warehouseid == "" || warehouseid == null) warehouseid = 0;
+            if (transaction_date_to == "" || transaction_date_to == null) transaction_date_to = "N/A";
+            if (transaction_date_from == "" || transaction_date_from == null) transaction_date_from = "N/A";
+            if (product_category_id == "" || product_category_id == null) product_category_id = 0;
+            if (transaction_type == "" || transaction_type == null) transaction_type = "N/A";
+
+
+
+            var url = "@Url.Action("TransactionReprot", "Requisition")?branch_id=@branchId" + "&product_id=" + productid + "&product_category_id=" + product_category_id + "&warehouse_id=" + warehouseid + "&transaction_date_from=" + transaction_date_from + "&transaction_date_to=" + transaction_date_to + "&company_id=@companyId" + "&transaction_type=" + transaction_type;
+            window.open(url);
+
+
+        });
+
+    });
+
+</script>
+
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+
+
+</script>
+
+
+

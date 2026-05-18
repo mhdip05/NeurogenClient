@@ -1,0 +1,471 @@
+﻿@{
+    ViewBag.Title = "CreatePayment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+<style>
+    label {
+        font-size: 12px;
+    }
+</style>
+<form id="formWorkHour">
+    <div class="panel panel-info">
+        <div class="panel-heading"><h3>Create Payment</h3></div>
+        <div class="panel-body">
+            <div id="kWindow"></div>
+            <div class="row">
+
+                <div class="col-md-2">
+                    <div class="col-md-2">
+                        <label for="to_date">Date&nbsp;</label>
+                    </div>
+                    <div class="col-md-10">
+                        <input type="text" name="date" id="datePicker" style="width: 100%;" />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="col-md-2">
+                        <label for="from_date">Type&nbsp;</label>
+                    </div>
+                    <div class="col-md-10">
+                        <input type="text" name="MO" id="type" style="width: 100%;">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="col-md-4">
+                        <label for="from_date">Select Concern&nbsp;</label>
+                    </div>
+                    <div class="col-md-8" id="supplier_area">
+                        <input type="text" name="supplier_id" id="supplier_id" style="width: 100%;">
+                    </div>
+
+                    <div class="col-md-8" style="display: none;" id="doctor_area">
+                        <input type="text" name="doctor_id" id="doctor_id" style="width: 100%;">
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="col-md-3">
+                        <label for="to_date">Balance&nbsp;</label>
+                    </div>
+                    <div class="col-md-9">
+                        <input type="text" class="k-textbox" name="balance" id="Balance" style="width: 100%;" readonly/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="col-md-2">
+                        <label for="to_date">Remarks&nbsp;</label>
+                    </div>
+                    <div class="col-md-10">
+                        <textarea name="Remarks" class="k-textbox" rows="2" id="remarks" style="width: 100%;"></textarea>
+                    </div>
+                </div>
+            </div><hr />
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="grid"></div>
+                </div>
+            </div><br>
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="button" class="btn btn-info" id="btnPay" value="Create Payment" style="text-align:left" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("#datePicker").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            //value: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 150
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 150
+                },
+
+            },
+            max: new Date()
+        });
+
+        $("#type").kendoDropDownList({
+            filter: "contains",
+            suggest: true,
+            dataSource: [
+                { name: "Supplier" },
+                { name: "Doctor" }
+            ],
+            dataTextField: "name",
+            dataValueField: "name",
+            optionLabel: "--Select Type--"
+        });
+
+        $("#type").data("kendoDropDownList").value("Supplier");
+        $("#type").trigger("change");
+
+    });
+
+    var dataSource = new kendo.data.DataSource({
+        //pageSize: 50,
+        autoSync: false,
+        schema: {
+            errors: function (e) {
+                if (e.output === "error") {
+                    swal("Error", e.msg, "error");
+                    return false;
+                }
+            },
+
+            model: {
+                id: "payment_method_id",
+                fields: {
+                    payment_method_id: { type: "number" },
+                    payment_method_name: { type: "string" },
+                    amount: { type: "number" },
+                    available_balance: { type: "number" },
+                }
+            }
+        }
+    });
+
+    $("#grid").kendoGrid({
+        selectable: true,
+        dataSource: dataSource,
+        filterable: true,
+        scrollable: true,
+        pageable: {
+            //refresh: true,
+            input: true,
+            pageSize: 20,
+            numeric: false,
+            pageSizes: [10, 20, 50]
+        },
+        sortable: true,
+        resizable: true,
+        save: function (e) {
+            console.log('mhdip', e);
+            if (e.model.payment_method_id == "" || e.model.payment_method_id == null) {
+                sweetAlert("Sorry...", "Please Select Payment Method !!!", "warning");
+                e.preventDefault();
+                return false;
+            }
+
+            if (e.model.amount == 0 || e.model.amount == "0" || e.model.amount == "" || e.model.amount == 0.00) {
+                sweetAlert("Sorry...", "Please add Amount for Payment !!!", "warning");
+                e.preventDefault();
+                return false;
+            }
+
+            if (e.model.amount < 0) {
+                sweetAlert("Sorry...", "Amount Cannot Be Negative !!!", "warning");
+                e.preventDefault();
+                return false;
+            }
+
+            if (e.model.amount > e.model.available_balance) {
+                sweetAlert("Sorry...", "Amount Cannot Be Larger Than Available Balance !!!", "warning");
+                e.preventDefault();
+                return false;
+            }
+
+            return true;
+        },
+
+        toolbar: [{ name: "create", text: "Add Ledger" }],
+        columns: [
+            { field: "payment_method_id", title: "Ledger", editor: GetAllPaymentMethod, template: '#=payment_method_name#' },
+            { field: "available_balance", title: "Available Balance (BDT)" },
+            { field: "amount", title: "Amount (BDT)" },          
+            { command: ["edit", "destroy"], title: "Action", width: "230px" },
+
+        ],
+        editable: "inline",
+        edit: function (e) {         
+            $("input[name=available_balance]").attr("readonly", true);
+        }
+    });
+
+
+    var isSupplier = true;
+
+    $("#type").change(function () {
+
+        if ($("#type").val().toLowerCase() === "doctor") {
+            $("#supplier_area").hide();
+            $("#doctor_area").show();
+
+            $("#doctor_id").kendoDropDownList({
+                autoBind: false,
+                dataTextField: "employee_name",
+                dataValueField: "emp_id",
+                filter: "contains",
+                suggest: true,
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllDoctor", "Doctor")"
+                        }
+                    }
+                },
+                change: function (e) {
+                    var doctorId = this.value();
+                    GetTotalCostOfDoctor(doctorId);
+                },
+                optionLabel: "--Select Doctor--"
+            });
+        } else if ($("#type").val().toLowerCase() === "supplier") {
+            $("#supplier_area").show();
+            $("#doctor_area").hide();
+            $("#supplier_id").kendoDropDownList({
+                autoBind: false,
+                dataTextField: "supplier_name",
+                dataValueField: "supplier_id",
+                filter: "contains",
+                suggest: true,
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllSuppliers", "Supplier")"
+                        }
+                    }
+                },
+                change: function (e) {
+                    var supplierId = this.value();
+                    GetTotalCostOfSupplier(supplierId);
+                },
+                optionLabel: "--Select Supplier--"
+            });
+        }
+    });
+
+    function GetTotalCostOfSupplier(supplierId) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetTotalCostOfSupplier", "Accounts")?supplierId=" + supplierId + "",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                console.log(data);
+                if (data.length > 0) {
+                    $("#Balance").val(data[0].each_cost);
+                } else {
+                    $("#Balance").val(0);
+                }
+
+            },
+            error: function (data) { }
+        });
+    }
+
+    function GetTotalCostOfDoctor(doctorId) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetTotalCostOfDoctor", "Accounts")?doctorId=" + doctorId + "",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                console.log(data);
+                if (data.length > 0) {
+                    $("#Balance").val(data[0].total_charge);
+                } else {
+                    $("#Balance").val(0);
+                }
+
+            },
+            error: function (data) { }
+        });
+    }
+
+    function GetAllPaymentMethod(container, options) {
+        jQuery('<input required data-text-field="payment_method_name" data-value-field="payment_method_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: false,
+                select: function (e) {
+
+                    var dataItem = this.dataItem(e.item);
+                    var grid = $("#grid").data("kendoGrid");
+                    var sel = grid.select();
+                    var sel_idx = sel.index();
+                    if (sel_idx == -1) {
+                        sel_idx = 0;
+                    }
+                    var gridData = grid.dataSource.data();
+
+                    var count = 0;
+                    for (var i = 0; i < gridData.length; i++) {
+                        if (dataItem.payment_method_id == gridData[i].payment_method_id) {
+                            count++;
+                        }
+                    }
+                    if (count > 0) {
+                        sweetAlert("Sorry...", "Selected Ledger is Duplicate !!!", "warning");
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    gridData[sel_idx].payment_method_id = dataItem.payment_method_id;
+                    gridData[sel_idx].payment_method_name = dataItem.payment_method_name;
+                    //grid.refresh();
+
+                    $.ajax({
+                        type: "GET",
+                        url: "@UrlConfig.Action("GetTotalLedgerIncome", "Accounts")?ledgerId=" + gridData[sel_idx].payment_method_id + "",
+                        dataType: "json",
+                        contentType: "application/json",
+                        success: function (data) {
+                            console.log(gridData[sel_idx].payment_method_name,'--', data);
+                            // data is the available amount of selected ledger fetch from API
+                            options.model.set("available_balance", data);
+
+                        },
+                        error: function (data) { }
+                    });
+                
+                    //console.log(options.model);
+
+                },
+
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@companyId",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select Ledger",
+                filter: "contains",
+                suggest: true
+            });
+    }
+
+    var source_id = 0;
+    $("#btnPay").click(function () {
+        var balance = parseInt($("#Balance").val());
+        var totalAmount = 0;
+        var ledgerList = $("#grid").data("kendoGrid").dataSource.data();
+
+        ledgerList.forEach(function (data) {
+            totalAmount = totalAmount + data.amount;
+        });
+
+        if (totalAmount > balance) {
+            sweetAlert("Sorry...", "Total Ledger Amount Cannot be Grater Than Balance !!!", "warning");
+            return false;
+        }
+
+        if ($("#datePicker").val() == "" || $("#datePicker").val() == null) {
+            sweetAlert("Sorry...", "Please Select Date for Payment !!!", "warning");
+            return false;
+        }
+
+        if ($("#type").val().toLowerCase() === "doctor") {
+            source_id = $("#doctor_id").data("kendoDropDownList").value();
+        } else if ($("#type").val().toLowerCase() === "supplier") {
+            source_id = $("#supplier_id").data("kendoDropDownList").value();
+        }
+
+        if ($("#Balance").val() == 0) {
+            sweetAlert("Sorry...", "Balance Can Not Be Zero !!!", "warning");
+            return false;
+        }
+
+        if (ledgerList.length <= 0) {
+            sweetAlert("Sorry...", "Please Add a Ledger", "warning");
+            return false;
+        }
+
+        for (var i = 0; i < ledgerList.length; i++) {
+            if (ledgerList[i].payment_method_id === 0) {
+                sweetAlert("Sorry...", "Please select Ledger", "warning");
+                return false;
+            }
+
+            if (ledgerList[i].amout <= 0) {
+                sweetAlert("Sorry...", "Ledger Amount Cannot Be 0 or Less than 0", "warning");
+                return false;
+            }
+        }
+
+
+        var paymentData = {
+            source_id: source_id,
+            source_type: $("#type").val().toLowerCase(),
+            date: $("#datePicker").val(),
+            total_amount: totalAmount,
+            created_by: "@userId",
+            remarks: $("#remarks").val(),
+            payment_details: ledgerList
+        }
+
+        //console.log(paymentData);
+        //return false;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("InsertPayment", "Accounts")",
+            data: JSON.stringify(paymentData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                if (data.output === "exist_order") {
+                    swal({
+                        title: "error",
+                        text: data.msg,
+                        type: "error",
+                        showCancelButton: false
+                    });
+
+                } else {
+                    swal({
+                        title: "success",
+                        text: "Purchase Order Save Successfully",
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                    if ($("#type").val().toLowerCase() === "doctor") {
+                        GetTotalCostOfDoctor(source_id);
+                    } else {
+                        GetTotalCostOfSupplier(source_id);
+                    }
+
+                }
+            }
+        });
+        return true;
+    });
+
+</script>
+

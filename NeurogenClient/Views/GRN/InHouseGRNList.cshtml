@@ -1,0 +1,106 @@
+﻿@*  Author- MH dip
+    Date- 27-10-2019 *@
+@{
+    ViewBag.Title = "IN House GRN LIST";
+
+}
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+    }
+}
+
+<style>
+    #uomConversionGrid {
+        font-size: 11px;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        &nbsp; &nbsp;
+        <h4>In House Requisitin GRN List</h4>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="InHouseGRNList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        jQuery("#InHouseGRNList").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetInHouseRequsition", "PurchaseOrder")",
+                        type: "GET"
+
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "requisition_master_id",
+                        fields: {
+                            requisition_master_id: { type: "number" },
+                            requisition_code: { type: "string" },
+                            purpose: { type: "string" },
+                            status: { type: "string" },
+                            warehouse_from: { type: "string" },
+                            order_date: { type: "string" }
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+  
+            columns: [
+                { field: "requisition_code", title: "Requisition NO", width: 100 },
+                { field: "purpose", title: "Purpose", width: 100 },
+                { field: "status", title: "Status", width: 100 },
+                { field: "warehouse_from", title: "Lend Warehouse", width: 100 },
+                { field: "order_date", title: "Order Date", width: 100 },
+                {
+                    template: kendo.template($("#grn-template").html()), 
+                    title: "Action",
+                    width: "240px"
+                }
+            ],
+            editable: "inline"
+        });
+    });
+
+</script>
+
+<script id="grn-template" type="text/x-kendo-template">
+       
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("INHouseGRN", "GRN")?requisition_master_id=#=requisition_master_id#" target="_blank" class="k-button k-button-icontext">GRN</a>
+
+</script>

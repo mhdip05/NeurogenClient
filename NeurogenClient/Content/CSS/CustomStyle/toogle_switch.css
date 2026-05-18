@@ -1,0 +1,100 @@
+﻿.em1-0 {
+  font-size: 1em;
+}
+
+.em4-0 {
+  font-size: 4em;
+}
+
+.switch {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 10px;
+}
+
+.cmn-toggle {
+  position: absolute;
+  margin-left: -9999px;
+  visibility: hidden;
+}
+
+.cmn-toggle + label {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+input.cmn-toggle-jwr + label {
+  width: 4em;
+  height: 2em;
+  background-color: #dddddd;
+  -webkit-border-radius: 1.5em;
+  -moz-border-radius: 1.5em;
+  -ms-border-radius: 1.5em;
+  -o-border-radius: 1.5em;
+  border-radius: 1.5em;
+  overflow: hidden;
+}
+
+input.cmn-toggle-jwr + label:before,
+input.cmn-toggle-jwr + label:after {
+  display: block;
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  bottom: 1px;
+  content: "";
+}
+
+input.cmn-toggle-jwr + label:before {
+  right: 1px;
+  background-color: #f1f1f1;
+  -webkit-border-radius: 1.5em;
+  -moz-border-radius: 1.5em;
+  -ms-border-radius: 1.5em;
+  -o-border-radius: 1.5em;
+  border-radius: 1.5em;
+  -webkit-transition: background 0.3s;
+  -moz-transition: background 0.3s;
+  -o-transition: background 0.3s;
+  transition: background 0.3s;
+  /* added these four */
+  font-size: .75em;
+  content:"No";
+  text-align: right;
+  padding: .5em .7em;
+}
+
+input.cmn-toggle-jwr + label:after {
+  width: 2em;
+  width: calc(2em - 2px);
+  background-color: #fff;
+  -webkit-border-radius: 100%;
+  -moz-border-radius: 100%;
+  -ms-border-radius: 100%;
+  -o-border-radius: 100%;
+  border-radius: 100%;
+  -webkit-box-shadow: 1px 0 3px rgba(0, 0, 0, 0.1);
+  -moz-box-shadow: 1px 0 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.1);
+  -webkit-transition: margin 0.3s;
+  -moz-transition: margin 0.3s;
+  -o-transition: margin 0.3s;
+  transition: margin 0.3s;
+}
+
+input.cmn-toggle-jwr:checked + label:before {
+  background-color: #8ce196;
+  /* added these two */
+  content: "Yes";
+  text-align:left;
+}
+
+input.cmn-toggle-jwr:checked + label:after {
+  margin-left: 2em;
+}

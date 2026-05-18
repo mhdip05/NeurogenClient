@@ -1,0 +1,101 @@
+﻿@{
+    ViewBag.Title = "In Queue Appointment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="well">In Queue Appointment</h2>
+
+<script id="action-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" data-appointment_id="#=appoinment_id#" class="k-button k-grid-even app_cancel">Cancel</a>
+</script>
+
+<script>
+    $(document).on("click", ".app_cancel", function () {
+        var appoinmentId = $(this).data('appointment_id');
+
+        var confirmation = confirm("Are you Sure To Cancel ???");
+
+        if (confirmation) {
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("CancelInQueueAppointment", "Appoinment")?appoinmentId=" + appoinmentId,
+                dataType: "json",
+                contentType: "application/json",
+                success: function (data) {
+                    $("#grid").data("kendoGrid").dataSource.read();
+                }
+            });
+        }
+    });
+</script>
+<div class="panel panel-success">
+
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+<script type="text/javascript">
+    jQuery(document).ready(function() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetInQueOnlineAppoinments", "Appoinment")",
+                    type: "GET"
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+
+                model: {
+                    id: "patient_id",
+                    fields: {
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string" },
+                        phone_no: { type: "string" },
+                        appoinment_type: { type: "string" },
+                        appoinment_id: { type: "number" },
+                        status: { type: "string" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            columns: [
+
+            { field: "appoinment_id", title: "appoinment Serial", width: "150px" },
+            { field: "full_name", title: "Patient Name", width: "150px" },
+            { field: "phone_no", title: "Mobile No", width: "80px" },
+            { field: "appoinment_type", title: "Booked On", width: "150px" },
+            { field: "product_subservice_name", title: "Subservice Name", width: "150px" },
+            { field: "product_service_name", title: "Service Name", width: "150px" },
+
+            { field: "status", title: "Status", width: "150px" },
+            {
+                title: "Action", width: "250px",
+                template: kendo.template($("#action-template").html())
+
+            }]
+        });
+
+
+    });
+
+
+</script>

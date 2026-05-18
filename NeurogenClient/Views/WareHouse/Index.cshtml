@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "Index";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userid = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+}
+
+
+
+<form id="frmwarehouselist">
+    <div class="panel panel-info">
+        <div class="panel-heading"><h4>Warehouse List</h4></div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="k-toolbar k-grid-toolbar">
+                    <a class="k-button k-button-icontext k-grid-add" href="@Url.Action("Add","WareHouse")">
+                        <span class="k-icon k-add"></span>
+                        Add Warehouse
+                    </a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var company_id = '@companyId';
+        var branchId = '@branchId';
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllWarehouse", "Warehouse")",
+                    type: "GET"
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "Warehouse")",
+                    type: "DELETE"
+                }
+            },
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "warehouse_id",
+                    fields: {
+                        warehouse_id: { editable: false, nullable: true },
+                        warehouse_code: { type: "string" },
+                        warehouse_name: { type: "string" },
+                        warehouse_address: { type: "string" },
+                        warehouse_type: { type: "integer" },
+                        establish_date: { type: "string" },
+                        warehouse_incharge: { type: "integer" },
+                        warehouse_incharge_name: { type: "string" },
+                        warehouse_category_id: { type: "number" },
+                        warehouse_category_name: { type: "string" }
+                    }
+                }
+            }
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            pageable: true,
+            resizable: true,
+            columns: [
+            { field: "warehouse_code", title: "Warehouse Code", width: "150px" },
+            { field: "warehouse_name", title: "Warehouse Name", width: "150px" },
+            { field: "warehouse_address", title: "Warehouse Address", width: "150px" },
+            { field: "warehouse_type", title: "Warehouse Type", width: "150px" },
+            { field: "warehouse_incharge_name", title: "Warehouse Incharge", width: "150px" },
+            { field: "establish_date", title: "Establish Date", width: "150px" },
+            {
+                template: kendo.template($("#edit-template").html()),
+                width:"100px"
+            },
+            {
+                command: ["destroy"], width: "100px"
+            }],
+            editable: "inline"
+        });
+    });
+</script>
+
+<script id="edit-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("Add","WareHouse")?warehouse_id=#= warehouse_id #" class="k-button k-grid-even">Edit</a>
+</script>
+

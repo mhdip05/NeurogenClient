@@ -1,0 +1,221 @@
+﻿@{
+    ViewBag.Title = "Balance Sheet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userId = "";
+    string employee_id = "";
+    string emp_role_name = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    if (Session["employee_id"] != null)
+    {
+        employee_id = (string)Session["employee_id"];
+    }
+    if (Session["user_role_name"] != null)
+    {
+        emp_role_name = (string)Session["user_role_name"];
+    }
+
+}
+<style>
+    #grid {
+        font-size: 12px;
+    }
+</style>
+<div>
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <h3>Balance Sheet</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="from-group">
+                        <label class="col-form-label" for="from_date">From Date</label><br>
+                        <input type="text" id="from_date" placeholder="" style="width: 100%">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="from-group">
+                        <label class="col-form-label" for="to_date">To Date</label><br>
+                        <input type="text" id="to_date" placeholder="" style="width: 100%">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="from-group">
+                        <label class="col-form-label" for="to_date">Payment Method</label><br>
+                        <input type="text" id="payment_method_id" placeholder="" style="width: 100%">
+
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="from-group">
+                        <label class="col-form-label" for="to_date">Available Balance</label><br>
+                        <input type="text" id="available_balance" class="k-textbox" placeholder="" style="width: 100%" readonly>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="from-group">
+                        <label class="col-form-label" for=""></label><br>
+@*                        <input type="button" id="generate" value="Generate" onclick="generateData()" class="btn btn-info">*@
+                        <input type="button" id="" value="Master Report" onclick="generateMasterReport()" class="btn btn-info">
+                        <input type="button" id="" value="Details Balance Sheet" onclick="generateDetailsReport()" class="btn btn-warning">
+                        <input type="button" id="" value="Reset" onclick="reset()" class="btn btn-success">
+                    </div>
+                </div>
+            </div><hr />
+            <div class="row">
+                <div class="col-md-3">
+                    <h4>Available Balance</h4>
+                </div>
+                <div class="col-md-12">
+                    <div id="grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        loadComboBox();
+        generateData();
+        jQuery("#payment_method_id").kendoComboBox({
+            placeholder: "Select Payment Method...",
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+            },
+            change: function () {
+                var payment_method_id = this.value();
+                avialableBalance(payment_method_id);
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+    });
+    function avialableBalance(payment_method_id) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetTotalLedgerIncome", "Accounts")?ledgerId=" + payment_method_id + "",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                //console.log(gridData[sel_idx].payment_method_name, '--', data);
+                // data is the available amount of selected ledger fetching from API
+                $("#available_balance").val(data);
+
+            },
+            error: function (data) { }
+        });
+    }
+
+    function generateDetailsReport() {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+
+        window.open("@Url.Action("PrintBalanceSheet", "Accounts")?from_date=" + from_date + "&to_date=" + to_date);
+    }
+    function reset() {
+        $("#payment_method_id").data("kendoComboBox").value("");
+        $("#available_balance").val("");
+    }
+    function generateMasterReport() {
+        var payment_method_id = $("#payment_method_id").data("kendoComboBox").value();
+        var payment_method_text = $("#payment_method_id").data("kendoComboBox").text();
+
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+
+        if (payment_method_id > 0) {
+            window.open("@Url.Action("PrintBalanceSheetMaster", "Accounts")?payment_method_id=" + payment_method_id + "&payment_filter_name='" + payment_method_text + "'&from_date=" + from_date + "&to_date=" + to_date);
+        } else {
+            window.open("@Url.Action("PrintBalanceSheetMaster", "Accounts")?payment_method_id=0&payment_filter_name='N/A'" + "&from_date=" + from_date + "&to_date=" + to_date);
+        }
+    }
+
+    function generateData() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAvailableableBalanceByLedger", "Accounts")",
+                    type: "GET"
+                }
+            }
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            sortable: true,
+            resizable: true,
+            scrollable: true,
+            toolbar: ["excel"],
+            columns: [
+                { field: "payment_method_name", title: "Ledger" },
+                { field: "total_income", title: "Total Income (BDT)" },
+                { field: "total_expense", title: "Total Expense (BDT)" },
+                { field: "avialableBalance", title: "Available Balance (BDT)" }
+
+            ]
+        });
+
+    }
+
+    $("#btn-print").click(function () {
+        var originalContents = $('body').html();
+        var printContents = $('#print_area').html();
+
+        $('body').html(printContents);
+        window.print();
+        $('body').html(originalContents);
+
+        location.reload();
+
+    });
+
+    function loadComboBox() {
+
+        var firstDayOfLastYear = new Date();
+        firstDayOfLastYear.setDate(1);
+        firstDayOfLastYear.setMonth(0);
+        firstDayOfLastYear.setYear(firstDayOfLastYear.getFullYear() - 1);
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: firstDayOfLastYear
+        });
+
+        var lastDayOfLastYear = new Date();
+        lastDayOfLastYear.setDate(31);
+        lastDayOfLastYear.setMonth(11);
+        lastDayOfLastYear.setYear(lastDayOfLastYear.getFullYear() - 1);
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: lastDayOfLastYear
+        });
+    }
+</script>

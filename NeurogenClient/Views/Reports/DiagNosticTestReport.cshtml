@@ -1,0 +1,539 @@
+﻿@{
+    ViewBag.Title = "Diagnostic Test Revenue";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userId = "";
+    string employee_id = "";
+    string emp_role_name = "";
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    if (Session["employee_id"] != null)
+    {
+        employee_id = (string)Session["employee_id"];
+    }
+    if (Session["user_role_name"] != null)
+    {
+        emp_role_name = (string)Session["user_role_name"];
+    }
+
+
+}
+<style>
+    label {
+        margin-left: 2px;
+        font-size: 12px;
+    }
+
+    .panel-heading > h3 {
+        font-size: 20px;
+    }
+
+    .search-area {
+        margin-top: 10px;
+    }
+
+    #appointment_grid {
+        font-size: 11px;
+    }
+
+    #test_grid {
+        font-size: 11px;
+    }
+
+    .revenue-area {
+        padding: 10px;
+        margin: 0px 50px 0px 20px;
+    }
+
+    .revenue-area-details {
+        margin-left: 19px;
+    }
+
+        .revenue-area-details div {
+            margin: 12px 0px 12px 30px;
+            font-weight: bold;
+            font-size: 13px;
+            color: white;
+            border-radius: 20px;
+        }
+
+    #price-area {
+        background: #8E44AD;
+        min-height: 40px;
+    }
+
+    #cost-area {
+        background: #CD6155;
+        min-height: 40px;
+    }
+
+    #expence-area {
+        background: #6155CD;
+        min-height: 40px;
+    }
+
+    #revenue-area {
+        background: #52BE80;
+        min-height: 40px;
+    }
+
+    #due-area {
+        background: #521180;
+        min-height: 40px;
+    }
+
+    .price-area div {
+        margin-left: 15px;
+        margin-right: 4px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Diagnostic Test Revenue</h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="from-group">
+                    <label class="col-form-label" for="from_date">From Date</label><br>
+                    <input type="text" id="from_date" placeholder="">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="to_date">To Date</label><br>
+                    <input type="text" id="to_date" placeholder="">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="test_type_category_id">Test Type Category</label><br>
+                    <input type="text" name="test_type_category_id" id="test_type_category_id">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="test_name_id">Test Name</label><br>
+                    <input type="text" name="test_name_id" id="test_name_id" />
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="patient_id">Patient</label><br>
+                    <input type="text" id="patient_id" placeholder="">
+                </div>
+                <div class="from-group search-area">
+                    <button id="search" class="btn btn-info">Search</button>
+                    <button id="reset" class="btn btn-success">Reset</button>
+                </div>
+            </div>
+            <div class="modal fade" id="Mymodal" role="dialog">
+                <div class="modal-dialog" >
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <h5 class="modal-title">Pay Due Amount</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div id="testDetailsGrid"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-10" style="background-color: white; border-left: 5px solid #00c0ef; padding: 1px; min-height: 780px; border-radius: 4px;">
+                <div class="revenue-area-details">
+                    <div id="revenue-wrap">
+                        <div class="col-md-2 price-area" id="price-area">
+                            <div> Total Charge: <span id="total-charge"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="cost-area">
+                            <div> Total Paid:<span id="total-paid"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="expence-area">
+                            <div> Total Expence:<span id="total-expence"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="due-area">
+                            <div> Total Due:<span id="total-due"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="revenue-area">
+                            <div> Total Revenue:<span id="total-revenue"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12" id="grid_area">
+                        <div id="test_grid"></div><br>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        loadComboBox();
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var test_type_category_id = parseInt($("#test_type_category_id").val());
+        var test_name_id = parseInt($("#test_name_id").val());
+        var patient_id = parseInt($("#patient_id").val());
+        console.log(from_date);
+
+        TestRevenueData(from_date, to_date, test_type_category_id, test_name_id, patient_id);
+    });
+
+    function loadComboBox() {
+        var x = new Date();
+        x.setMonth(x.getMonth() - 1);
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: x
+        });
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: new Date(),
+            change: onToDateChange
+        });
+
+        jQuery("#test_type_category_id").kendoComboBox({
+            placeholder: "Select Category...",
+            dataTextField: "test_type_category_name",
+            dataValueField: "test_type_category_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllTestTypeCategory", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        jQuery("#test_name_id").kendoComboBox({
+            cascadeFrom: "test_type_category_id",
+            placeholder: "Select Test Name...",
+            dataTextField: "test_type_name",
+            dataValueField: "test_name_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetTestNameByTestCategory", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+        $("#employee").kendoComboBox({
+            dataTextField: "employee_name",
+            dataValueField: "emp_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEmployees", "Employee")?company_id=@company_id",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+        $("#patient_id").kendoComboBox({
+            dataTextField: "patient_name",
+            dataValueField: "patient_id",
+            // enable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPatient", "Patient")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+    }
+
+    function onToDateChange() {
+        var from_date = $("#from_date").val();
+        if (from_date == "") {
+            alert("Please Select From Date First");
+            $("#to_date").val("");
+            return;
+        }
+    }
+
+    $("#reset").click(function () {
+        $("#from_date").val("");
+        $("#to_date").val("");
+
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        $("#grid_area").html("");
+        $("#grid_area").html("<div id='test_grid'></div><br>");
+        TestRevenueData(from_date, to_date);
+
+    });
+
+    $("#search").click(function () {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var test_type_category_id = $("#test_type_category_id").data('kendoComboBox').value();
+        var test_name_id = $("#test_name_id").data('kendoComboBox').value();
+        var patient_id = $("#patient_id").data('kendoComboBox').value();
+
+
+        if (from_date == "") {
+            alert("Please Select From Date");
+            return;
+        }
+        $("#grid_area").html("");
+        $("#grid_area").html("<div id='test_grid'></div><br>");
+        TestRevenueData(from_date, to_date, test_type_category_id, test_name_id, patient_id);
+
+    });
+
+    @*function TestRevenueData(from_date, to_date) {
+        Loading(true);
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAllDiagnosticRevenue", "Reports")?from_date=" + from_date + "&to_date=" + to_date,
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+
+                //return;
+                PatientGrid();
+                $("#test_grid").data("kendoGrid").dataSource.data(data.data);
+
+                if (Object.keys(data.revenue_data[0]).length === 0) {
+                    $("#total-price").html(" " + 0 + " BDT");
+                    $("#total-cost").html(" " + 0 + " BDT");
+                    $("#total-revenue").html(" " + 0 + " BDT");
+
+                } else {
+                    $("#total-price").html(" " + data.revenue_data[0].sales_price + " BDT");
+                    $("#total-cost").html(" " + data.revenue_data[0].cost_price + " BDT");
+                    $("#total-revenue").html(" " + data.revenue_data[0].revenue + " BDT");
+                }
+
+
+            }
+        });
+    }*@
+
+    function TestRevenueData(from_date, to_date, test_type_category_id, test_name_id, patient_id) {
+        //
+        var tsetFilter = {
+            from_date: from_date,
+            to_date: to_date,
+            test_type_category_id: test_type_category_id,
+            test_name_id: test_name_id,
+            patient_id: patient_id
+        }
+        console.log(tsetFilter);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("GetFilteredDiagnosticRevenue", "Reports")",
+            data: tsetFilter,
+            success: function(e) {
+                console.log(e);
+
+                PatientGrid();
+                $("#test_grid").data("kendoGrid").dataSource.data(e.data);
+                if (Object.keys(e.revenue_data[0]).length === 0) {
+                    $("#total-charge").html(" " + 0 + " BDT");
+                    $("#total-expence").html(" " + 0 + " BDT");
+                    $("#total-paid").html(" " + 0 + " BDT");
+                    $("#total-due").html(" " + 0 + " BDT");
+                    $("#total-revenue").html(" " + 0 + " BDT");
+                } else {
+                    $("#total-charge").html(" " + e.revenue_data[0].total_charge + " BDT");
+                    $("#total-expence").html(" " + e.revenue_data[0].total_expence + " BDT");
+                    $("#total-paid").html(" " + e.revenue_data[0].total_paid + " BDT");
+                    $("#total-due").html(" " + e.revenue_data[0].total_due + " BDT");
+                    $("#total-revenue").html(" " + e.revenue_data[0].revenue + " BDT");
+                }
+            }
+        });
+    }
+
+    function TestDetails(diagnostic_lab_test_id, e) {
+
+
+        jQuery("#testDetailsGrid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        data: {diagnostic_lab_test_id:diagnostic_lab_test_id},
+                        url: "@UrlConfig.Action("TestPaymentDetails", "DiagNostic")",
+                        success: function(e) {
+                            console.log(e);
+                        }
+                    }
+                }, pageSize: 20,
+                autoSync: false,
+
+                schema: {
+                    model: {
+                        id: "installment_id",
+                        fields: {
+                            installment_id: { editable: false, nullable: true },
+                            created_date: { type: "string" },
+                            amount: { type: "number" },
+                            paid_by: { type: "string" }
+                        }
+
+                    }
+                }
+            },
+            filterable: true,
+            pageable: {
+                // refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            toolbar: ["excel"],
+            excel: {
+                allPages: true
+
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+
+
+            columns: [
+                { field: "installment_id", title: "Installment ID", width: "100px" },
+                { field: "created_date", title: "Date", width: "100px" },
+                { field: "amount", title: "Amount", width: "100px" },
+                { field: "paid_by", title: "Payment Method", width: "100px" }
+            ]
+        });
+    }
+
+    function PatientGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+
+            schema: {
+                model: {
+                    id: "diagnostic_lab_test_id",
+                    fields: {
+                        diagnostic_lab_test_id: { editable: false, nullable: true },
+                        test_code: { type: "string" },
+                        patient_id: { type: "string" },
+                        full_name: { type: "string" },
+                        test_type_category_name: { type: "string" },
+                        estimated_delivery_date: { type: "number" },
+                        final_delivery_date: { type: "number" },
+                        price: { type: "number" },
+                        cost_price: { type: "number"},
+                        paid_amount: { type: "number"},
+                        due_amount: { type: "number" },
+
+                    }
+
+                }
+            }
+
+        });
+
+        jQuery("#test_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                // refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            toolbar: [
+               { name: "excel" },
+               { name: "<button class='k-button btn-primary' style='color:white;' onclick='print()'>Print</button>" }
+            ],
+            excel: {
+                allPages: true
+
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+
+
+            columns: [
+                { field: "diagnostic_lab_test_id", title: "Test ID", width: "100px" },
+                { field: "test_code", title: "Test Code", width: "100px" },
+                { field: "patient_id", title: "Patient Id", width: "100px" },
+                { field: "full_name", title: "Fullname", width: "100px" },
+                { field: "test_type_category_name", title: "Test Type", width: "100px" },
+                { field: "estimated_delivery_date", title: "Estimated Delivery Date", width: "100px", },
+                { field: "final_delivery_date", title: "Final Delivery Date", width: "100px" },
+                { field: "price", title: "Price", width: "100px" },
+                { field: "cost_price", title: "Cost Price", width: "100px" },
+                { field: "paid_amount", title: "Paid Amount", width: "100px" },
+                { field: "due_amount", title: "Due Amount", width: "100px" },
+
+                {
+                    title: "Action",
+                    template: kendo.template($("#action-template").html()),
+                    width: "150px"
+                }
+            ]
+        });
+    }
+
+    function print() {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var test_type_category_id = $("#test_type_category_id").data('kendoComboBox').value();
+        var test_name_id = $("#test_name_id").data('kendoComboBox').value();
+        var patient_id = $("#patient_id").data('kendoComboBox').value();
+
+        if (test_type_category_id == "" || test_type_category_id == null) test_type_category_id = 0;
+        if (test_name_id == "" || test_name_id == null) test_name_id = 0;
+        if (patient_id == "" || patient_id == null) patient_id = 0;
+
+
+        window.open("@Url.Action("PrintDiagnosticReport", "Reports")?from_date=" + from_date + "&to_date=" + to_date + "&test_type_category_id=" + test_type_category_id + "&test_name_id=" + test_name_id + "&patient_id=" + patient_id);
+
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-success" onclick="TestDetails('#=diagnostic_lab_test_id#', event)" data-toggle="modal" data-target="\#Mymodal">View</button>
+</script>

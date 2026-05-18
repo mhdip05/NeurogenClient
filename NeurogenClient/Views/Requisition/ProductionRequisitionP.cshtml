@@ -1,0 +1,405 @@
+﻿@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+    var trackingId = ViewBag.trackingId;
+    var requisitionQty = ViewBag.requisitionQty;
+    var purpose = ViewBag.purpose;
+}
+<div class="panel panel-success">
+    <div class="panel-heading">Inhouse Raw Materials Details</div>
+    <div class="panel-body">
+        <div class="col-md-12">
+            <input type="button" id="btngrid" name="btngrid" hidden="hidden" />
+            <div id="requisition_grid"></div>
+        </div>
+        <br /> &nbsp;
+        <div class="row">
+            <div class="col-md-2"><label for="total_item">Total Item</label></div>
+            <div class="col-md-3"><input class="k-textbox" id="total_item" readonly="readonly" /></div>
+            <div class="col-md-2"></div>
+            <div class="col-md-2"><label for="total_quantity">Total Quantity</label></div>
+            <div class="col-md-3"><input class="k-textbox" id="total_quantity" readonly="readonly" style="margin-right: -5px !important;" /></div>
+        </div>
+    </div>
+    <br />
+</div>
+
+
+<script>
+    var manufacturingorderid = 0;
+
+    function productDropDownEditor(container, options) {
+        jQuery('<input required data-text-field="product_name" data-value-field="product_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoComboBox({
+                autoBind: true,
+                placeholder: "-- Select --",
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item.index());
+                    var dataList = $("#requisition_grid").data("kendoGrid").dataSource.data();
+                    var count = 0;
+                    for (var i = 0; i < dataList.length; i++) {
+                        if (dataItem.product_id == dataList[i].product_id) {
+                            count++;
+                        }
+                    }
+                    if (count > 0) {
+                        swal("Duplicate", "This Product is already selected !!!", rowIdx);
+                        e.preventDefault();
+                        return false;
+                    }
+                    //
+                    $.ajax({
+                        type: "GET",
+                        url: "@UrlConfig.Action("GetRawMaterialsById", "MaterialRequisition")",
+                        dataType: 'json',
+                        contentType: "application/json",
+                        data: { product_id: dataItem.product_id, branchid: '@branchId' },
+                        success: function (data) {
+
+                            console.log("GRID", data);
+                            var grid = $("#requisition_grid").data("kendoGrid");
+                            var gridData = grid.dataSource.data();
+
+                            gridData[rowIdx].product_unit_id = data.uom_id;
+                            gridData[rowIdx].product_id = data.product_id;
+                            gridData[rowIdx].inventory_id = data.inventory_id;
+                            gridData[rowIdx].product_name = data.product_name;
+                            gridData[rowIdx].product_unit_name = data.uom_name;
+                            gridData[rowIdx].order_unit_id = data.uom_id;
+                            gridData[rowIdx].order_unit_name = data.uom_name;
+         
+                            gridData[rowIdx].quantity = 0;
+                            gridData[rowIdx].order_quantity = 0;
+                            gridData[rowIdx].conversion_amount = 1;
+                            gridData[rowIdx].current_stock = data.balance;
+
+                            grid.refresh();
+                        }
+                    });
+                },
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllRawMaterials", "MaterialRequisition")?branchId=@branchId",
+                            type: "GET"
+                        }
+                    }
+                }
+            });
+    }
+
+
+    //else {
+    $.ajax({
+        type: "GET",
+        url: "@UrlConfig.Action("GenerateRequisitonCode", "Requisition")?user_id=@userId",
+        dataType: 'json', //you may use jsonp for cross origin request
+        crossDomain: true,
+        success: function (data) {
+            $("#requisition_code").val(data);
+        }
+    });
+
+    var dataSource = new kendo.data.DataSource();
+
+    $("#requisition_grid").kendoGrid({
+        dataSource: {
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetRawMaterialOfProduct", "Requisition")?trackingId=@trackingId&branchId=@branchId&requisitionQty=@requisitionQty",
+                type: "GET"
+            }
+        },
+        schema: {
+
+
+            model: {
+                id: "product_id",
+                fields: {
+                    product_id: { type: "number" },
+                    inventory_id: { type: "number" },
+                    product_name: { type: "string" },
+                    order_unit_id: { type: "number" },
+                    order_unit_name : {type: "string"},
+                    quantity: { type: "number" },
+                    conversion_amount: { type: "number" },
+                    current_stock: { type: "number", editable: false },
+                
+                    product_unit_id: { type: "number" },
+                    product_unit_name: { type: "string", editable: false },
+                    bom_setup_master_id: { type: "number" },
+                    
+                 
+                }
+            }
+        }
+    },
+        dataBound: function (e) {
+            var grid = $("#requisition_grid").data("kendoGrid");
+            var dataSource = grid.dataSource.data();
+
+            $(grid.tbody).on("click", "td", function (e) {
+                var row = $(this).closest("tr");
+                rowIdx = $("tr", grid.tbody).index(row);
+                colIdx = $("td", row).index(this);
+            });
+
+        },
+    
+        scrollable: true,
+        refreshable: true,
+
+        toolbar: [
+            {
+                name: "create",
+                text: "Add Requisition"
+            }
+        ],
+        columns: [
+            {
+                field: "product_id",
+                title: "Product",
+                editor: productDropDownEditor,
+                template: "#= product_name #"
+            },
+             {
+                 field: "order_quantity",
+                 title: "Order Quantity",
+                
+                 width: "150px"
+             },
+           
+            {
+                field: "order_unit_id",
+                title: "Requisition Unit",
+                width: "200px",
+                template: "#=order_unit_name#",
+                editor: function(container, options) {
+
+                    $('<input  name="' + options.field + '"/>')
+                        .appendTo(container)
+                        .kendoDropDownList({
+                            autoBind: true,
+                            dataTextField: "order_unit_name",
+                            dataValueField: "order_unit_id",
+                            select: function(e) {
+                                var dataItem = this.dataItem(e.item.index());
+                                
+                                
+                                var grid = $("#requisition_grid").data("kendoGrid");
+                                var gridData = grid.dataSource.data();
+                                
+                                gridData[rowIdx].order_unit_id = dataItem.order_unit_id;
+                                gridData[rowIdx].order_unit_name = dataItem.order_unit_name;
+                                gridData[rowIdx].conversion_amount = dataItem.conversion_amount;
+                          
+                                var convertedAmount = gridData[rowIdx].order_quantity / dataItem.conversion_amount;
+                                options.model.set('quantity', convertedAmount);
+                            
+                              
+                            },
+                            dataSource: {
+                                transport: {
+                                    read: "@UrlConfig.Action("GetUomConvertion", "Uom")?uomid=" + options.model.product_unit_id
+                            }
+                        }
+                    });
+        },
+
+            },
+
+
+            {
+                field: "current_stock",
+                title: "Current Stock",
+                width: "150px"
+            },
+
+             {
+                 field: "quantity",
+                 title: "Quantity",
+                 editor: editNumber,
+                 width: "150px"
+             },
+             {
+                 field: "product_unit_name",
+                 title: "Stock Unit",
+                 width: "200px",
+
+             },
+
+
+            {
+                command: ["destroy"],
+                title: "&nbsp"
+            }
+        ],
+        editable: true,
+        save: function (data) {
+            if (data.values.order_quantity != null) {
+                data.model.set('quantity', data.values.order_quantity / data.model.conversion_amount);
+            }
+
+            $("#qty").html(data.model.quantity);
+            var grid = $("#requisition_grid").data("kendoGrid");
+            var gridData = grid.dataSource.data();
+            var totalQuantity = 0;
+            $.each(gridData, function (i, val) {
+                if (val.quantity != null) totalQuantity += val.quantity;
+            });
+            $("#total_quantity").val(totalQuantity);
+            $("#total_item").val(gridData.length);
+            grid.refresh();
+
+        }
+    });
+
+
+    $(".k-grid-add").click(function () {
+        var gridlengthvalidation = $("#requisition_grid").data("kendoGrid").dataSource.data();
+        if (gridlengthvalidation.length > 0) if (!checkquantity(gridlengthvalidation)) return false;
+        return true;
+    });
+
+    $("#gotobomsetup").click(function() {
+        var gridData = $("#requisition_grid").data("kendoGrid").dataSource.data();
+        var bom_setup_id = 0;
+        if (gridData.length>0) {
+            bom_setup_id = gridData[0].bom_setup_master_id;
+
+            alert("Okay !! wait."+bom_setup_id);
+            //  return false;
+            location.replace(("@Url.Action("Edit", "BomSetup")?bom_setup_master_id="+bom_setup_id));
+        } else {
+            alert("Please do the BOM setup first");
+            location.replace(("@Url.Action("Index", "BomSetup")"));
+        }
+
+    });
+
+    $("#btnrequisitionfrmSave").click(function () {
+        if (!regExpvalidation) return false;
+
+        var formData = $("#frmrequisiton").serializeArray();
+        var data = {};
+        $.each(formData, function (key, val) {
+            data[val.name] = val.value;
+        });
+
+        // Javascript validation for the following fields-- shawon(16.01.2016)
+        var validateFor = ['requisition_code', 'department_id', 'requisition_by', 'purpose', 'expected_date'];
+        var displayName = ['Requisition Code', 'Department', 'Requisition By', 'Requisition Purpose', 'Expected Date'];
+        var response = ValidateObject(data, validateFor, displayName);
+        if (response) {
+            return false;
+        }
+        var gridlengthvalidation = $("#requisition_grid").data("kendoGrid").dataSource.data();
+        if (gridlengthvalidation.length < 1) {
+            swal("Alert !!!", "You do not have any product for requisition.", "warning");
+            return false;
+        }
+        if (gridlengthvalidation.length > 0) if (!checkquantity(gridlengthvalidation)) return false;
+
+        var quan = $('#total_quantity').val();
+        if (quan < 0.01) {
+            swal("Alert !!!", "how many quantity do you need, Please mention ", "warning");
+            return false;
+        }
+
+        var userId = '@userId';
+        var companyId = '@companyId';
+
+        var requisitioncode = $("#requisition_code").val();
+        var requisitiondate = $("#requisition_date").val();
+
+        var requisitionby = userId;
+
+        var requisitiondept = $("#department_id").val();
+        var requisitionpurpose = $("#purpose").val();
+        var requisitiondesc = $("#description").val();
+        var requisitionexpdate = $("#expected_date").val();
+        var requisitionstatus = $("#status").val();
+        var requisitiontype = $("#requisitionType").val();
+
+        var RequisitionMaster = {
+            requisition_code: requisitioncode,
+            requisition_date: requisitiondate,
+            requisition_by: requisitionby,
+            requisition_department: requisitiondept,
+            purpose: requisitionpurpose,
+            description: requisitiondesc,
+            status: requisitionstatus,
+            srs_tracking_id: ("@purpose" == "sample") ? '@trackingId' : null,
+            production_tracking_master_id: ("@purpose" == "bulk") ? '@trackingId' : null,
+            expected_date: requisitionexpdate,
+            created_by: userId,
+            company_id: companyId,
+            requisition_type: requisitiontype,
+            branch_id: '@branchId'
+        };
+
+        var RequisitionDetailses = [];
+        var requistiongrid = $("#requisition_grid").data("kendoGrid").dataSource.data();
+
+        for (var x = 0; x < requistiongrid.length; x++) {
+            var requisitiondetails = {
+                product_id: requistiongrid[x].product_id,
+               
+                product_unit_id: requistiongrid[x].product_unit_id,
+                quantity: requistiongrid[x].quantity,
+                current_stock: requistiongrid[x].current_stock,
+                actual_requisition_quantity: requistiongrid[x].order_quantity,
+                manufacturing_order_master_id: manufacturingorderid,
+                unit_id : requistiongrid[x].order_unit_id,
+                inventory_id : requistiongrid[x].inventory_id
+            };
+            RequisitionDetailses.push(requisitiondetails);
+        }
+
+        var postRequisitionForm = {
+            RequisitionMaster: RequisitionMaster,
+            RequisitionDetailses: RequisitionDetailses
+        };
+        console.log(postRequisitionForm);
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveRequisitionForm", "Requisition")",
+            data: JSON.stringify(postRequisitionForm),
+            dataType: "json",
+            contentType: 'application/json; charset=utf-8',
+            success: function (data) {
+
+                swal('Message', data.msg, 'warning');
+                $(".confirm").click(function () {
+
+                    if ("@purpose" == "sample")
+                        var loc = "@Url.Action("SampleProduction", "SampleDevelopment")?srs_master_info_id=" + data.returnvalue;
+                    else if ("@purpose" == "bulk")
+                      //var loc = "@Url.Action("ProductionTracking", "Production")?productionTrackingmasterId=" + data.returnvalue;
+                        var loc = "@Url.Action("productionqueue/all", "Production")?productionTrackingmasterId=" + data.returnvalue;
+                    location.replace(loc);
+
+                });
+            }
+        });
+        return true;
+    });
+    // }
+</script>

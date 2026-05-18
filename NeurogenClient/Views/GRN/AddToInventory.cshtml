@@ -1,0 +1,426 @@
+﻿@{
+    ViewBag.Title = "Add";
+
+}
+
+@{
+    var userId = "";
+    var branchId = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        branchId = Session["branch_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+}
+
+<h2>ADD To Inventory</h2>
+
+<div class="panel panel-success">
+    <div class="panel-heading">Detail</div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="po_order_id">PO NO</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="po_order_id" name="po_order_id" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="requisition_code">Requisition Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="requisition_code" name="requisition_code" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                @*                <div class="col-md-2"></div>*@
+                @*                <div class="col-md-2">*@
+                @*                    <label for="po_date">PO Date</label>*@
+                @*                </div>*@
+                @*                <div class="col-md-3">*@
+                @*                    <input id="order_date" class="k-textbox" name="order_date" readonly="readonly" />*@
+                @*                </div>*@
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+
+                @*                <div class="col-md-2">*@
+                @*                    <label for="requisition_date">Requisition Date</label>*@
+                @*                </div>*@
+                @*                <div class="col-md-3">*@
+                @*                    <input id="requisition_date" name="requisition_date" class="k-textbox" readonly="readonly" />*@
+                @*                </div>*@
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="supplier_id">Supplier Name</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="supplier_id" name="supplier_id" readonly="readonly" class="k-textbox" />
+                </div>
+
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="supplier_id">Chalan Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="chalan_code" name="chalan_code" class="k-textbox" />
+                </div>
+                <div class="col-md-2"></div>
+                @*                <div class="col-md-2">*@
+                @*                    <label for="receive_date">Receiving Date</label>*@
+                @*                </div>*@
+                @*                <div class="col-md-3">*@
+                @*                    <input id="receive_date" name="receive_date" />*@
+                @*                </div>*@
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="receive_code">Receiving Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="receive_code" name="receive_code" class="k-textbox" readonly="readonly"/>
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="lot_no">Lot No.</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="lot_no" type="text" name="lot_no" min="1" class="k-textbox"/>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="product_name">Product</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="product_id" name="product_id" type="hidden"readonly="readonly" />
+                    <input id="product_name" name="product_name" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="uom_name">Uom</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="uom_id" type="hidden" name="uom_name" min="1" />
+                    <input id="uom_name"  name="uom_name"  class="k-textbox" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="col-md-2">
+                    <label for="quantity">Quantity</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="quantity" type="number" name="quantity" min="1" class="k-textbox"/>
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="lot_no">No OF barcode Needed</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="barcode_no" type="number" name="barcode_no" min="1" value="1" class="k-textbox"/>
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="col-md-2">
+                    <label for="status">Status</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="status" type="text" name="status"  class="k-textbox" />
+                </div>
+               
+
+            </div>
+        </div>
+    </div>
+        
+</div>
+<div class="row">
+    <input type="button" class="k-button" id="btngenerateBarcode" onclick="GenerateBarcode()" style="margin-left: 5px; background-color: #d6e9c6;" value="Generate Barcode" />
+</div>
+
+<br />
+<br />
+<br />
+<div class="panel panel-success">
+    <div class="panel-heading">Receive Product</div>
+    <div class="panel-body">
+        <div class="col-md-12"><div id="receivegrid"></div></div>
+    </div>
+</div>
+<div class="row">
+    <input type="button" class="k-button" id="btnreceivefrmSave" style="margin-left: 5px; background-color: #d6e9c6;" value="Receive Information" />
+</div>
+<script>
+
+    $(function () {
+        $("#receive_date").kendoDatePicker({
+
+            format: "yyyy/MM/dd",
+            value: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 150
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 150
+                }
+            }
+        });
+
+
+
+    });
+
+    var receive_master_id = 0;
+    var receive_details_id = 0;
+    receive_master_id = '@ViewBag.receive_master_id';
+    receive_details_id = '@ViewBag.receive_details_id';
+
+    if (receive_master_id > 0) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("ReceivingMasterData", "Receiving")?receive_details_id=" + receive_details_id,
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $("#supplier_id").val(data.supplier_name);
+                $("#po_order_id").val(data.order_no);
+                $("#requisition_code").val(data.requisition_code);
+                $("#receive_code").val(data.receive_code);
+                $("#chalan_code").val(data.chalan_code);
+                $("#product_id").val(data.product_id);
+                $("#product_name").val(data.product_name);
+                $("#uom_id").val(data.uom_id);
+                $("#uom_name").val(data.uom_name);
+                $("#quantity").val(data.quantity);
+                $("#status").val(data.status);
+                $("#lot_no").val(data.lot_no);
+                //                $("#requisition_date").val(data.requisition_date);
+                //                $("#order_date").val(data.order_date);
+                //if (data.status == "Partial_Received") $("#partial_receive").prop('checked', true);
+            }
+        });
+
+        $("#receivegrid").kendoGrid({
+            pageable: true,
+            resizable: true,
+            dataSource: {
+                //                transport: {
+                //                    read: {
+                //                        url: "@UrlConfig.Action("GetReceivedProduct", "Receiving")?receive_master_id=" + receive_master_id + "&receive_details_id=" + receive_details_id,
+                //                        type: "GET",
+                //
+                //                    }
+                //                },
+                schema: {
+                    model: {
+                        id: "receive_details_id",
+                        fields: {
+                            receive_details_id: { type: "number", editable: false },
+                            receive_master_id: { type: "number", editable: false },
+                            product_name: { type: "string", editable: false },
+                            product_id: { type: "number", editable: false },
+                            unit_id: { type: "number", editable: false },
+                            uom_name: { type: "string", editable: false },
+                            amount: { type: "number", editable: false },
+                            discount_amount: { type: "number", editable: false },
+                            discount_percentage: { type: "number", editable: false },
+
+                            barcode: { type: "string", editable: false },
+                            status: { type: "string", editable: false },
+
+                            quantity: { type: "number", editable: true }
+                        }
+                    }
+                },
+                pagesize: 10,
+            },
+            columns: [
+                {
+                    field: "receive_details_id",
+                    hidden: true
+                },
+                {
+                    field: "product_id",
+                    title: "Product",
+                    template: "#= product_name #"
+                },
+                {
+                    field: "unit_id",
+                    title: "Unit",
+                    template: "#= uom_name #"
+                },
+                {
+                    field: "quantity",
+                    title: "Quantity"
+                },
+                {
+                    field: "barcode",
+                    title: "Barcode",
+                    template: "<svg style='height:50px' id='code39#=barcode_serial#'></svg>"
+                },
+                {
+                    field: "status",
+                    title: "Status"
+                }
+
+            ],
+            editable: true,
+            dataBound: function (e) {
+                var gridData = $("#receivegrid").data("kendoGrid").dataSource.data();
+
+                $.each(gridData, function(i,val) {
+                    JsBarcode("#code39" + val.barcode_serial, val.barcode, {
+                        format: "code39",
+                        lineColor: "#1E94C0",
+                        width: 1.2,
+                        height: 30
+                    });
+                });
+//
+//                $(grid.tbody).on("click", "td", function (e) {
+//                    var row = $(this).closest("tr");
+//                    rowIdx = $("tr", grid.tbody).index(row);
+//                    colIdx = $("td", row).index(this);
+//                });
+            },
+            save: function (data) {
+ 
+                var grid = $("#receivegrid").data("kendoGrid");
+                var dataItem = grid.dataItem(grid.current().closest("tr"));
+                var lot_no = $("#lot_no").val();
+                JsBarcode("#code39" + dataItem.barcode_serial, dataItem.barcode_serial + "-" + dataItem.receive_details_id + "-" + lot_no + "-" + dataItem.product_id + "-" + data.values.quantity , {
+                    format: "code39",
+                    lineColor: "#1E94C0",
+                    width: 1.2,
+                    height: 30
+                });
+                var number = dataItem.Barcode = dataItem.barcode_serial + "-" + dataItem.receive_details_id + "-" + lot_no + "-" + dataItem.product_id + "-" + data.values.quantity;
+          
+            }
+        });
+        excellGrid("receivegrid");
+
+    }
+
+    $('#btnreceivefrmSave').click(function() {
+
+
+        swal({
+            title: "Are you sure ?",
+            text: "<span style=color:red;>" + "Are You Sure To Receive the Goods" + "</span> ",
+            type: "warning",
+            showCancelButton: true,
+            html: true,
+            confirmButtonColor: "#DD6B55",
+            confirmButtonText: "Yes, Take it!",
+            closeOnConfirm: false
+        },
+            function(isConfirm) {
+                if (isConfirm) {
+                    var receiveModel = $("#receivegrid").data("kendoGrid").dataSource.data();
+
+                    $.ajax({
+                        type: "POST",
+                        url: "@UrlConfig.Action("UpdateInventory", "Receiving")",
+                        data: JSON.stringify(receiveModel),
+                        dataType: "json",
+                        contentType: 'application/json; charset=utf-8',
+                        success: function(data) {
+                            console.log(data);
+                            if (data) {
+                                if (data) {
+                                    swal("success", data.msg, "success");
+                                    $('.confirm').click(function() {
+                                        var loc = '@Url.Action("ReceivedList", "GRN")';
+                                        var checkquerystring = loc.split('?')[0];
+                                        if (checkquerystring != null) {
+                                            location.replace(checkquerystring);
+                                        } else {
+                                            location.replace(loc);
+                                        }
+                                    });
+
+                                    //return false;
+                                }
+
+                            }
+
+                        }
+                    });
+
+                }
+            });
+
+    });
+
+
+    function GenerateBarcode() {
+        var barcodeRequired = $("#barcode_no").val();
+        var lot_no = $("#lot_no").val();
+        var product_id = $("#product_id").val();
+        var product_name = $("#product_name").val();
+        var uom_id = $("#uom_id").val();
+        var uom_name = $("#uom_name").val();
+        var quantity = $("#quantity").val();
+        var status = $("#status").val();
+        var grid = $("#receivegrid").data("kendoGrid");
+        grid.dataSource.data([]);
+
+       
+
+        for (var i = 0; i < barcodeRequired; i++) {
+
+            
+            var gridData = grid.dataSource;
+            
+
+            var barcode = i + "-" + "@ViewBag.receive_details_id" + "-" + lot_no + "-" + product_id + "-" + (quantity / 1);
+            var row = {
+                barcode_serial:i,
+                receive_details_id:"@ViewBag.receive_details_id",
+                product_id: product_id,
+                product_name: product_name,
+                uom_id: uom_id,
+                uom_name: uom_name,
+                quantity: (quantity / 1),
+                status: status,
+                barcode: barcode
+            }
+
+            var total = gridData.data().length; //length
+            gridData.insert(total, row);
+
+
+
+        }
+       
+
+    }
+</script>

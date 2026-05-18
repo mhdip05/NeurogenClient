@@ -1,0 +1,348 @@
+﻿
+@{
+    ViewBag.Title = "InHouseGRN";
+    var requisition_master_id = ViewBag.requisition_master_id;
+}
+
+
+@{
+    var userId = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+}
+
+<h2>GRN</h2>
+
+<div class="panel panel-success">
+    <div class="panel-heading">Detail</div>
+    <div class="panel-body">
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">
+                    <label for="requisition_code">Requisition Code</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="requisition_code" name="requisition_code" class="k-textbox" readonly="readonly" />
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2">
+                    <label for="requisition_date">Requisition Date</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="requisition_date" name="requisition_date" class="k-textbox" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">            
+                <div class="col-md-2">
+                    <label for="receive_date">Receiving Date</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="receive_date" name="receive_date"/>
+                </div>
+                <div class="col-md-2"></div>
+@*                <div class="col-md-2">*@
+@*                    <label for="receive_code">Receiving Code</label>*@
+@*                </div>*@
+@*                <div class="col-md-3">*@
+@*                    <input id="receive_code" name="receive_code" class="k-textbox" readonly="readonly"/>*@
+@*                </div>*@
+
+            </div>
+        </div>
+    </div>
+@*    <div class="row">*@
+@*        <div class="col-md-12">*@
+@*            <div class="col-md-2"></div>*@
+@*            <input type="checkbox" id="partial_receive" class="k-checkbox">*@
+@*            <label class="k-checkbox-label" for="partial_receive">Partial Receive</label>*@
+@*        </div>*@
+@*    </div>*@
+</div>
+
+
+<div class="panel panel-success">
+    <div class="panel-heading">Receive Product</div>
+    <div class="panel-body">
+        <div class="col-md-12"><div id="receivegrid"></div></div>
+    </div>
+</div>
+<div class="row">
+    <input type="button" class="k-button" id="btnreceivefrmSave" style="margin-left: 5px; background-color: #d6e9c6;" value="Receive Information" />
+</div>
+<script>
+
+    $(function () {
+        $("#receive_date").kendoDatePicker({
+
+            format: "yyyy/MM/dd",
+            value: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 150
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 150
+                }
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetRecevieCode", "Receiving")",
+            dataType: 'json',   //you may use jsonp for cross origin request
+            crossDomain: true,
+            success: function (data) {
+                $("#receive_code").val(data);
+            }
+        });
+
+    });
+
+
+    if ("@requisition_master_id" > 0) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetInHouseRequsitionMasterData", "PurchaseOrder")?requisition_master_id=" + "@requisition_master_id",
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+            
+                $("#requisition_code").val(data.requisition_code);
+                $("#requisition_date").val(data.requisition_date);
+//                $("#order_date").val(data.order_date);
+//                if (data.status == "Partial_Received") $("#partial_receive").prop('checked', true);
+            }
+        });
+
+        $("#receivegrid").kendoGrid({
+            pageable: true,
+            resizable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetInHouseRequsitionDetails", "PurchaseOrder")?requisition_master_id=" + "@requisition_master_id",
+                        type: "GET",
+                        complete: function (a) {
+//                            console.log(a);
+//                            var data = $("#receivegrid").data("kendoGrid").dataSource.data();
+//                            var i;
+//                            for (i = 0; i < data.length; i++) {
+//                                if (data[i].received_quantity == null || data[i].received_quantity == 0) data[i].received_quantity = data[i].quantity;
+//                            }
+//                            $('#receivegrid').data('kendoGrid').refresh();
+                        }
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "requisition_details_id",
+                        fields: {
+                            requisition_details_id: {type: "number", editable:false},
+                            product_id: { type: "number", editable: false },
+                            similar_product_id: { type: "number", editable: false },
+                            warehouse_id: { type: "number", editable: false },
+                            unit_id : {type: "number", editable: false},
+                            product_name: { type: "string", editable: false },
+                            similar_product_name: { type: "string", editable: false },
+                            unit_name: { type: "string", editable: false },
+                            warehouse_name: { type: "string", editable: false },
+                           
+                            quantity: { type: "number", editable: false },
+                            received_quantity: { type: "number", editable: true },
+                            product_category_name: { type: "string", editable: false }
+                       
+                        }
+                    }
+                },
+                pagesize: 10,
+            },
+            columns: [
+                {
+                    field: "product_id",
+                    hidden: true
+                },
+                {
+                    field: "product_name",
+                    title: "Product",
+                   
+                },
+
+                {
+                    field: "similar_product_name",
+                    title: "Similar Product"
+                },
+
+                  {
+                      field: "product_category_name",
+                      title: "Similar Product Category"
+                  },
+                {
+                    field: "warehouse_name",
+                    title: "Lend Warehouse"
+                },
+                    
+                {
+                    field: "quantity",
+                    title: "Quantity"
+                },
+//                {
+//                    field: "received_quantity",
+//                    title: "Received Quantity"
+//                   
+//                },
+
+                  {
+                      field: "unit_name",
+                      title: "Unit"
+
+                  }
+
+
+            ],
+            editable: true,
+//            save: function (data) {
+////                console.log(data);
+////                data.model.set("received_quantity", data.values.received_quantity);
+////                $("#receivegrid").data("kendoGrid").refresh();
+//
+//            }
+        });
+
+    }
+
+    $('#btnreceivefrmSave').click(function () {
+        var status = "Received";
+//        var partialreceive;
+//        if ($('#partial_receive').prop('checked')) {
+//            partialreceive = 1;
+//            status = 'Partial_Received';
+//        } else {
+//            partialreceive = 0;
+//            status = 'Received';
+//        }
+
+        var gridvalue = $("#receivegrid").data("kendoGrid").dataSource.data();
+        console.log(gridvalue);
+        var count = 0;
+//        var i;
+//        for ( i= 0; i < gridvalue.length; i++) {
+//            if (gridvalue[i].quantity > gridvalue[i].received_quantity && partialreceive == 0) {
+//                count ++;
+//                break;
+//            }
+//        }
+//        if (count > 0) {
+//            swal({
+//                title: "Are you sure ?",
+//                text: "For <span style=color:red;>" + gridvalue[i].product_name + "</span>, received quantity < receivable quantity  , do you want to save it as a full  receiving!",
+//                type: "warning",
+//                showCancelButton: true,
+//                html: true,
+//                confirmButtonColor: "#DD6B55",
+//                confirmButtonText: "Yes, Take it!",
+//                closeOnConfirm: false
+//            },
+//                function () {
+//                    post();
+//                    return;
+//                });
+//        }
+        if (count == 0) {
+            post();
+        }
+
+        function post() {
+            //alert("hi");
+
+            //return;
+            var receiveDate = $('#receive_date').val();
+            var receiveCode = $('#receive_code').val();
+            var requisition_code = $('#requisition_code').val();
+            var requisition_date = $('#requisition_date').val();
+//            var chalan_code = $('#chalan_code').val();
+//            var lot_no = $('#lot_no').val();
+
+            var receiving_master = {
+                //po_master_id: po_master_id,
+                receive_date: receiveDate,
+                receive_code: receiveCode,
+                requisition_code: requisition_code,
+                employee_id: '@userId',
+                company_id: '@companyId',
+                status: status
+        }
+           // console.log(receiving_master);
+         
+            var receiving_from_warehouse = [];
+            var requistiongrid = $("#receivegrid").data("kendoGrid").dataSource.data();
+            //console.log(requistiongrid);
+
+            //return;
+            for (var x = 0; x < requistiongrid.length; x++) {
+                var receivingdetails = {
+                    product_id : requistiongrid[x].product_id,
+                    requisition_details_id : requistiongrid[x].requisition_details_id,
+                    similar_product_id : requistiongrid[x].similar_product_id,
+                    warehouse_id : requistiongrid[x].warehouse_id,
+                    quantity: requistiongrid[x].received_quantity,
+                    uom_id: requistiongrid[x].unit_id
+                };
+                receiving_from_warehouse.push(receivingdetails);
+            }
+
+            var ReceiveModel = {              
+                receiving_from_warehouse: receiving_from_warehouse
+            };
+
+            console.log("ReceiveModel", ReceiveModel);
+            
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("ReceiveFromWarehouse", "Receiving")",
+                data: JSON.stringify(ReceiveModel),
+                dataType: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (data) {
+                    console.log(data);
+                    if (data) {
+                        if (data) {
+                            swal("success", "In House GRN Received Successfully", "success");
+                            $('.confirm').click(function () {
+//                                var loc = '@Url.Action("Index", "GRN")';
+//                                var checkquerystring = loc.split('?')[0];
+//                                if (checkquerystring != null) {
+//                                    location.replace(checkquerystring);
+//                                } else {
+//                                    location.replace(loc);
+                                //                                }
+                                window.location.replace("InHouseGRNList","GRN");
+                            });
+
+                            //return false;
+                            }
+
+                    }
+
+                }
+            });
+        }
+    });
+
+</script>
+
+

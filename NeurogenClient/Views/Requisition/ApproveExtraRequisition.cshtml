@@ -1,0 +1,392 @@
+﻿@{
+    ViewBag.Title = "Extra Requisition Approval";
+    var requisition_master_id = ViewBag.requisition_master_id;
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Extra Requisition Approval</h4>
+
+    </div>
+    <div class="panel-body">
+        <div class=" row" style="background: #F8F9F9; padding: 5px;">
+            <div class="col-md-4">
+                <div class="col-md-3" id="title">
+                    <div>
+                        <b>Requisition Code</b>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div>:</div>
+                </div>
+                <div class="col-md-4" id="value">
+                    <div id="requisition_code">
+                        <b></b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="col-md-3" id="title">
+                    <div>
+                        <b>Purpose</b>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div>:</div>
+                </div>
+                <div class="col-md-3" id="value">
+                    <div id="purpose">
+                        <b></b>
+                    </div>
+                </div>
+            </div>
+
+@*            <div class="col-md-4">*@
+@*                <div class="col-md-3" id="title">*@
+@*                    <div>*@
+@*                        <b>Status</b>*@
+@*                    </div>*@
+@*                </div>*@
+@*                <div class="col-md-1">*@
+@*                    <div>:</div>*@
+@*                </div>*@
+@*                <div class="col-md-3" id="value">*@
+@*                    <div id="status">*@
+@*                        <b></b>*@
+@*                    </div>*@
+@*                </div>*@
+@*            </div>*@
+
+            <div class="col-md-4">
+                <div class="col-md-3" id="title">
+                    <div>
+                        <b>Requisition Date</b>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div>:</div>
+                </div>
+                <div class="col-md-3" id="value">
+                    <div id="extra_requisition_date">
+                        <b></b>
+                    </div>
+                </div>
+            </div>
+        </div><br>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="ExtraRequisitiodGrid"></div>
+            </div>
+        </div><br>
+
+        <div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-info" id="btnExtraApprove">Approve Extra Requisition</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Approved Requisition</h4>
+
+    </div>
+    <div class="panel-body">
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div id="approvedRequisition"></div>
+            </div>
+        </div><br>
+    </div>
+</div>
+    <script>
+
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+    var yyyy = today.getFullYear();
+    var current_date = dd + '/' + mm + '/' + yyyy;
+
+    $(document).ready(function () {
+
+        $.ajax({
+            type: "get",
+            url: "@UrlConfig.Action("GetApprovedExtraRequisiton", "Requisition")?requisition_master_id=@requisition_master_id",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                console.log(data);
+
+                if (data.length !== 0) {
+                    var requisition_code = $("#requisition_code").html(data[0].requisition_code);
+                    var purpose = $("#purpose").html(data[0].purpose);
+                    var extra_requisition_Date = $("#extra_requisition_date").html(data[0].extra_requisition_date);
+
+                    if (data[0].details_status == "Approved") {
+                       // $("#status").html("Approved");
+                         
+                    }
+                }
+            }
+        });
+
+        $.ajax({
+            type: "get",
+            url: "@UrlConfig.Action("GetExtraRequisitionDataByMasterID", "Requisition")?requisition_master_id=@requisition_master_id",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                console.log(data);
+
+                if (data.length !== 0) {
+                    var requisition_code = $("#requisition_code").html(data[0].requisition_code);
+                    var purpose = $("#purpose").html(data[0].purpose);
+                    var extra_requisition_Date = $("#extra_requisition_date").html(data[0].extra_requisition_date);
+                    
+                    if (data[0].details_status == "Approved") {
+                        $("#status").html("Approved");
+                        $("#btnExtraApprove").hide();
+                    }
+                }
+                
+            }
+        });
+
+        function productDropDownEditor(container, options) {
+            jQuery('<input id="product" required data-text-field="product_name" data-value-field="product_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoComboBox({
+                    autoBind: true,
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllRawMaterials", "MaterialRequisition")?branchId=@branchId",
+                                type: "GET"
+                            }
+                        }
+                    },
+                });
+        }
+
+
+        function supplierDropDownEditor(container, options) {
+            jQuery('<input id="supplier" required data-text-field="supplier_name" data-value-field="supplier_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoComboBox({
+                    autoBind: true,
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetSupplier", "Requisition")",
+                                type: "GET"
+                            }
+                        }
+                    },
+                });
+        }
+
+        function product_unit(container, options) {
+            jQuery('<input id="product_unit" required data-text-field="product_unit_name" data-value-field="product_unit_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoComboBox({
+                    autoBind: true,
+                    cascadeFrom: "product",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetSupplier", "Requisition")",
+                                type: "GET"
+                            }
+                        }
+                    }
+                });
+        }
+
+        function order_unit(container, options) {
+            jQuery('<input id="order_unit" required data-text-field="order_uom_name" data-value-field="order_uom_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoComboBox({
+                    autoBind: true,
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllUom", "Requisition")",
+                                type: "GET"
+                            }
+                        }
+                    }
+                });
+        }
+
+        $(function () {
+            $("#ExtraRequisitiodGrid").kendoGrid({
+                pageSize: 20,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetExtraRequisitionDataByMasterID", "Requisition")?requisition_master_id=@requisition_master_id",
+                            type: "GET"
+                        },
+                    },
+
+                    schema: {
+                        model: {
+                            id: "requisition_details_id",
+                            fields: {
+                                requisition_details_id: { type: "number", editable: true },
+                                requisition_master_id: { type: "number", editable: true },
+                                product_id: { type: "number", editable: true },
+                                product_name: { type: "string", editable: true },
+                                quantity: { type: "number", editable: true },
+                                order_uom_id: { type: "number", editable: true },
+                                order_uom_name: { type: "string", editable: true },
+                                extra_requisition_remarks : {type: "string"},
+                            }
+                        }
+                    }
+                },
+                filterable: true,
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                groupable: true,
+                resizable: true,
+
+                //toolbar: [{ name: "create", text: "Add Requisition" }],
+                columns: [
+                    { field: "product_id", title: "Item Name", template: "#=product_name#", editor: productDropDownEditor, width: 100 },
+                    { field: "quantity", title: "Quantity", width: 100 },
+                    { field: "order_uom_id", title: "Order UOM", template: "#=order_uom_name#", editor: order_unit, width: 100 },
+
+                    { field: "extra_requisition_remarks", title: "Remarks", width: 100 },
+                ],
+                editable: "inline"
+            });
+
+
+
+            //approved requisition grid
+            $("#approvedRequisition").kendoGrid({
+                pageSize: 20,
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetApprovedExtraRequisiton", "Requisition")?requisition_master_id=@requisition_master_id",
+                            type: "GET"
+                        },
+                    },
+
+                    schema: {
+                        model: {
+                            id: "requisition_details_id",
+                            fields: {
+                                requisition_details_id: { type: "number", editable: true },
+                                requisition_master_id: { type: "number", editable: true },
+                                product_id: { type: "number", editable: true },
+                                product_name: { type: "string", editable: true },
+                                quantity: { type: "number", editable: true },
+                                order_uom_id: { type: "number", editable: true },
+                                order_uom_name: { type: "string", editable: true },
+                            }
+                        }
+                    }
+                },
+                filterable: true,
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                groupable: true,
+                resizable: true,
+
+                //toolbar: [{ name: "create", text: "Add Requisition" }],
+                columns: [
+                    { field: "product_id", title: "Item Name", template: "#=product_name#", editor: productDropDownEditor, width: 100 },
+                    { field: "quantity", title: "Quantity", width: 100 },
+                    { field: "order_uom_id", title: "Order UOM", template: "#=order_uom_name#", editor: order_unit, width: 100 },
+
+                ],
+                editable: "inline"
+            });
+        });
+
+
+        $("#btnExtraApprove").click(function () {
+
+            var requisition_master_id = "@requisition_master_id";
+            var approved_by = "@userId";
+            var approved_date = current_date;
+            var dataList = $("#ExtraRequisitiodGrid").data("kendoGrid").dataSource.data();
+
+            var updateData = {
+                requisition_master_id: requisition_master_id,
+                approved_date: approved_date,
+                approved_by: approved_by,
+                extra_requisition: dataList,
+                company_id: "@companyId"
+            }
+
+            console.log(updateData);
+
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("ExtraRequisitonApproval", "Requisition")",
+                data: JSON.stringify(updateData),
+                dataType: "json",
+                contentType: "application/json",
+                success: function (returnData) {
+                    Loading(false);
+
+                    swal('Confirmation', "Extra Requisition Approved successfull, ", 'success');
+                    $(".confirm").click(function () {
+                        window.location.reload();
+
+                    });
+
+                    console.log(returnData);
+
+//                    $.gritter.add({
+//                        title: e.output,
+//                        text: e.msg
+//                    });
+                }
+            });
+        });
+    });
+
+
+    </script>

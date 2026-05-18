@@ -1,0 +1,733 @@
+﻿@{
+    ViewBag.Title = "Diagnostic-Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+<style>
+    .nav-tabs .glyphicon:not(.no-margin) {
+        margin-right: 10px;
+    }
+
+    .tab-pane .list-group-item:first-child {
+        border-top-right-radius: 0px;
+        border-top-left-radius: 0px;
+    }
+
+    .tab-pane .list-group-item:last-child {
+        border-bottom-right-radius: 0px;
+        border-bottom-left-radius: 0px;
+    }
+
+    .tab-pane .list-group .checkbox {
+        display: inline-block;
+        margin: 0px;
+    }
+
+    .tab-pane .list-group input[type="checkbox"] {
+        margin-top: 2px;
+    }
+
+    .tab-pane .list-group .glyphicon {
+        margin-right: 5px;
+    }
+
+    .tab-pane .list-group .glyphicon:hover {
+        color: #FFBC00;
+    }
+
+    a.list-group-item.read {
+        color: #222;
+        background-color: #F3F3F3;
+    }
+
+    hr {
+        margin-top: 5px;
+        margin-bottom: 10px;
+    }
+
+    .nav-pills > li > a {
+        padding: 5px 10px;
+    }
+
+    .ad {
+        padding: 5px;
+        background: #F5F5F5;
+        color: #222;
+        font-size: 80%;
+        border: 1px solid #E5E5E5;
+    }
+
+    .ad a.title {
+        color: #15C;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 110%;
+    }
+
+    .ad a.url {
+        color: #093;
+        text-decoration: none;
+    }
+
+/*#round {
+            font-weight: bold;
+            color: white;
+            font-size: 12px;
+            background: red;
+            padding: 2px;
+            border-radius: 100%;
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+        }*/
+
+    /*.count {
+            margin-left: 3px;
+        }*/
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Diagnosis</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box">
+                    <form>
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="test_type_category_id">Test Type Category<small class="req"> *</small></label>
+                                        <input id="test_type_category_id" name="test_type_category_id" placeholder="" type="text" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="test_type">Test Name<small class="req"> *</small></label>
+                                        <input id="test_type" name="test_type" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="estimated_day">Estimated Day<small class="req"> *</small></label>
+                                        <input id="estimated_day" name="estimated_day" placeholder="" type="text" value="" class="k-textbox" style="width: 100%;">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="cost_price">Cost Price<small class="req">*</small></label>
+                                        <input id="cost_price" name="cost_price" placeholder="" type="number" class="k-textbox" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="price">Price<small class="req">*</small></label>
+                                        <input id="price" name="price" placeholder="" type="number" class="k-textbox" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="currency_id">Currency<small class="req"> *</small></label>
+                                        <input id="currency_id" name="currency_id" placeholder="" type="text" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="income_id" />
+                    </form>
+                </div>
+            </div><br>
+
+            <div class="col-md-12">
+                <div id="grid" style="font-size: 13px;"></div>
+            </div>
+        </div><br>
+        <div class="row">
+            <div class="col-md-2">
+                <button type="button" class="btn btn-info" style="width: 100%;" id="btnSaveDiagnosis"><b>Save Diagnosis</b></button>
+                <button type="button" class="btn btn-info" style="width: 100%;" id="btnUpdateDiagnosis"><b>Update Diagnosis</b></button>
+            </div>
+
+            <div class="col-md-2">
+                <button type="button" class="btn btn-info" style="width: 100%;" id="btnResetDiagnosis"><b>Reset</b></button>
+            </div>
+            <input type="hidden" id="master_id" />
+            <input type="hidden" id="details_id" />
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel panel-body">
+        <div class="list-group" id="hide_show_data">
+            <a class="list-group-item" target="_blank" style="cursor: pointer;">
+                <div class="row">
+                    <div class="col-md-6 col-md-offset-5">
+                        <span class="glyphicon glyphicon-arrow-down"></span>
+                        <span class="name" style="min-width: 120px; display: inline-block;">Click Here To Show/Hide Diagnosis List</span>
+                        &nbsp;<span class="glyphicon glyphicon-arrow-down"></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-12" style="display: none;" id="diagnosis_panel">
+            <div id="diagnosis_grid" style="font-size: 13px;"></div>
+        </div>
+    </div>
+</div>
+<script id="action-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" onclick="UpdateDiagnostic('#=diagnostic_test_master_id#')" class="btn btn-info" href="\#">Edit</a>
+</script>
+<script type="text/javascript">
+
+    function UpdateDiagnostic(diagnostic_test_master_id) {
+
+        $("#btnUpdateDiagnosis").show();
+        $("#btnSaveDiagnosis").hide();
+        
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAllDiagNosticDataByMasterId", "DiagNostic")?diagnostic_test_master_id=" + diagnostic_test_master_id,
+            success: function (e) {
+                var master_data = e[0];
+                console.log(master_data);
+              
+                $("#test_type_category_id").data("kendoComboBox").value(master_data.test_type_category_id);
+                $("#test_type").val(master_data.test_type_name);
+                $("#price").val(master_data.price);
+                $("#cost_price").val(master_data.cost_price);
+                $("#estimated_day").val(master_data.estimated_day);
+                $("#currency_id").data("kendoComboBox").value(master_data.currency_id);
+                $("#master_id").val(diagnostic_test_master_id);
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetDiagNosticDetailsDataByMasterId", "DiagNostic")?diagnostic_test_master_id=" + master_data.diagnostic_test_master_id,
+                    success: function (details_data) {
+                        //console.log(details_data);
+                        $("#grid").data("kendoGrid").dataSource.data(details_data);
+                    }
+                });
+            }
+        });
+    }
+
+    $("#btnResetDiagnosis").click(function () {
+        //location.reload();
+        $("#test_type_category_id").data("kendoComboBox").value("");
+        $("#test_type").val("");
+        $("#price").val("");
+        $("#estimated_day").val("");
+        $("#cost_price").val("");
+        $("#currency_id").data("kendoComboBox").value("");
+        jQuery("#grid").data("kendoGrid").dataSource.read();     
+        $("#btnUpdateDiagnosis").hide();
+        $("#btnSaveDiagnosis").show();
+
+    });
+
+    $("#hide_show_data").click(function () {
+        $("#diagnosis_panel").toggle(200);
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetDiagNosticMasterData", "DiagNostic")",
+                    type: "GET"
+                },
+                update: {
+                    url: "@UrlConfig.Action("UpdateDiagNosticMasterData", "DiagNostic")",
+                    type: "PUT",
+                    complete: function (e) {
+                        jQuery("#diagnosis_grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "diagnostic_test_master_id",
+                    fields: {
+                        diagnostic_test_master_id: { editable: false, nullable: true },
+                        test_type_category_name: { editable: false, nullable: true },
+                        test_type_name: { type: "string", validation: { required: true } },
+                        price: { type: "number", validation: { required: true } },
+                        currency_symbol: { type: "string", editable: false },
+                        estimated_day: { type: "string", editable: false }
+                    }
+                }
+            }
+        });
+
+
+        jQuery("#diagnosis_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            detailInit: detailInit,
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+                var data = jQuery("#diagnosis_grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            columns: [
+                { field: "test_type_category_name", title: "Test Type Category Name", width: "150px" },
+                { field: "test_type_name", title: "Test Type Name", width: "150px" },
+                { field: "price", title: "Price", width: "150px" },
+                { field: "currency_symbol", title: "Currency", width: "150px" },
+                { field: "estimated_day", title: "Estimated Day", width: "150px" },
+                // { command: ["edit"], title: "Action", width: "50px" },
+                   {
+                       title: "Action",
+                       width: "50px",
+                       template: kendo.template($("#action-template").html())
+                   }
+            ],
+            editable: "inline"
+        });
+
+    });
+
+    function detailInit(e) {
+        //console.log(e.data.diagnostic_test_master_id);
+        $("<div/>").appendTo(e.detailCell).kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetDiagNosticDetailsDataByMasterId", "DiagNostic")?diagnostic_test_master_id=" + e.data.diagnostic_test_master_id,
+                        type: "GET"
+                    },
+                    update: {
+                        url: "@UrlConfig.Action("UpdateDiagNosticDetailsData", "DiagNostic")",
+                        type: "PUT",
+                        complete: function (e) {
+
+                        }
+                    }
+                },
+                model: {
+                    id: "daignostic_details_id",
+                    fields: {
+                        daignostic_details_id: { editable: false, nullable: true },
+                        diagnostic_master_id: { editable: false, nullable: true },
+                        raw_materials_name: { type: "string", editable: true },
+                        raw_materials_id: { type: "number", editable: true },
+                        quantity: { type: "number", editable: true },
+                        uom_name: { type: "string", editable: true },
+                        uom_id: { type: "number", editable: true }
+
+                    },
+                }
+            },
+
+            scrollable: false,
+            sortable: true,
+            pageable: true,
+            dataBound: function () {
+            },
+            columns: [
+                //{ field: "raw_materials_id", title: "Raw Materials", editor: GetRawMaterialsForDiagnostic, template: '#=raw_materials_name#', width: "150px" },
+                { field: "raw_materials_name", title: "Medical Equipment", width: "150px" },
+                { field: "quantity", title: "Quantity", width: "150px" },
+                { field: "uom_name", title: "UOM Name", width: "150px" },
+                //{ field: "uom_id", title: "Unit", width: "150px", },
+                //{ command: ["edit"], title: "Action", width: "50px" }
+            ],
+            editable: "inline"
+        });
+    }
+
+
+
+    $("document").ready(function () {
+        $("#btnUpdateDiagnosis").hide();
+        jQuery("#test_type_category_id").kendoComboBox({
+            placeholder: "Select Category...",
+            dataTextField: "test_type_category_name",
+            dataValueField: "test_type_category_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllTestTypeCategory", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        jQuery("#currency_id").kendoComboBox({
+            placeholder: "Select Currency...",
+            dataTextField: "currency_symbol",
+            dataValueField: "currency_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCurrencyForCompany", "Currency")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+
+        var dataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "raw_materials_id",
+                    fields: {
+                        raw_materials_id: { type: "number" },
+                        raw_materials_name: { type: "string" },
+                        uom_id: { type: "number" },
+                        uom_name: { type: "string" },
+                        quantity: { type: "number" },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#grid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+                if (e.model.raw_materials_id == "" || e.model.raw_materials_id == null) {
+                    sweetAlert("Sorry...", "Please Select the Medical Equipment !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity == 0 || e.model.quantity == "0" || e.model.quantity == "" || e.model.quantity == 0.00) {
+                    sweetAlert("Sorry...", "Please add Quantity for Medical Equipment !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.uom_id == "" || e.model.uom_id == null) {
+                    sweetAlert("Sorry...", "Please add UOM for Medical Equipment !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+            },
+            toolbar: [{ name: "create", text: "Add Medical Equipment" }],
+            columns: [
+            { field: "raw_materials_id", title: "Medical Equipment", editor: GetRawMaterials, template: '#=raw_materials_name#', width: "150px" },
+            { field: "quantity", title: "Quantity", width: "150px" },
+            { field: "uom_id", title: "Unit", width: "150px", editor: GetUOM, template: '#=uom_name#' },
+
+            { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+    });
+
+    function GetRawMaterials(container, options) {
+        jQuery('<input required data-text-field="product_name" data-value-field="product_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: false,
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item);
+                    var grid = $("#grid").data("kendoGrid");
+                    var sel = grid.select();
+                    var sel_idx = sel.index();
+                    if (sel_idx == -1) {
+                        sel_idx = 0;
+                    }
+                    var gridData = grid.dataSource.data();
+
+                    var count = 0;
+                    for (var i = 0; i < gridData.length; i++) {
+                        if (dataItem.product_id == gridData[i].raw_materials_id) {
+                            count++;
+                        }
+                    }
+                    if (count > 0) {
+                        sweetAlert("Sorry...", "This Medical Equipment Already Selected !!!", "warning");
+                        e.preventDefault();
+                        return false;
+
+                    }
+                    else {
+                        gridData[sel_idx].raw_materials_id = dataItem.product_id;
+                        gridData[sel_idx].raw_materials_name = dataItem.product_name;
+                    }
+                },
+
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllRawMaterials", "Diagnostic")",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select Medical Equipment",
+                filter: "contains",
+                suggest: true
+            });
+    }
+
+    function GetUOM(container, options) {
+        jQuery('<input required data-text-field="uom_name" data-value-field="uom_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: false,
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item);
+                    var grid = $("#grid").data("kendoGrid");
+                    var sel = grid.select();
+                    var sel_idx = sel.index();
+                    var gridData = grid.dataSource.data();
+
+                    if (sel_idx == -1) {
+                        sel_idx = 0;
+                    }
+
+
+                    gridData[sel_idx].uom_id = dataItem.uom_id;
+                    gridData[sel_idx].uom_name = dataItem.uom_name;
+                },
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllUOM", "Diagnostic")",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select UOM...",
+                filter: "contains",
+                suggest: true
+            });
+    }
+
+    $.fn.inputFilter = function (inputFilter) {
+        return this.on("input keydown keyup mousedown mouseup select contextmenu drop", function () {
+            if (inputFilter(this.value)) {
+                this.oldValue = this.value;
+                this.oldSelectionStart = this.selectionStart;
+                this.oldSelectionEnd = this.selectionEnd;
+            } else if (this.hasOwnProperty("oldValue")) {
+                this.value = this.oldValue;
+                this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+            } else {
+                this.value = "";
+            }
+        });
+    };
+
+    $("#price").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#estimated_day").inputFilter(function (value) {
+        return /^[]?\d*[]?\d*$/.test(value);
+    });
+    
+
+    $("#resetData").click(function () {
+        window.location.reload();
+    });
+
+    $("#btnUpdateDiagnosis").click(function () {
+        var test_type_category_id = $("#test_type_category_id").val();
+        var test_type_name = $("#test_type").val().trim();
+        var price = $("#price").val();
+        var cost_price = $("#cost_price").val();
+        var currency_id = $("#currency_id").val();
+        var estimated_day = $("#estimated_day").val().trim();
+        var grid_data = $("#grid").data("kendoGrid").dataSource.data();
+        var master_id = $("#master_id").val();
+
+        if (test_type_category_id === "" || test_type_name === "" || price === "" || currency_id === "" || estimated_day === "" || cost_price === "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return false;
+        }
+
+        if (grid_data.length === 0) {
+            swal("Error", "Add Medical Equipment Details", "error");
+            return false;
+        }
+
+        var diagnosticData = {
+            test_type_category_id: test_type_category_id,
+            test_type_name: test_type_name,
+            price: price,
+            cost_price: cost_price,
+            currency_id: currency_id,
+            estimated_day:estimated_day,
+            diagnostic_test_details_list: grid_data,
+            branch_id: "@branchId",
+            company_id: "@companyId",
+            updated_by: "@userId",
+            diagnostic_test_master_id: master_id
+        }
+
+      //  console.log(diagnosticData);
+
+        // return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdateDaigNosticData", "DiagNostic")",
+            data: JSON.stringify(diagnosticData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                // jQuery("#grid").data("kendoGrid").dataSource.read();
+                //                console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    jQuery("#diagnosis_grid").data("kendoGrid").dataSource.read();
+
+                }
+                else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+
+    //Save Diagnosis
+    $("#btnSaveDiagnosis").click(function () {
+        var test_type_category_id = $("#test_type_category_id").val();
+        var test_type_name = $("#test_type").val().trim();
+        var price = $("#price").val();
+        var cost_price = $("#cost_price").val();
+        var currency_id = $("#currency_id").val();
+        var estimated_day = $("#estimated_day").val().trim();
+        var grid_data = $("#grid").data("kendoGrid").dataSource.data();
+       
+
+        if (test_type_category_id === "" || test_type_name === "" || price === "" || currency_id === "" || estimated_day === "" || cost_price === "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return false;
+        }
+
+        if (grid_data.length === 0) {
+            swal("Error", "Add Medical Equipment Details", "error");
+            return false;
+        }
+
+        var diagnosticData = {
+            test_type_category_id: test_type_category_id,
+            test_type_name: test_type_name,
+            price: price,
+            cost_price: cost_price,
+            estimated_day : estimated_day,
+            currency_id: currency_id,
+            diagnostic_test_details_list: grid_data,
+            branch_id: "@branchId",
+            company_id: "@companyId",
+            created_by: "@userId"
+        }
+
+        console.log(diagnosticData);
+         //return;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("AddDiagNosticData", "DiagNostic")",
+            data: JSON.stringify(diagnosticData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {          
+                // console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    jQuery("#diagnosis_grid").data("kendoGrid").dataSource.read();
+
+                } else if (data.output === "success_and_refresh") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    jQuery("#diagnosis_grid").data("kendoGrid").dataSource.read();
+                }
+                else {
+                    swal("Alert !!!", data.msg, "warning");
+
+
+                }
+            }
+        });
+    });
+
+
+</script>
+
+

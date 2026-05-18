@@ -1,0 +1,289 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+<script id="edit-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" href="/unit/edit?unit_id=#= unit_id #" class="k-button k-grid-even">Edit</a>
+</script>
+<div class="row">
+    <div class="panel panel-success">
+        <div class="panel-heading">&nbsp;&nbsp;Add Unit</div>
+        <div class="panel-body">
+            <form id="UnitAdd">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="company_id">Company</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="company_id" id="company_id" style="width:80%;" disabled="disabled">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="branch_id">Branch Name</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="dropdown" name="branch_id" id="branch_id" style="width:80%;">
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="unit_title">Unit Title</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="unit_title" id="unit_title" style="width:80%;">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="address">Address</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="address" id="address" class="k-textbox" style="width:80%">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="phone_1">Phone 1</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="phone_1" id="phone_1" style="width:80%;">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="phone_2">Phone 2</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="phone_2" id="phone_2" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <br />
+
+
+                </div>
+                <div class="clearfix"></div>
+                <br />
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="button" class="k-button" id="UnitAddSubmit" value="Save Information" />
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br />
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="grid"></div>
+                    </div>
+
+                    <div id="kWindow"></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+
+
+    $(document).ready(function () {
+
+        var company_id = '@companyId';
+        $("#company_id").val(company_id);
+
+        var company = $("#company_id").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Company",
+            dataTextField: "company_name",
+            dataValueField: "company_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCompanies", "Company")",
+                        type: "GET"
+                    }
+                },
+
+            }
+        }).data("kendoComboBox");
+
+
+
+
+        var branch_id = $("#branch_id").kendoComboBox({
+            placeholder: "Select Branch",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                },
+
+            }
+        }).data("kendoComboBox");
+
+    });
+
+
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllUnit", "Unit")?company_id=@companyId",
+                    type: "GET"
+                },
+
+                destroy: {
+                    url: "@UrlConfig.Action("Delete","Unit")",
+                    type: "DELETE"
+                },
+                create: {
+                    url: "@UrlConfig.Action("Post", "Unit")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "unit_id",
+                    fields: {
+                        unit_id: { editable: false, nullable: true },
+                        branch_id: { type: "string", validation: { required: true } },
+                        company_id: { type: "number" },
+                        unit_title: { type: "string" },
+                        branch_name: { type: "string" },
+                        phone_1: { type: "string" },
+                        phone_2: { type: "string" },
+                        address: { type: "string" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            //toolbar: [{ text: "All Unit" }],
+            columns: [
+                { field: "branch_name", title: "Branch Name", width: "150px" },
+                { field: "unit_title", title: "City Details", width: "150px" },
+                { field: "address", title: "Address", width: "150px" },
+                { field: "phone_1", title: "Phone 1", width: "150px" },
+                { field: "phone_2", title: "Phone 2", width: "150px" },
+                 { field: "edit", title: "Edit", width: "150px", template: kendo.template($("#edit-template").html()) },
+                { command: ["destroy"], title: "Action", width: "230px" },
+
+            ],
+            editable: "inline"
+        });
+
+
+    });
+
+    $(document).ready(function () {
+        $("#UnitAddSubmit").click(function () {
+            Loading(true);
+
+            var unit_id = $("#unit_id").val();
+            var branch_id = $("#branch_id").val();
+            var unit_title = $("#unit_title").val();
+            var phone_1 = $("#phone_1").val();
+            var phone_2 = $("#phone_2").val();
+            var address = $("#address").val();
+            var company_id = $("#company_id").val();
+
+            var oUnit = {
+                unit_id: unit_id,
+                branch_id: branch_id,
+                unit_title: unit_title,
+                phone_1: phone_1,
+                phone_2: phone_2,
+                address: address,
+                company_id: company_id
+
+            };
+
+
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "Unit")",
+                dataType: 'json',
+                contentType: "application/json",
+                data: JSON.stringify(oUnit),
+                success: function (data) {
+                    Loading(false);
+                    console.log(data);
+
+                    if (data.output === "success") {
+                        swal('Confirmation', data.msg, 'success');
+                        $('#unit_title').val('');
+                        $('#address').val('');
+                        $('#phone_1').val('');
+                        $('#phone_2').val('');
+                        return false;
+                    } else {
+                        KendoWindowFunction(data.msg, "error", "");
+                        return false;
+                    }
+                }
+            });
+
+        });
+    });
+
+
+</script>

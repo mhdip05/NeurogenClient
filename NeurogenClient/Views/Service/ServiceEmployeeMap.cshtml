@@ -1,0 +1,490 @@
+﻿@{
+    ViewBag.Title = "Map Employee With Service";
+
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+
+<div class="">
+   
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <h4>Add Doctor/Employee Information For Service</h4>
+        </div>
+        <div class="panel-body">
+          
+            <form id="ResponsiblePersonalinfo">
+
+                <div class="row">
+                    <div class="col-md-1">
+                        <label for="department_id">Department</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" name="department_id" id="department_id" style="width: 100%;">
+                    </div>
+                    <div class="col-md-1">
+                        <label for="employee_id">Employee/Doctor Name</label>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" name="employee_id" id="employee_id" style="width: 100%;">
+                    </div>
+                    <div class="col-md-1">
+                        <label for="commission_percent">Employee/Doctor Commission </label>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" min="0" name="comm" id="commission_percent" style="width: 100%;" value="0">
+                    </div>
+                </div>
+                <br/>
+                <div class="well" id="days">
+                    <h3>Please Select Available day</h3>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Friday" value="Friday"> Friday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Saturday" value="Saturday"> Saturday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Sunday" value="Sunday"> Sunday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Monday" value="Monday"> Monday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Tuesday" value="Tuesday"> Tuesday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Wednesday" value="Wednesday"> Wednesday
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="Thursday" value="Thursday"> Thursday
+                    </label>
+                  
+
+                </div>
+                <div class="well">
+                    <h3>Please Select Subservice</h3>
+                    <div id="subServices"></div>
+                    <br/>
+                    <a class="btn btn-success" id="btnRenderGrid">All set</a>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="serviceGrid"> </div>
+                    </div>
+
+                </div>
+
+                <br/>
+
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <input type="hidden" name="service_type" id="service_type" style="width: 100%;">
+                    </div>
+                    <div class="col-md-12">
+                        <input type="button" class="k-button" id="btnSubmit" value="Save Information"/>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var hospital_id = '@ViewBag.hospital_id';
+
+
+
+    function deactive(id) {
+        $.ajax({
+            url: "@UrlConfig.Action("DeactiveService", "Service")?subservice_mapping_id="+id,
+            type: "DELETE",
+            success:function(data) {
+                var serviceData = $("#serviceGrid").data('kendoGrid').dataSource.data();
+                $.each(serviceData, function(i, val) {
+                    if (val.subservice_mapping_id == id) {
+                        val.is_active = false;
+                        val.available_from = null;
+                        val.available_to = null;
+                        val.maximum_visits = null;
+                        val.subservice_mapping_id = null;
+                        val.interval = null;
+                    }
+                });
+                $("#serviceGrid").data('kendoGrid').refresh();
+            }
+        });
+    }
+
+    jQuery(document).ready(function () {
+        $("#commission_id").kendoNumericTextBox({
+            value: 0,
+            min: 0,
+            max: 100,
+            step: 1,
+            format: "n",
+            decimals: 2
+        });
+        $.ajax({
+            type: 'GET',
+            url: "@UrlConfig.Action("GetAllSubservice", "SubService")",
+
+            success: function(response) {
+                var checkBoxHtml = "";
+                $("#subServices").html('');
+                var i = 0;
+                var currentServiceId = 0;
+                checkBoxHtml += '<div class="row">';
+                checkBoxHtml += '<div class="col-md-12">';
+                $(response).each(function(index, obj) {
+
+                    i += 1;
+                  
+                    var serviceId = obj.product_service_id;
+                    var serviceName = obj.product_service_name;
+
+                    // console.log(initial);
+                    if (currentServiceId != serviceId) {
+                        checkBoxHtml += '<div class="clearfix"></div><p style="text-align:center; background-color:#ddd; font-size:14px; color:red">' + serviceName + '</p><div class="clearfix"></div>';
+                        currentServiceId = serviceId;
+                    }
+                    
+                    checkBoxHtml += '<div class="col-md-3" style="">';
+                    checkBoxHtml += '<input class="case1 product" style="margin-bottom: 3%" type="checkbox" name="page_name[]" data-text="' + obj.product_subservice_name + '" value="' + obj.product_subservice_id + '" id="product_subservice_id' + obj.product_subservice_id + '">&nbsp;&nbsp;<label for="product_subservice_id' + obj.product_subservice_id + '" style="color:black; font-weight:bold;">' + obj.product_subservice_name + '</label>';
+                    checkBoxHtml += '<div class="row"  style=""></div>';
+                    checkBoxHtml += '</div>';
+
+
+                });
+                checkBoxHtml += '</div>';
+                checkBoxHtml += '</div>';
+                $("#subServices").html(checkBoxHtml);
+
+           
+            }
+    });
+
+        $("#btnRenderGrid").click(function(e) {
+            var subservice = $("#subServices input:checked").map(function() {
+                return {
+                    product_subservice_name: $(this).data('text'),
+                    product_subservice_id: $(this).val()
+                }
+            }).get();
+            var days = $("#days input:checked").map(function () {
+                return $(this).val();
+            }).get();
+
+            var dataSet = [];
+            $.each(days, function(i,day) {
+                $.each(subservice, function (i, ss) {
+                    var obj= {
+                        day: day,
+                        product_subservice_id: ss.product_subservice_id,
+                        subservice_mapping_id: 0,
+                        product_subservice_name: ss.product_subservice_name
+                    }
+                    dataSet.push(obj);
+                });
+            });
+            $("#serviceGrid").data('kendoGrid').dataSource.data(dataSet);
+
+
+        });
+
+        jQuery("#serviceGrid").kendoGrid({
+            dataSource: {
+                pageSize: 50,
+               data:[],
+               group: { field: "day" },
+                autoSync: false,
+                schema: {
+                    errors: function(e) {
+                        console.log(e.errors);
+                        //alert(e.error);
+                        if (e.output === "error") {
+                            console.log(e.output);
+                            //KendoWindowFunction(e.msg, "error", "");
+                            // this.cancelChanges();
+                        }
+
+                    },
+
+                    model: {
+                        id: "product_subservice_id",
+                        fields: {
+                            product_subservice_id: { editable: false, nullable: true },
+                            employee_id: { editable: false, nullable: true },
+                            subservice_mapping_id: { editable: true, nullable: true ,defaultValue:0},
+                            product_subservice_name: { type: "string", editable: false, validation: { required: true } },
+                            product_service_name: { type: "string", editable: false },
+                            select: { type: "boolean" },
+                            is_active: { type: "boolean", defaultValue: true },
+                            available_from: { type: "string" },
+                            available_to: { type: "string" },
+                            day: { type: "string", editable: false },
+                            maximum_visits: { type: "number", defaultValue: 1, validation: { min: 1 } },
+                         
+
+
+                        }
+
+                    }
+                }
+
+            },
+            //selectable: "multiple, row",
+            filterable: {
+                extra: false,
+                operators: {
+                    string: {
+                        startswith: "Starts with",
+                        eq: "Is equal to",
+                        neq: "Is not equal to"
+                    }
+                }
+            },
+            pageable: {
+                refresh: true,
+                input: true,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: false,
+            resizable: true,
+            save: function(e) {
+                if (e.values.maximum_visits != null) {
+                    e.model.set('select', true);
+                }
+            
+            },
+            dataBound: function(e) {
+                var data = jQuery("#serviceGrid").data("kendoGrid").dataSource.data();
+
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                    data[i].company_id = "@company_id";
+
+
+                }
+            },
+            editable: "incell",
+            columns: [
+            { field: "select", title: "Select", width: "100px" },
+            { field: "day", title: "Day" },
+            { field: "product_subservice_name", title: "Subservice Name" },
+            {
+                field: "available_from", title: "Available From",
+                editor: function (container, options) {
+                    $('<input  name="' + options.field + '"/>')
+                        .appendTo(container)
+                        .kendoComboBox({
+                            autoBind: true,
+                            dataTextField: "text",
+                            dataValueField: "value",
+                            select: function(e) {
+                                var dataItem = this.dataItem(e.item.index());
+
+                                options.model.set('available_from', dataItem.value);
+                                options.model.set('select', true);
+
+                            },
+                            dataSource: {
+                                data: generateTime()
+                }
+                     });
+                }
+            },
+            {
+                field: "available_to", title: "Available To",
+                editor: function (container, options) {
+                   
+                        $('<input  name="' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoComboBox({
+                                autoBind: true,
+                                dataTextField: "text",
+                                dataValueField: "value",
+                                select: function(e) {
+                                    var dataItem = this.dataItem(e.item.index());
+
+                                    options.model.set('available_to', dataItem.value);
+                                    options.model.set('select', true);
+
+                                },
+                                dataSource: {
+                                    data: generateTime()
+                                }
+                            });
+                    
+                }
+            },
+            { field: "maximum_visits", title:"Maximum Visit" },
+          
+            { template: " # if(subservice_mapping_id != 0) {# <a class='btn btn-danger' onClick='deactive(#=subservice_mapping_id#)'>Inactive</a> #}#", title: "Action" }
+            //{ command: ["destroy"], title: "Action", width: "230px" }
+            ]
+
+            
+        });
+    });
+
+    $(function () {
+
+        $("#department_id").kendoComboBox({
+            placeholder: "-- Select --",
+            dataTextField: "department_name",
+            dataValueField: "department_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllDepartments", "Department")",@*?hospital_id=" + hospital_id*@
+                        type: "GET"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+        $("#employee_id").kendoComboBox({
+            placeholder: "-- Select --",
+            cascadeFrom: "department_id",
+            dataTextField: "employee_name",
+            dataValueField: "emp_id",
+            select: function(e) {
+                var dataItem = this.dataItem(e.item.select());
+              
+                var serviceData = $("#serviceGrid").data('kendoGrid').dataSource.data();
+                $.ajax({
+                    url: "@UrlConfig.Action("GetAllEmployeeWithService", "Service")?employee_id=" + dataItem.emp_id,
+                    success:function(data) {
+//                        $.each(serviceData, function (i, val) {
+//                            val.available_from = null;
+//                            val.available_to = null;
+//                            val.select = false;
+//                            val.subservice_mapping_id = null;
+//                            val.maximum_visits = null;
+//                            $.each(data, function (ind, value) {
+//                                
+//                                if (val.product_subservice_id == value.product_subservice_id) {
+//                                    val.subservice_mapping_id = value.subservice_mapping_id;
+//                                    val.available_from = value.available_from;
+//                                    val.available_to = value.available_to;
+//                                    val.maximum_visits = value.maximum_visits;
+//                                    val.interval = value.interval;
+//                                }
+//                            });
+//                            val.employee_id = dataItem.emp_id;
+//                        });
+//                        $("#serviceGrid").data('kendoGrid').refresh();
+                        $("#serviceGrid").data('kendoGrid').dataSource.data(data);
+                        $("#commission_percent").val(data[0].commission_percent);
+                    }
+                });
+              
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllDoctors", "Employee")?company_id=" + "@company_id",
+                        type: "GET"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetAllSubservice", "SubService")",
+            type: 'GET',
+            success: function (data) {
+                console.log("business role", data);
+                $("#service_typeShow").html("");
+                for (var i = 0; i < data.length; i++) {
+
+                    $("<input type='checkbox' name='service_type' value='" + data[i].product_service_id + "' id='type_" + data[i].product_service_id + "'/>  <label for='type_" + data[i].product_service_id + "' class='checkbox-inline'>" + data[i].product_subservice_name + "</label></br>").appendTo("#service_typeShow");
+
+                }
+            }
+
+        });
+
+
+
+    });
+    $("#btnSubmit").click(function () {
+        var data = $("#serviceGrid").data('kendoGrid').dataSource.data();
+        var employee = $("#employee_id").val();
+        var commission_percent = $("#commission_percent").val();
+
+        var selected = $.map(data, function (val) {
+            val.employee_id = employee;
+            val.commission_percent = commission_percent;
+            if (val.select)return val;
+        });
+
+        var err = 0;
+        $.each(selected, function(i, value) {
+            if ((value.available_from==null || value.available_to==null) ) {
+                err++;
+            }
+        });
+      
+        if (employee.length == 0) {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select an employee"
+            });
+            return;
+        }
+        //if (commission_percent == 0) {
+        //    $.gritter.add({
+        //        title: "Validation",
+        //        text: "Please input valid Percentage!"
+        //    });
+        //    return;
+        //}
+        if (err > 0) {
+            $.gritter.add({
+                title: "Validation",
+                text:"Please Select Availablity Range"
+            });
+            return;
+        }
+        
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdateServiceForEmployee", "Service")",
+            data: JSON.stringify(selected),
+            dataType: "json",
+            contentType: 'application/json; charset=utf-8',
+            success: function (data) {
+                console.log(data);
+                if (data.output == "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    }, function () {
+                        window.location.href = '@Url.Action("ServiceEmployeeMap", "Service")';
+                    });
+                    return false;
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+</script>

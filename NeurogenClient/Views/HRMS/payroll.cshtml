@@ -1,0 +1,781 @@
+﻿@{
+    ViewBag.Title = "Payroll";
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+<style>
+    #heading {
+        font-size: 15px;
+        font-weight: bold;
+        margin: -11px 0px 10px;
+        color: #28B463;
+    }
+
+    #heading_hr {
+        margin-top: -7px;
+        margin-bottom: 9px;
+    }
+
+    label {
+        font-weight: 500;
+    }
+
+
+</style>
+<br>
+<script id="action-template" type="text/x-kendo-template">
+
+
+    # if(status === 'Not Generate') {#
+    <a style="font-size:11px; text-decoration: none;" onclick="Generate('#=emp_id#')" class="btn btn-info">Generate</a>
+    #}
+    else if(status==='Generated') {#
+    <a style="font-size:11px; text-decoration: none;" data-toggle="modal" data-target="\#proceed_to_pay" onclick="Paid('#=emp_id#','#=month_no#','#=year#')" class="btn btn-warning">Proceed To Pay</a>
+    #}
+    else if(status==='Paid') {#
+    <a style="font-size:11px; text-decoration: none;" data-toggle="modal" data-target="\#view_payslip" onclick="GetSlipData('#=emp_id#','#=month_no#','#=year#')" class="btn btn-success">View Payslip</a>
+    #}#
+
+
+</script>
+<div class="panel panel-info">
+    <div class="panel panel-body">       
+        <p class="text-center" id="heading">PAYROLL </p><hr id="heading_hr"/>
+        <form>
+            <div class="row">
+                <div class="col-md-4" id="for_role">
+                    <label for="department_id">Department</label>
+                    <input id="department_id" name="department_id" placeholder="" class="form-control" type="text" value="" style="width: 100%;">
+                </div>
+                <div class="col-md-4">
+                    <label for="month">Month<small class="req"> </small></label>
+                    <input id="month" name="month" placeholder="" type="text" value="" style="width: 100%;">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="year">Year<small class="req"> </small></label>
+                    <input id="year" name="year" placeholder="" type="text" value="" style="width: 100%;">
+                </div>
+            </div>
+            <div class="clearfix"></div><br>
+            <div class="row">
+                <div class="col-md-1" id="search-button">
+                    <button type="button" class="btn btn-info btnSearch" style="width: 100%;" id="btnSearch"><b>Pay</b></button>
+                </div>
+                <div class="col-md-1" id="Reset-button">
+                    <button type="button" class="btn btn-success btnReset" style="width: 100%;" id="btnReset"><b>Reset</b></button>
+                </div>
+                <div class="col-md-3" id="switch-button">
+                    <input type="checkbox" id="overall_report"/> 
+                    <label for="">- Check For Monthly Paid Report<small class="req"> </small></label>
+                </div>
+            </div>
+
+            <div class="row">
+                <hr/>
+                <div class="col-md-12" id="payrollGrid">
+                    <div id="grid" style="font-size: 12px;"></div>
+                    <div id="overallgrid" style="font-size: 12px;"></div>
+                </div>
+            </div>
+            <input type="hidden" id="g_emp_id"/>
+            <input type="hidden" id="g_year"/>
+            <input type="hidden" id="g_month_no"/>
+        </form>
+        <div class="modal fade" id="proceed_to_pay" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog" style="width: 600px;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        <h4 class="modal-title" id="myModalLabel">Proceed To Pay</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label for="payment_method_id">Payment Method<small class="req"> </small></label>
+                                <input id="payment_method_id" name="payment_method_id" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+
+                            <div class="col-md-7">
+                                <label for="note">Note<small class="req"> </small></label>
+                                <input id="note" name="note" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-success" id="btn-pay">Pay</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--Pay slip-->
+        <div class="modal fade" id="view_payslip" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+            <div class="modal-dialog" role="document" style="width: 980px;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        <h5 class="modal-title" id="exampleModalLongTitle">Pay-Slip</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div id="print_area">
+                            <table width="100%">
+                                <tbody>
+                                <tr>
+                                    <td align="center">
+                                        <h3 style="margin: 0;" id="company_name"></h3>
+                                        <h5 id="address"></h5>
+                                        <h5>Phone: <span id="phone"></span></h5>                                     
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center">
+                                        <h5 style="margin: 10px 0 20px;">Payslip for the period of <span id="month_name"></span> <span id="pay_year"></span></h5>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <table width="100%" class="paytable2" style="font-size: 10px;">
+                                <tbody>
+                                <tr>
+                                    <td></td>
+                                    <th class="text-right"></th>
+                                    <th class="text-right">Payment Date: <span id="payment_date"></span></th>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <hr>
+                            <table width="100%" class="paytable2" style="font-size: 10px;">
+                                <tbody>
+                                    <tr>
+                                        <th width="25%">Staff ID</th>
+                                        <td width="25%" id="emp_code"></td>
+                                        <th width="25%">Name</th>
+                                        <td width="25%" id="emp_name"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Department</th>
+                                        <td id="department_name"></td>
+                                        <th>Designation</th>
+                                        <td id="designation_name"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <hr>
+
+                            <div class="row" id="earning_and_deduction" style="font-size: 10px;">
+                                <span>
+                                    <div class="col-md-6" id="earning" >
+
+                                    </div>
+                                </span>
+
+                                <div class="col-md-6" id="deduction" >
+
+                                </div>
+                            </div>
+
+                            <table class="totaltable table table-striped table-responsive" style="font-size: 10px;">
+                                <tbody>
+
+
+                                    <tr>
+                                        <th width="20%">Payment Mode</th>
+                                        <td id="payment_method"></td>
+                                        <td></td>
+
+                                        <th width="20%">Basic Salary(BDT)</th>
+                                        <td id="basic_salary"></td>
+                                    </tr>
+
+
+                                    <tr>
+                                        <th width="20%">Total Earning(BDT)</th>
+                                        <td id="total_earning"></td>
+                                        <td></td>
+
+                                        <th width="20%">Total Deduction(BDT)</th>
+                                        <td id="total_deduction"></td>
+                                    </tr>
+                                 
+                                    <tr>
+                                        <th width="20%">Gross Salary(BDT)</th>
+                                        <td id="gross_salary"></td>
+                                        <td></td>
+                                        <th width="20%">Tax(BDT)</th>
+                                        <td id="tax"></td>
+                                    </tr>
+
+                               
+                                    <tr>
+                                        <th width="20%">Net Salary(BDT)</th>
+                                        <td id="net_salary"></td>
+
+                                        <td></td>
+                                        <th width="20%">Note</th>
+                                        <td id="pr_note"></td>
+                                    </tr>
+
+                               
+                                </tbody>
+                            </table>
+                            <p class="ptt10">This payslip is computer generated hence no signature is required.</p>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-info" id="btn-print">Print</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--End Pay slip-->
+    </div>
+</div>
+<script>
+
+    $("document").ready(function () {
+        LoadAllComboBox();
+
+    });
+
+    $("#overall_report").click(function() {
+        if ($(this).prop("checked") == true) {
+            var selectedMonth = $("#month").data("kendoComboBox").value();
+            var selectedYear = $("#year").data("kendoComboBox").value();
+            $("#for_role").hide();
+            $("#grid").hide();
+            $("#overallgrid").show();
+            $("#btnSearch").prop("disabled", true);
+            OverallGrid(selectedMonth, selectedYear);
+
+        }
+        else if ($(this).prop("checked") == false) {          
+            $("#for_role").show();
+            $("#grid").show();
+            $("#overallgrid").hide();
+            $("#btnSearch").prop("disabled", false);
+        }
+    });
+
+    function OverallGrid(month, year) {
+        var dataSource = new kendo.data.DataSource({
+            transport: {
+                read: "@UrlConfig.Action("GetAllEmployeePayrollByMonthAndYear", "HRMS")?month=" + month + "&year=" + year
+            },
+
+            pageSize: 20,
+            schema: {
+                model: {
+                    id: "emp_id",
+                    fields: {
+                        emp_id: { type: "number" },
+                        emp_code: { type: "string" },
+                        employee_name: { type: "string" },
+                        role_name: { type: "string" },
+                        department_name: { type: "string" },
+                        designation_name: { type: "string" },
+                        mobile: { type: "string" },
+                        status: { type: "string" },
+                        earning: { type: "number" },
+                        deduction: { type: "number" },
+                        gross_salary: { type: "number" },
+                        tax: { type: "number" },
+                        net_salary: { type: "number" },
+                        phone_no : {type: "string"},
+                        payment_method_name: { type: "string" },
+                        payment_date: { type: "string" },
+                        note :{type: "string"},
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#overallgrid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            // scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: true,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+          
+            toolbar: [{ name: "excel" }],
+            excel: {
+                allPages: true
+            },
+            columns: [
+                { field: "emp_code", title: "Staff Code", },
+                { field: "employee_name", title: "Full Name" },
+                { field: "role_name", title: "Role" },
+                { field: "department_name", title: "Department" },
+                { field: "designation_name", title: "Designation" },                        
+                { field: "earning", title: "Earning (BDT)" },
+                { field: "deduction", title: "Deduction (BDT)" },
+                { field: "gross_salary", title: "Gross Salary (BDT)" },
+                { field: "tax", title: "Tax (BDT)" },
+                { field: "net_salary", title: "Net Salary (BDT)" },
+                { field: "phone_no", title: "Phone" },
+                { field: "payment_method_name", title: "Payment By" },
+                { field: "payment_date", title: "Pay Date" },
+                { field: "note", title: "Note" },
+           
+            ],        
+
+            editable: "inline"
+        });
+    }
+    
+    $("#btn-print").click(function () {
+         
+        var originalContents = document.body.innerHTML;
+        var printContents = document.getElementById('print_area').innerHTML;
+
+        document.body.innerHTML = printContents;
+        window.print();       
+        document.body.innerHTML = originalContents;
+
+        location.reload();
+
+    });
+
+    function GetSlipData(emp_id, month_no, year) {
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPayrollData", "HRMS")?emp_id=" + emp_id + "&month_no=" + month_no + "&year=" + year,
+            success: function (data) {
+                //console.log(data);
+                var payroll_id = data.payroll_id;
+                $("#company_name").html(data.company_name);
+                $("#phone").html(data.mobile);
+                $("#address").html(data.company_address);
+                $("#month_name").html(data.month_name);
+                $("#pay_year").html(data.year);
+                $("#emp_code").html(data.emp_code);
+                $("#emp_name").html(data.employee_name);
+                $("#department_name").html(data.department_name);
+                $("#designation_name").html(data.designation_name);
+                $("#payment_method").html(data.payment_method_name);
+                $("#basic_salary").html(data.basic_salary);
+                $("#gross_salary").html(data.gross_salary);
+                $("#tax").html(data.tax);
+                $("#net_salary").html(data.net_salary);
+                $("#payment_date").html(data.payment_date);
+                $("#total_earning").html(data.earning);
+                $("#total_deduction").html(data.deduction);
+                if (data.note === "") {
+                    $("#pr_note").html("N/A");
+                } else {
+                    $("#pr_note").html(data.note);
+                }
+
+
+                /**Get Earning Data For This Payroll**/
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetEarningByPayrollId", "HRMS")?payroll_id=" + payroll_id,
+                    success: function (earning) {
+                       // console.log(earning);
+
+                        if (earning.length > 0) {
+                            $("#earning").html("");
+                            var earning_html = "";
+                            earning_html += "<table class='earntable table table-striped table-responsive'>" +
+                                "<thead>" +
+                                "<tr>" +
+                                "<th width='19%'>Earning</th>" +
+                                "<th width='16%'>Amount</th>" +
+                                "</tr>" +
+                                "</thead>" +
+                                "<tbody>";
+
+                            $.each(earning, function (key, value) {
+                                earning_html += "<tr>" +
+                                    "<td>" + value.earning_type_name + "</td>" +
+                                    "<td>" + value.earning_amount + "</td>" +
+                                    "</tr>";
+                            });
+                            $("#earning").html(earning_html);
+
+                        } else {
+
+                            $("#earning").html("");
+                            var earning_html = "";
+                            earning_html += "<table class='earntable table table-striped table-responsive'>" +
+                                "<thead>" +
+                                "<tr>" +
+                                "<th width='19%'>Earning</th>" +
+                                "<th width='16%'>Amount</th>" +
+                                "</tr>" +
+                                "</thead>" +
+                                "<tbody>";
+
+                            earning_html += "<tr>" +
+                                "<td>N/A</td>" +
+                                "<td>0</td>" +
+                                "</tr>";
+                            $("#earning").html(earning_html);
+                        }
+
+                    }
+                });
+
+                /**Get Deduction Data For This Payroll**/
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetDeductionByPayrollId", "HRMS")?payroll_id=" + payroll_id,
+                    success: function (deduction) {
+                        //console.log(deduction);                    
+                        if (deduction.length > 0) {
+                            $("#deduction").html("");
+                            var deduction_html = "";
+                            deduction_html += "<table class='earntable table table-striped table-responsive'>" +
+                                "<thead>" +
+                                "<tr>" +
+                                "<th width='19%'>Deduction</th>" +
+                                "<th width='16%'>Amount (BDT)</th>" +
+                                "</tr>" +
+                                "</thead>" +
+                                "<tbody>";
+
+
+                            $.each(deduction, function (key, value) {
+                                deduction_html += "<tr>" +
+                                    "<td>" + value.deduction_type_name + "</td>" +
+                                    "<td>" + value.deduction_amount + "</td>" +
+                                    "</tr>";
+                            });
+                            $("#deduction").html(deduction_html);
+
+                        } else {
+                            $("#deduction").html("");
+                            var deduction_html = "";
+                            deduction_html += "<table class='earntable table table-striped table-responsive'>" +
+                                "<thead>" +
+                                "<tr>" +
+                                "<th width='19%'>Deduction</th>" +
+                                "<th width='16%'>Amount (BDT)</th>" +
+                                "</tr>" +
+                                "</thead>" +
+                                "<tbody>";
+
+                            deduction_html += "<tr>" +
+                                "<td>N/A</td>" +
+                                "<td>0</td>" +
+                                "</tr>";
+
+                            $("#deduction").html(deduction_html);
+                        }                      
+                    }
+                });
+            }
+        });
+    }
+
+    $("#btn-pay").click(function () {
+        var department_id = $("#department_id").data("kendoComboBox").value();
+        var emp_id = $("#g_emp_id").val();
+        var year = $("#g_year").val();
+        var month_no = $("#g_month_no").val();
+        var payment_method_id = $("#payment_method_id").data("kendoComboBox").value();
+        var note = $("#note").val();
+
+        if (payment_method_id == "") {
+            swal("Error", "Plase Select Payment Method", "error");
+            return false;
+        }
+
+        var confirm_pay = {
+            emp_id: emp_id,
+            year: year,
+            month_no: month_no,
+            payment_method_id: payment_method_id,
+            note: note
+        }
+
+        // console.log(confirm_pay);
+        $("#proceed_to_pay").modal('hide');
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("Paid", "HRMS")",
+            data: JSON.stringify(confirm_pay),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                swal("success", "Paid Successfully", "success");
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetEmployeeForPayRole", "HRMS")?role_id=" + role_id + "&month_no=" + month_no + "&year=" + year,
+                    success: function (data) {
+                        $("#grid").data("kendoGrid").dataSource.data(data);
+                                           
+                   }
+                });          
+            }
+        });
+
+        setTimeout(function () {
+            $('#btnSearch').trigger('click');
+        }, 1200);
+
+    });
+
+    function Paid(emp_id, month_no, year) {
+
+        $("#g_emp_id").val(emp_id);
+        $("#g_year").val(year);
+        $("#g_month_no").val(month_no);
+
+        jQuery("#payment_method_id").kendoComboBox({
+            placeholder: "Select payment method...",
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+    }
+
+    function Generate(emp_id) {
+        var month_no = $("#month").data("kendoComboBox").value();
+        var year = $("#year").data("kendoComboBox").value();
+        var month_name = $("#month").data("kendoComboBox").text();
+
+        window.open("@Url.Action("CreatePayroll","HRMS")?emp_id=" + emp_id + "&year=" + year + "&month_name=" + month_name + "&month_no=" + month_no, "_blank");
+
+    }
+
+    $("#btnReset").click(function () {
+        var d = new Date();
+        var year = d.getFullYear();
+        var currenTmonth = d.getMonth() + 1;
+
+        $("#department_id").data("kendoComboBox").value("");
+        $("#month").data("kendoComboBox").value(currenTmonth);
+        $("#year").data("kendoComboBox").value(year);
+        $("#grid").hide();
+        $("#overallgrid").hide();
+        $("#for_role").show();
+        $("#overall_report").prop("checked", false);
+        $("#btnSearch").prop("disabled", false);
+        return true;
+    });
+
+    function GetEmployeeForPayRole() {
+
+    }
+
+    $("#btnSearch").click(function () {
+        
+        var department_id = $("#department_id").data("kendoComboBox").value();
+        var month_no = $("#month").data("kendoComboBox").value();
+        var year = $("#year").data("kendoComboBox").value();
+
+        if (department_id == "") {
+            swal("Error", "Please Select Department", "error");
+            return false;
+        }
+        if (month_no == "") {
+            swal("Error", "Please Select Month", "error");
+            return false;
+        }
+        if (year == "") {
+            swal("Error", "Please Select Year", "error");
+            return false;
+        }
+
+        $("#grid").show();
+        PayRollGrid();
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetEmployeeForPayRole", "HRMS")?department_id=" + department_id + "&month_no=" + month_no + "&year=" + year,
+            success: function (data) {
+                $("#grid").data("kendoGrid").dataSource.data(data);
+            }
+        });
+        return true;
+    });
+
+    function PayRollGrid() {
+        var dataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "emp_id",
+                    fields: {
+                        emp_id: { type: "number" },
+                        emp_code: { type: "string" },
+                        emp_name: { type: "string" },
+                        role_name: { type: "string" },
+                        department: { type: "string" },
+                        designation: { type: "string" },
+                        mobile: { type: "string" },
+                        status: { type: "string" },
+                        year: { type: "number" },
+                        month_no: { type: "number" },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#grid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            // scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: true,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+
+            toolbar: [{ name: "excel" }],
+            columns: [
+                { field: "emp_code", title: "Staff Code", },
+                { field: "emp_name", title: "Full Name" },
+                { field: "role_name", title: "Role" },
+                { field: "department", title: "Department" },
+                { field: "designation", title: "Designation" },
+                { field: "mobile", title: "Phone " },
+                { field: "status", title: "Status" },
+                {
+                    title: "Action",
+                    template: kendo.template($("#action-template").html()),
+                    width: "180px;"
+                }
+            ],
+            editable: "inline"
+        });
+    }
+
+    function LoadAllComboBox() {
+        jQuery("#department_id").kendoComboBox({
+            placeholder: "Select Department...",
+            dataTextField: "department_name",
+            dataValueField: "department_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllDepartments", "Department")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        $("#month").kendoComboBox({
+            placeholder: "Select Month...",
+            dataTextField: "text",
+            dataValueField: "value",
+            dataSource: [
+                { text: "January", value: "1" },
+                { text: "February", value: "2" },
+                { text: "March", value: "3" },
+                { text: "April", value: "4" },
+                { text: "May", value: "5" },
+                { text: "June", value: "6" },
+                { text: "July", value: "7" },
+                { text: "August", value: "8" },
+                { text: "September", value: "9" },
+                { text: "October", value: "10" },
+                { text: "November", value: "11" },
+                { text: "December", value: "12" }
+            ],
+            filter: "contains",
+            suggest: true
+        });
+
+        var yearData = [];
+        var d = new Date();
+        var year = d.getFullYear();
+        var currenTmonth = d.getMonth() +1;
+        var selectedMonth = $("#month").data("kendoComboBox").value(currenTmonth);
+
+        /** Here i >= 2020 because payroll module made in 2020 **/
+        for (var i = year; i >= 2020; i--) {
+            var iToString = i.toString();
+            var data = { text: iToString, value: iToString };
+            yearData.push(data);
+        }
+
+        $("#year").kendoComboBox({
+            placeholder: "Select Year...",
+            dataTextField: "text",
+            dataValueField: "value",
+            dataSource: yearData,
+            filter: "contains",
+            suggest: true
+        });
+
+        var selectedYear = $("#year").data("kendoComboBox").value(year);
+    }
+
+    $("#month").change(function () {
+        var d = new Date();
+        var year = d.getFullYear();
+        var selectedYear = $("#year").data("kendoComboBox").value();
+        var currenTmonth = d.getMonth() + 1;
+        var selectedMonth = $(this).val();
+
+        if (year == selectedYear) {       
+            if (selectedMonth > currenTmonth) {
+                swal("Warning", "Only Current Month And Past Month Are Allowed To Select", "warning");
+                var setMonth = $("#month").data("kendoComboBox").value(currenTmonth);
+
+                return false;
+            }
+        }
+   
+        return true;
+    });
+
+</script>

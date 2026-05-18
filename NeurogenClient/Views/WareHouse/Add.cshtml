@@ -1,0 +1,528 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Add";
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<style>
+    .fa-asterisk {
+        color: red;
+        font-size: 8px
+    }
+</style>
+<form id="frmwarehouse">
+    <div class="panel panel-info">
+        <div class="panel-heading">Create Warehosue</div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-2"><label for="warehouse_code">Warehouse Code&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="warehouse_code" name="warehouse_code" class="k-textbox" readonly="readonly"  style="width: 100%"/></div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="warehouse_name">Warehouse Name&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="warehouse_name" name="warehouse_name" class="k-textbox" style="width: 100%" /></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">                       
+                
+                    <div class="col-md-2"><label for="branch_id">Branch&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="branch_id" name="branch_id" style="width: 100%" /></div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="warehouse_address">Address&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3"><input id="warehouse_address" name="warehouse_address" class="k-textbox" style="width: 100%" /></div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">                                   
+               
+                    <div class="col-md-2"><label for="department_id">Department&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3">
+                        <input id="department_id" name="department_id" style="width: 100%" />
+                    </div>
+                    <div class="col-md-2"></div>
+                          <div class="col-md-2"><label for="warehouse_type">Warehouse Type&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                    </div>
+                    <div class="col-md-3"><input id="warehouse_type" name="warehouse_type" style="width: 100%" />
+                    </div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-2"><label for="warehouse_incharge">Incharge&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                    <div class="col-md-3">
+                        <input id="warehouse_incharge" name="warehouse_incharge" style="width: 100%" />
+                    </div>
+                    <div class="col-md-2"></div>
+                    <div class="col-md-2"><label for="warehouse_category_id">Warehouse Category&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                    </div>
+                    <div class="col-md-3"><input id="warehouse_category_id" name="warehouse_category_id" style="width: 100%" />
+                    </div>
+                </div>
+            </div><br>
+ 
+            <!--Rack No and Almari-->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-2"></div>
+                    <div class="col-md-1">
+                        <input type="checkbox" name="has_rack" id="has_rack" value="false">&nbsp; Rack <br>
+                    </div>
+                    <div class="col-md-1">
+                        <input type="checkbox" name="has_almira" id="has_almira" value="false">&nbsp; Almira <br>
+                    </div>
+                </div>
+            </div><br>
+
+            <div id="rack_location">
+                <div class="row" style="display: none;">
+                    <div class="col-md-12">
+                        <div class="col-md-2">
+                            <label for="rack_no">Rack No&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                        </div>
+                        <div class="col-md-1">
+                            <input id="rack_number" class="k-textbox" name="rack_number"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-2">
+                            <label for="quantity">Quantity&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                        </div>
+                        <div class="col-md-1">
+                            <input id="quantity" class="k-textbox" name="quantity" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" id="almira_location">
+                <div class="col-md-12" style="display: none;">
+                    <div class="col-md-2">
+                        <label for="almira_number">Almira Name&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                    </div>
+                    <div class="col-md-1">
+                        <input id="almira_number" class="k-textbox" name="almira_number"/>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="col-md-2">
+                        <label for="almira_quantity">Almira Quantity&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                    </div>
+                    <div class="col-md-1">
+                        <input id="almira_quantity" class="k-textbox" name="almira_quantity" />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="col-md-1">
+                <input type="button" class="k-button" value="Create" id="btnwarehouseadd" name="btnwarehouseadd" style="width: 100%;"/>
+            </div>
+        </div>
+    </div>
+    
+</form>
+
+<script type="text/javascript">
+    var vbwarehouseid = 0;
+    var warehouseid = 0;
+    vbwarehouseid = '@ViewBag.warehouse_id';
+    console.log(vbwarehouseid);
+    $("#rack_location").hide();
+    $("#almira_location").hide();
+    
+//
+//    if ($("#rack_no").prop('checked') === true) {
+//        alert("hi");
+//        $("#rack_location").show();
+    //    }
+
+
+    if (vbwarehouseid > 0) {
+        $("#has_rack").change(function () {
+            if (this.checked) {
+                $("#rack_location").show();
+                $(this).val("true");
+            } else {
+                $("#rack_location").hide();
+                $(this).val("false");
+                $("#rack_number").val("");           
+                $(this).removeAttr("checked");
+            }
+        });
+
+        $("#has_almira").change(function () {
+            if (this.checked) {
+                $("#almira_location").show();
+                $(this).val("true");
+            } else {
+                $("#almira_location").hide();
+                $(this).val("false");              
+                $(this).removeAttr("checked");
+            }
+        });
+
+    } else {
+        $("#has_rack").change(function () {
+            if (this.checked) {
+                $("#rack_location").show();
+                $(this).val("true");
+            } else {
+                $("#rack_location").hide();
+                $(this).val("false");
+                $("#rack_number").val("");
+                $("#quantity").val("");
+                $(this).removeAttr("checked");
+            }
+        });
+
+        $("#has_almira").change(function () {
+            if (this.checked) {
+                $("#almira_location").show();
+                $(this).val("true");
+            } else {
+                $("#almira_location").hide();
+                $(this).val("false");
+                $("#almira_quantity").val("");
+                $(this).removeAttr("checked");
+            }
+        });
+    }
+
+
+    if (vbwarehouseid > 0) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetWarehouseForEdit", "Warehouse")?warehouseid=" + vbwarehouseid,
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+
+        
+                $("#warehouse_incharge").kendoComboBox({
+                    placeholder: "------ Warehouse Incharge ------",
+                    // cascadeFrom: "branch_id",
+                    dataTextField: "emp_firstname",
+                    dataValueField: "emp_id",
+                   // template: kendo.template($("#nested-template").html()),
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetWareHouseIncharge", "Warehouse")?warehouseId=" + vbwarehouseid
+                        }
+                    }
+                }
+                });
+                warehouseid = data.warehouse_id;
+                $("#warehouse_code").val(data.warehouse_code);
+                $("#warehouse_name").val(data.warehouse_name);
+                $("#branch_id").val(data.branch_id);
+                $("#department_id").val(data.department_id);
+                $("#warehouse_address").val(data.warehouse_address);
+                $("#warehouse_incharge").val(data.warehouse_incharge);
+                $("#warehouse_type").val(data.warehouse_type);
+                $("#warehouse_category_id").val(data.warehouse_category_id);
+                $("#warehouse_type").data("kendoComboBox").dataSource.read();
+                $("#department_id").data("kendoComboBox").value(data.department_id);
+                $("#branch_id").data("kendoComboBox").value(data.branch_id);
+                $("#warehouse_category_id").data("kendoComboBox").value(data.warehouse_category_id);
+                $("#warehouse_incharge").data("kendoComboBox").value(data.warehouse_incharge);
+                $("#rack_number").val(data.rack_number);
+                $("#quantity").val(data.quantity);
+                $("#almira_number").val(data.almira_number);
+                $("#almira_quantity").val(data.almira_quantity);
+
+               
+                if (data.has_rack == true) {
+                    $("#has_rack").attr("checked", true);
+                    $("#has_rack").attr("value", "true");
+                    $("#rack_location").show();
+                }
+                if (data.has_almira == true) {
+                    $("#has_almira").attr("checked", true);
+                    $("#has_almira").attr("value", "true");
+                    $("#almira_location").show();
+                }
+            }
+        });
+
+    }
+    else {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GenerateCode", "Warehouse")",
+            dataType: 'json', //you may use jsonp for cross origin request
+            crossDomain: true,
+            success: function (data) {
+                $("#warehouse_code").val(data);
+            }
+        });
+
+        $("#btnwarehouseadd").click(function () {
+      
+            var formData = $("#frmwarehouse").serializeArray();
+            var owarehouse = {};
+
+            $.each(formData, function (key, val) {
+                owarehouse[val.name] = val.value;
+              
+            });
+
+            owarehouse.company_id = '@companyId';
+            owarehouse.created_by = '@userId';
+
+            var validateFor = ['warehouse_code', 'warehouse_name', 'branch_id', 'department_id', 'warehouse_address', 'warehouse_incharge', 'warehouse_type', 'warehouse_category_id'];
+            var displayName = ['Warehouse Code', 'Warehouse Name', 'Production Unit', 'Department', 'Warehouse Address', 'Warehouse Incharge', 'Warehouse Type', 'Warehouse Category'];
+            var response = ValidateObject(owarehouse, validateFor, displayName);
+            if (response) {
+                return false;
+            }
+
+            var checked = $("input[type=checkbox]:checked").length;
+            if (!checked) {
+                swal("Warning", "Please Choose Rack or Almira", "warning");
+                return false;
+            }
+
+            if ($("#has_rack").prop("checked") === true &&  $("#quantity").val() === "") {
+                swal("Warning", "Please enter rack quantity", "warning");
+                return false;
+            }
+
+//            if ($("#has_rack").prop("checked") === true  && $("#quantity").val() === "") {
+//                swal("Warning", "Please enter rack quantity", "warning");
+//                return false;
+//            }
+
+            if ($("#has_almira").prop("checked") === true && $("#almira_quantity").val() === "") {
+                swal("Warning", "Please Enter Almira Quantity", "warning");
+                return false;
+            }
+
+            console.log(owarehouse);
+           
+            Loading(true);
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("CreateWarehouse", "Warehouse")",
+                dataType: 'json',
+                contentType: "application/json",
+                data: JSON.stringify(owarehouse),
+                success: function (data) {
+                    Loading(false);
+                    NotificationMessage(data);
+                }
+            });
+            return true;
+        });
+    }
+
+    var company_id = '@companyId';
+    var warehousetypedata = [
+        { text: "Physical", value: "Physical" },
+        { text: "Virtual", value: "Virtual" }
+    ];
+    
+    $("#btnwarehouseadd").click(function () {       
+        var formData = $("#frmwarehouse").serializeArray();
+        var owarehouse = {};
+
+        $.each(formData, function (key, val) {
+            owarehouse[val.name] = val.value;
+        });
+        owarehouse.company_id = '@companyId';
+        owarehouse.created_by = '@userId';
+        owarehouse.warehouse_id = warehouseid;
+            
+
+        var validateFor = ['warehouse_code', 'warehouse_name', 'branch_id', 'department_id', 'warehouse_address', 'warehouse_incharge', 'warehouse_type', 'warehouse_category_id'];
+        var displayName = ['Warehouse Code', 'Warehouse Name', 'Production Unit', 'Department', 'Warehouse Address', 'Warehouse Incharge', 'Warehouse Type', 'Warehouse Category'];
+        var response = ValidateObject(owarehouse, validateFor, displayName);
+        if (response) return false;
+
+        var checked = $("input[type=checkbox]:checked").length;
+        if (!checked) {
+            swal("Warning", "Please Choose Rack or Almira", "warning");
+            return false;
+        }
+
+        if ($("#has_rack").prop("checked") === true && $("#quantity").val() === "") {
+            swal("Warning", "Please enter rack quantity", "warning");
+            return false;
+        }
+
+        //            if ($("#has_rack").prop("checked") === true  && $("#quantity").val() === "") {
+        //                swal("Warning", "Please enter rack quantity", "warning");
+        //                return false;
+        //            }
+
+        if ($("#has_almira").prop("checked") === true && $("#almira_quantity").val() === "") {
+            swal("Warning", "Please Enter Almira Quantity", "warning");
+            return false;
+        }
+
+        Loading(true);
+        console.log(owarehouse);
+
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdateWarehouse", "Warehouse")",
+            dataType: 'json',
+        contentType: "application/json",
+        data: JSON.stringify(owarehouse),
+        success: function (data) {
+            Loading(false);
+            NotificationMessage(data);
+        }
+    });
+    return true;
+    });
+    $("#warehouse_type").kendoComboBox({
+        placeholder: "------ Select Warehouse type  ------",
+        dataTextField: "text",
+        dataValueField: "value",
+        dataSource: warehousetypedata,
+        cache: false
+    });
+    $(document).ready(function () {
+       
+
+        $("#warehouse_category_id").kendoComboBox({
+            placeholder: "------ Select Warehouse Category  ------",
+            dataTextField: "warehouse_category_name",
+            dataValueField: "warehouse_category_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("WarehouseCategory", "Warehouse")",
+                        type: "GET"
+                    }
+                },
+            }
+        });
+
+        var branchid = $("#branch_id").kendoComboBox({
+            placeholder: "------ Select Branch ------",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            dataSource: {
+                type: "GET",
+                serverFiltering: true,
+                transport: {
+                    read: "@UrlConfig.Action("GetBranchForWarehouse", "Warehouse")?companyid=" + company_id
+                }
+            }
+        }).data("kendoComboBox");
+
+//
+//        $("#branch_id").change(function() {
+//            var branch_id = $("#branch_id").val();
+//
+//            $("#warehouse_incharge").kendoComboBox({
+//                placeholder: "------ Warehouse Incharge ------",
+//                // cascadeFrom: "branch_id",
+//                dataTextField: "emp_firstname",
+//                dataValueField: "emp_id",
+//                template: kendo.template($("#nested-template").html()),
+//                dataSource: {
+//                    type: "json",
+//                    transport: {
+//                        read: {
+//                            url: "@UrlConfig.Action("GetBrnachIncharge", "Warehouse")?branch_id=" + branch_id
+//                        }
+//                    }
+//                }
+//            });
+//
+//        });          
+
+        $("#warehouse_incharge").kendoComboBox({
+            placeholder: "------ Warehouse Incharge ------",
+            cascadeFrom: "branch_id",
+            dataTextField: "emp_firstname",
+            dataValueField: "emp_id",
+            template: kendo.template($("#nested-template").html()),
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetEmployeeddl", "Requisition")"
+                }
+            }
+        }
+        });
+        
+         
+
+        $("#department_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "branch_id",
+            placeholder: "------ Select Department  ------",
+            dataTextField: "department_name",
+            dataValueField: "department_id",
+            dataSource: {
+                type: "GET",
+                serverFiltering: true,
+                transport: {
+                    read: "@UrlConfig.Action("GetAllDepartments", "Department")?companyid=" + company_id
+                }
+            }
+        });
+
+        $('#branch_id').change(function () {
+            branchid = $('#branch_id').val();
+            cascadecombo(branchid);
+        });
+    });
+
+    function cascadecombo(branchid) {
+        $("#department_id").kendoComboBox({
+            autoBind: false,
+            placeholder: "------ Select Department  ------",
+            dataTextField: "department_name",
+            dataValueField: "department_id",
+            dataSource: {
+                type: "GET",
+                transport: {
+                    read: "@UrlConfig.Action("GetAllDpmts", "Department")?branchid=" + branchid + "&companyid=" + company_id
+                },
+                cache: false
+            }
+        });
+    }
+</script>
+<script id="nested-template" type="text/x-kendo-template">
+    # if(typeof  emp_lastname==='undefined') {#
+    <span class="k-state-default">#: emp_firstname #</span>
+    #} else if(typeof  emp_firstname==='undefined'){#
+    <span class="k-state-default">#: emp_lastname #</span>
+    #}
+    else {#
+    <span class="k-state-default">#: emp_firstname #  #: emp_lastname #</span>
+    #}#
+</script>

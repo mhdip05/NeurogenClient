@@ -1,0 +1,317 @@
+﻿@{
+    //Author: Tanveer
+    //Page: Page Create
+    ViewBag.Title = "Job Card Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var companyId = "";
+    var user_id = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+        user_id = (string)Session["user_au_id"];
+    }
+}
+
+<h2></h2>
+
+
+<style>
+    .k-textbox {
+        height: 24px !important;
+    }
+
+    .legend-hr {
+        margin: 0 0 10px 0;
+    }
+</style>
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Create Page</h3>
+    </div>
+
+    <div class="panel-body">
+
+     
+        <div class="row">
+
+
+            <div class="col-md-1">
+                <label for="page_name">Page Name</label>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="page_name" class="k-textbox" id="page_name" style="width: 100%;">
+            </div>
+
+
+        </div>
+
+        <div  id="dynamicJobCardDiv">
+            <div class="panel-sec">
+
+                <form id="SaveSchema">
+                    <input type="hidden" name="user_id" id="user_id">
+                    <input type="hidden" name="company_id" id="company_id">
+
+                    <div class="clearfix"></div>
+
+                    <div class="col-md-5" style="padding-left: 0px;">
+                        <div class="panel-body" style="padding-left: 0px; width: 100%;">
+                            <h6>Sections</h6>
+                            <div class="panel-sec" style="padding-left: 0px;">
+                                <div class="form-group" style="padding-left: 0px;">
+                                    <select size="10" id="available_section" multiple class="form-control"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-lg-1" style="text-align: center">
+                        <div class="panel-body">
+                            <div class="panel-heading blue">
+
+                            </div>
+                            <div class="panel-sec">
+                                <div class="accordion">
+                                </div>
+                                <div>
+                                    <a style="margin-top: 60px;" href="javascript:void(0);" class="btn btn-default" id="btnforward" runat="server"><i class="fa fa-forward" style="color: #00bfff" aria-hidden="true"></i></a>
+                                </div>
+                                <div style="height: 5px;">
+                                </div>
+                                <div>
+                                    <a style="" href="javascript:void(0);" class="btn btn-default" id="btnbackward" runat="server"><i class="fa fa-backward" style="color: #00bfff" aria-hidden="true"></i></a>
+                                </div>
+                                <div class="accordion"></div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5" style="padding-right: 0px;">
+                        <div class="panel-body" style="padding-right: 0px;">
+                            <h6>Selected Sections</h6>
+                            <div class="panel-sec" style="padding-right: 0px;">
+                                <div class="form-group">
+                                    <select size="10" id="selected_section" multiple class="form-control"></select>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-md-1" style="text-align: left">
+                        <div class="panel-body">
+                            <div class="panel-heading blue">
+
+                            </div>
+                            <div class="panel-sec">
+                                <div class="accordion">
+                                </div>
+                                <div>
+                                    <a style="margin-top: 60px;" href="javascript:void(0);" class="btn btn-default" id="up" runat="server"><i class="fa fa-angle-up" style="color: #00bfff; font-size: 22px; font-weight: bold" aria-hidden="true"></i></a>
+                                </div>
+                                <div style="height: 5px;">
+                                </div>
+                                <div>
+                                    <a style="" href="javascript:void(0);" class="btn btn-default" id="down" runat="server"><i class="fa fa-angle-down" style="color: #00bfff; font-size: 22px; font-weight: bold" aria-hidden="true"></i></a>
+                                </div>
+                                <div class="accordion"></div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+                    <div class="">
+                        <input type="button" class="k-button" name="" id="SchemaAddSubmit" value="Create Page">
+                    </div>
+                    <br />
+                </form>
+            </div>
+        </div>
+
+
+
+    </div>
+    <div class="clearfix"></div>
+    <br />
+    <br />
+
+
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+
+        $("#btnforward").click(function () {
+            $('#isactive').prop('checked', true);
+            $("#is_active").val("true");
+            $('#isactive').change(function () {
+                if (this.checked) {
+                    $('#isactive').prop('checked', true);
+                    $("#is_active").val("true");
+                } else {
+                    $('#is_active').prop('checked', false);
+                    $("#is_active").val("false");
+                }
+
+            });
+
+
+            var selectedItem = $("#available_section option:selected");
+            if (selectedItem == null) {
+                alert("no value is selectd");
+            } else {
+
+                selectedItem.each(function () {
+                    $("#selected_section").append('<option title="' + $(this).attr("title") + '" value="' + $(this).val() + '">' + $(this).text() + '</option>');
+                    $("#available_section option:selected").remove();
+                });
+
+
+            }
+
+            var str = '';
+            $('#selected_section').find('option').each(function () {
+                str += $(this).val().toString() + ",";
+            });
+            $('#txtSelectedProperties').val(str);
+        });
+    });
+
+
+
+    $("#btnbackward").click(function () {
+        var selectedItem = $("#selected_section option:selected");
+        if (selectedItem == null) {
+            alert("no value is selectd");
+        } else {
+
+            selectedItem.each(function () {
+                $("#available_section").append('<option title="' + $(this).attr("title") + '" value="' + $(this).val() + '">' + $(this).text() + '</option>');
+                $("#selected_section option:selected").remove();
+            });
+
+
+        }
+
+
+        var str = '';
+        $('#selected_section').find('option').each(function () {
+            str += $(this).val().toString() + ",";
+        });
+        $('#txtSelectedProperties').val(str);
+    });
+</script>
+
+
+
+<script type="text/javascript">
+
+
+
+    $("#available_section").html('');
+    //Get All the dropdown list value //
+
+
+
+    $.ajax({
+        type: "GET",
+        url: "@UrlConfig.Action("GetSectionList", "Schema")",
+        dataType: "json",
+        success: function (data) {
+            Loading(false);
+            $.each(data, function (key, value) {
+                var title = "Properties:-";
+                $.each(value.property_name, function (i, nval) {
+                    title += nval + ", ";
+                });
+                var sectionName = value.section_name;
+                var sectionId = value.section_id;
+                $("#available_section").append('<option  title="' + title + '" value="' + sectionId + '">' + sectionName + '</option>');
+
+            });
+
+        }
+    });
+
+    $('#up').click(function () {
+        $('#selected_section option:selected:first-child').prop("selected", false);
+        var before = $('#selected_section option:selected:first').prev();
+        $('#selected_section option:selected').detach().insertBefore(before);
+
+    });
+
+    $('#down').click(function () {
+        $('#selected_section option:selected:last-child').prop("selected", false);
+        var after = $('#selected_section option:selected:last').next();
+        $('#selected_section option:selected').detach().insertAfter(after);
+    });
+
+
+</script>
+@*// Save Mapping*@
+<script type="text/javascript">
+
+    $("#SchemaAddSubmit").click(function () {
+   
+        var pageName = $('#page_name').val();
+      
+        var createdBy = '@user_id';
+
+      
+        if (pageName == "") {
+            swal('Validation', "Job Card Name can't be empty.", 'error');
+        } else if ($("#selected_section option").length == 0) {
+            swal("Validation", "No Section selected!!!", "error");
+        } else {
+            var listvalue = "";
+            var lstProp = $("#selected_section option").each(function () {
+                listvalue += $(this).val() + ";";
+            });
+            var filterlistvalue = listvalue.slice(0, -1);
+
+
+            var FormValues = {
+          
+                page_name: pageName,
+                created_by: createdBy,
+                sections: listvalue
+            };
+            console.log(listvalue);
+            //Insert the list from multi select box within the form values
+            //FormValues["property_list_string"] = filterlistvalue;
+            $.ajax({
+                type: "Post",
+                url: "@UrlConfig.Action("SavePageSchema", "Schema")",
+                //Send the form values as json
+                data: JSON.stringify(FormValues),
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    Loading(false);
+                    if (data.output === "success") {
+                        swal('Message', data.msg, "success");
+                        $('.confirm').click(function () {
+                            var loc = "@Url.Action("PageList", "Schema")";
+                            var checkquerystring = loc.split('?')[0];
+                            if (checkquerystring != null) {
+                                location.replace(checkquerystring);
+                            } else {
+                                location.replace(loc);
+                            }
+                        });
+
+                    } else {
+                        swal('Message', data.msg, "error");
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+
+

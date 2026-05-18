@@ -1,0 +1,140 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+
+<h2>Product Category List</h2>
+
+
+@*<div class="row">
+     <a href="@Url.Action("GetProductCategoryReport","ProductCategoryReport")?company_id=@companyId" class="btn btn-primary">Generat Report</a>
+    </div>*@
+<div class="row">
+    <div class="panel panel-success">
+        
+        <div class="panel-body">
+            <div id="grid"></div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+                jQuery(document).ready(function () {
+                    var dataSource = new kendo.data.DataSource({
+                        pageSize: 50,
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllProductCategory", "ProductCategories")",
+                                type: "GET"
+                            },
+                            update: {
+                                url: "@UrlConfig.Action("UpdateProductCategories", "ProductCategories")",
+                                type: "PUT",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: "@UrlConfig.Action("DeleteProductCategories", "ProductCategories")",
+                                type: "DELETE"
+                            },
+                            create: {
+                                url: "@UrlConfig.Action("InsertProductCategories", "ProductCategories")?company_id=" + '@companyId',
+                                type: "POST",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            }
+                        },
+                        //    code: "Ok",
+                        autoSync: false,
+                        schema: {
+                        
+
+                            model: {
+                                id: "product_category_id",
+                                fields: {
+                                    product_category_id: { editable: false, nullable: true },
+                                    product_category_name: { type: "string", validation: { required: true } },
+                                    product_category_code: { type: "string" },
+                                 
+                                    is_active: { type: "boolean" }
+                                }
+
+                            }
+                        }
+
+                    });
+                    jQuery("#grid").kendoGrid({
+                        dataSource: dataSource,
+                        filterable: true,
+                        pageable: {
+                            refresh: true,
+                            input: true,
+                            pageSize: 20,
+                            numeric: false,
+                            pageSizes: [10, 20, 50]
+                        },
+                        sortable: true,
+                        groupable: true,
+                        resizable: true,
+
+                        toolbar: [
+                            {name: [ 'create']} ,{name: [ 'excel']},
+                            // For custom report Button in toolbar
+                            //{ template: "<input type='button' class='k-button k-button-icontext' id='ReportGen' value='Generate Report' />" }
+                        ],
+
+                        excel: {
+                            allPages: true,
+                            fileName: "Product Category List.xlsx"
+                        },
+                        columns: [
+                            { field: "product_category_name", title: "Product Category Name", id: "product_category_id", width: "150px" },
+                            { field: "product_category_code", title: "Product Category Code", id: "product_category_code", width: "150px" },
+                          
+                            { field: "is_active", title: "Is Active", width: "150px" },
+                            { field: "remarks", title: "Remarks", width: "150px" },
+                          
+
+                            { command: ["edit", "destroy"], title: "Action", width: "230px" }
+                        ],
+                        editable: "inline"
+                      
+                    });
+
+
+                    ///* start custom activation Dropdown Editor */
+           
+
+                    ///* end custom activation Dropdown Editor */
+
+
+                });
+
+
+</script>
+
+
+<style>
+    #ReportGen {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        background: white;
+    }
+</style>
+<div id="kWindow"></div>
+
+

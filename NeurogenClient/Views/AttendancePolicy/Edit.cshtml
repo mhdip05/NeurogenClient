@@ -1,0 +1,503 @@
+﻿@*Author:Farzana Islam*@
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+
+<div class="panel panel-success">
+    <div class="panel-heading">&nbsp;&nbsp;Edit Attendance Policy</div>
+    <div class="panel-body">
+        <form id="attendance_policy_add">
+            <div class="col-md-12">
+                <h6>Schedule Information</h6>
+            </div>
+            <div class="clearfix"></div>
+            <div class="col-md-12">
+                <div style="background-color:darkgray; height:2px; width:96.5%;"></div>
+            </div>
+            <div class="clearfix"></div>
+            <br />
+            <div class="col-md-3">
+                <label for="company_id">Select a Company</label><br />
+                <input type="text" name="company_id" id="company_id" style="width:90%;" disabled="disabled">
+            </div>
+
+            <div class="col-md-3">
+                <label for="department_id">Select a Department</label><br />
+                <input type="text" name="department_id" id="department_id" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="attendance_policy_title">Attendance Policy Title</label><br />
+                <input type="text" class="k-textbox" name="attendance_policy_title" id="attendance_policy_title" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="week_start_day">Week Start Day</label><br />
+                <input type="text" name="week_start_day" id="week_start_day" style="width:90%;">
+            </div>
+
+            <div class="clearfix"> </div>
+            <br />
+
+            <div class="col-md-3">
+                <label for="week_end_day">Week End Day</label><br />
+                <input type="text" name="week_end_day" id="week_end_day" style="width:90%;">
+            </div>
+
+
+            <div class="col-md-3">
+                <label for="attendance_policy_title">Weekend One</label><br />
+                <input type="text" id="weekend_one" name="weekend_one" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="weekend_two">Weekend two</label><br />
+                <input type="text" id="weekend_two" name="weekend_two" style="width:90%;">
+            </div>
+
+            <div class="col-md-3">
+                <label for="office_start_time">Office Start Time</label><br />
+                <input type="text" id="office_start_time" name="office_start_time" style="width:90%;">
+            </div>
+
+            <div class="clearfix"></div>
+            <br />
+
+            <div class="col-md-3">
+                <label for="office_end_time">Office End Time</label><br />
+                <input type="text" id="office_end_time" name="office_end_time" style="width:90%;">
+            </div>
+
+            <div class="col-md-3">
+                <label for="working_hours">Working Hours</label><br />
+                <input type="text" class="k-textbox" id="working_hours" name="working_hours" style="width:90%;">
+            </div>
+
+            <div class="col-md-3" style="padding-top:20px;">
+                <input type="checkbox" id="is_night_shift" name="is_night_shift">  &nbsp;&nbsp; Is Night Shift?
+            </div>
+            @*<div class="col-md-3" id="hstart_enabler" style="padding-top:25px;">
+                <input type="checkbox" id="" name=""> &nbsp;&nbsp; Create a Shift With this Details
+            </div>
+            <div class="col-md-3">
+                <label for="shift_id">Select a Default Shift</label><br />
+                <input type="text" id="shift_id" name="shift_id" style="width:90%;">
+            </div>*@
+            <div class="clearfix"></div>
+            <br /><br />
+
+
+            <div class="col-md-12">
+                <h6>Half Day Office</h6>
+            </div>
+            <div class="clearfix"></div>
+            <div class="col-md-12">
+                <div style="background-color:darkgray; height:2px; width:96.5%;"></div>
+            </div>
+            <div class="clearfix"></div>
+            <br />
+
+            <div class="col-md-3">
+                <label for="half_day">Half Day</label><br />
+                <input type="text" id="half_day" name="half_day" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="half_day">Half Day Office Start Time</label><br />
+                <input type="text" id="half_day_office_start_time" name="half_day_office_start_time" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="half_day">Half Day Office End Time</label><br />
+                <input type="text" id="half_day_office_end_time" name="half_day_office_end_time" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="half_day">Half Day Office Hours</label><br />
+                <input type="text" class="k-textbox" id="half_day_office_hours" name="half_day_office_hours" style="width:90%;">
+            </div>
+
+            <div class="clearfix"></div>
+            <br />
+            <br />
+            <div class="col-md-12">
+                <h6>Other Rules</h6>
+            </div>
+            <div class="clearfix"></div>
+            <div class="col-md-12">
+                <div style="background-color:darkgray; height:2px; width:96.5%;"></div>
+            </div>
+            <div class="clearfix"></div>
+            <br />
+            <div class="col-md-3" style="padding-top:15px;">
+                <input type="checkbox" id="is_late_policy_applicable" name="is_late_policy_applicable">  &nbsp;&nbsp; <label for="is_late_policy_applicable">Is Late Policy Applicable?</label>
+            </div>
+            <div class="col-md-3" style="padding-top:15px;">
+                <input type="checkbox" id="is_late_cut_applicable" name="is_late_cut_applicable"> &nbsp;&nbsp; <label for="is_late_cut_applicable">Is Late Cut Applicable?</label>
+            </div>
+            <div class="col-md-3">
+                <label for="allowed_buffer_minutes_for_late">Allowed Buffer Minutes for Late</label><br />
+                <input type="number" class="k-textbox" id="allowed_buffer_minutes_for_late" name="allowed_buffer_minutes_for_late" style="width:90%;">
+            </div>
+            <div class="col-md-3">
+                <label for="allowed_maximum_late_days">Allowed Maximum Late Days</label><br />
+                <input type="number" class="k-textbox" id="allowed_maximum_late_days" name="allowed_maximum_late_days" style="width:90%;">
+            </div>
+            <div class="clearfix"></div>
+            <br />
+            <div class="col-md-3">
+                <label for="late_cut_percentage">Late Cut Percentage</label><br />
+                <input type="number" max="100" min="0" class="k-textbox" id="late_cut_percentage" name="late_cut_percentage" style="width:90%;">
+            </div>
+            <div class="col-md-3" style="padding-top:20px;">
+                <input type="checkbox" id="is_attn_bonus_applicable" name="is_attn_bonus_applicable">  &nbsp;&nbsp; <label for="is_attn_bonus_applicable">Is Attn Bonus Applicable?</label>
+            </div>
+            <div class="col-md-3" style="padding-top:20px;">
+                <input type="checkbox" id="is_ot_applicable" name="is_ot_applicable">  &nbsp;&nbsp; <label for="is_ot_applicable">Is OT Applicable?</label>
+            </div>
+            <div class="col-md-3" id="hend_enabler">
+                <label for="ot_persentage">OT Percentage</label><br />
+                <input type="number" min="0" max="100" class="k-textbox" id="ot_persentage" name="ot_persentage" style="width:90%;">
+            </div>
+            <div class="clearfix"></div>
+            <br />
+            <div class="col-md-12">
+                <div style="background-color:darkgray; height:2px; width:97.5%;"></div>
+            </div>
+            <div class="clearfix"></div>
+            <br />
+
+            <div class="col-md-12">
+
+                <input type="button" class="k-button" id="AttnPolicySave" style="margin-left:85%;" value="Save Information" />
+            </div>
+
+            <div class="clearfix"></div>
+            <br />
+            <div id="kWindow"></div>
+        </form>
+        </div>
+    </div>
+
+        <script type="text/javascript">
+            var company_id = '@companyId';
+
+            $(document).ready(function () {
+
+                var attendancePolicyId = '@ViewBag.attendance_policy_id';
+                Loading(true);
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetAttendancePolicyByID", "AttendancePolicy")?attendance_policy_id=" + attendancePolicyId,
+                    dataType: "json",
+
+                    success: function (data) {
+                        Loading(false);
+
+                        $("#company_id").data('kendoComboBox').value(data[0].company_id);
+                        $("#department_id").data('kendoComboBox').value(data[0].department_id);
+                        $("#attendance_policy_title").val(data[0].attendance_policy_title);
+                        $("#week_start_day").data('kendoComboBox').value(data[0].week_start_day);
+                        $("#week_end_day").data('kendoComboBox').value(data[0].week_end_day);
+                        $("#weekend_one").data('kendoComboBox').value(data[0].weekend_one);
+
+                        $("#weekend_two").data('kendoComboBox').value(data[0].weekend_two);
+                        $("#office_start_time").val(data[0].office_start_time);
+                        $("#office_end_time").val(data[0].office_end_time);
+                        $("#working_hours").val(data[0].working_hours);
+                        //$("#is_night_shift").val(data[0].is_night_shift);
+                        if (data[0].is_night_shift == true) {
+                            $("#is_night_shift").prop("checked", true);
+                        } else {
+                            $("#is_night_shift").prop("checked", false);
+                        }
+                        //$("#shift_id").val(data[0].shift_id);
+                        $("#half_day").val(data[0].half_day);
+                        $("#half_day_office_start_time").val(data[0].half_day_office_start_time);
+                        $("#half_day_office_end_time").val(data[0].half_day_office_end_time);
+                        $("#half_day_office_hours").val(data[0].half_day_office_hours);
+                        $("#allowed_buffer_minutes_for_late").val(data[0].allowed_buffer_minutes_for_late);
+                        $("#allowed_maximum_late_days").val(data[0].allowed_maximum_late_days);
+                        $("#late_cut_percentage").val(data[0].late_cut_percentage);
+                        $("#ot_persentage").val(data[0].ot_persentage);
+                        if (data[0].is_late_policy_applicable == true) {
+                            $("#is_late_policy_applicable").prop("checked", true);
+                        } else {
+                            $("#is_late_policy_applicable").prop("checked", false);
+                        }
+
+                        if (data[0].is_late_cut_applicable == true) {
+                            $("#is_late_cut_applicable").prop("checked", true);
+                        } else {
+                            $("#is_late_cut_applicable").prop("checked", false);
+                        }
+
+                        if (data[0].is_attn_bonus_applicable == true) {
+                            $("#is_attn_bonus_applicable").prop("checked", true);
+                        } else {
+                            $("#is_attn_bonus_applicable").prop("checked", false);
+                        }
+
+                        if (data[0].is_ot_applicable == true) {
+                            $("#is_ot_applicable").prop("checked", true);
+                        } else {
+                            $("#is_ot_applicable").prop("checked", false);
+                        }
+                    }
+                });
+
+                $("#half_day_office_start_time").kendoTimePicker({
+                    animation: false
+                });
+                $("#half_day_office_end_time").kendoTimePicker({
+                    animation: false
+                });
+                $("#office_start_time").kendoTimePicker({
+                    animation: false
+                });
+                $("#office_end_time").kendoTimePicker({
+                    animation: false
+                });
+                //Shift Select combo box
+                var shift_id = $("#shift_id").kendoComboBox({
+                    placeholder: "Select a Shift",
+                    dataTextField: "shift_title",
+                    dataValueField: "shift_id",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllSiftPolicies", "ShiftPolicy")",
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+                //Company select combo box
+                $("#company_id").kendoComboBox({
+                    autoBind: true,
+                    placeholder: "Select Company",
+                    dataTextField: "company_name",
+                    dataValueField: "company_id",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllCompanies", "Company")",
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+                var company_id = '@companyId';
+                //Department select combo box
+                var department_id = $("#department_id").kendoComboBox({
+                    placeholder: "Select Department",
+                    dataTextField: "department_name",
+                    dataValueField: "department_id",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllDepartments", "Department")?company_id=" + company_id,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+
+                var week_id_fake = 1;
+                //for week one
+                var weekend_one = $("#weekend_one").kendoComboBox({
+                    placeholder: "Select Weekend Day One",
+                    dataTextField: "week_day_title",
+                    dataValueField: "week_day_title",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAttendancePolicyByweek", "AttendancePolicy")?fake_week_id=" + week_id_fake,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+                //for weekend two
+                var weekend_two = $("#weekend_two").kendoComboBox({
+                    placeholder: "Select Weekend Day Two",
+                    dataTextField: "week_day_title",
+                    dataValueField: "week_day_title",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAttendancePolicyByweek", "AttendancePolicy")?fake_week_id=" + week_id_fake,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+
+                //for week start Day
+                var week_start_day = $("#week_start_day").kendoComboBox({
+                    placeholder: "Select Week Start Day",
+                    dataTextField: "week_day_title",
+                    dataValueField: "week_day_title",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAttendancePolicyByweek", "AttendancePolicy")?fake_week_id=" + week_id_fake,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+                //for week end day
+                var week_end_day = $("#week_end_day").kendoComboBox({
+                    placeholder: "Select Week End Day",
+                    dataTextField: "week_day_title",
+                    dataValueField: "week_day_title",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAttendancePolicyByweek", "AttendancePolicy")?fake_week_id=" + week_id_fake,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+
+                //for half day
+                var half_day = $("#half_day").kendoComboBox({
+                    placeholder: "Select Half Day",
+                    dataTextField: "week_day_title",
+                    dataValueField: "week_day_title",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAttendancePolicyByweek", "AttendancePolicy")?fake_week_id=" + week_id_fake,
+                                type: "GET"
+                            }
+                        },
+
+                    }
+                }).data("kendoComboBox");
+
+               
+            });
+
+
+
+            //data submit
+            $(document).ready(function () {
+
+                //Save information :: snippet
+                $("#AttnPolicySave").click(function () {
+                    Loading(true);
+
+                    var company_id = $("#company_id").val();
+                    var department_id = $("#department_id").val();
+                    var attendance_policy_title = $("#attendance_policy_title").val();
+                    var week_start_day = $("#week_start_day").val();
+                    var week_end_day = $("#week_end_day").val();
+                    var weekend_one = $("#weekend_one").val();
+                    var weekend_two = $("#weekend_two").val();
+                    var office_start_time = $("#office_start_time").val();
+                    var office_end_time = $("#office_end_time").val();
+                    var working_hours = $("#working_hours").val();
+                    var is_night_shift = false;
+                    if ($("#is_night_shift").is(':checked')) {
+                        is_night_shift = true;
+                    }
+                    //var shift_id = $("#shift_id").val();
+                    var half_day = $("#half_day").val();
+                    var half_day_office_start_time = $("#half_day_office_start_time").val();
+                    var half_day_office_end_time = $("#half_day_office_end_time").val();
+                    var half_day_office_hours = $("#half_day_office_hours").val();
+                    //var is_late_policy_applicable = $("#is_late_policy_applicable").val();
+                    var is_late_policy_applicable = false;
+                    if ($("#is_late_policy_applicable").is(':checked')) {
+                        is_late_policy_applicable = true;
+                    }
+                    //var is_late_cut_applicable = $("#is_late_cut_applicable").val();
+                    var is_late_cut_applicable = false;
+                    if ($("#is_late_cut_applicable").is(':checked')) {
+                        is_late_cut_applicable = true;
+                    }
+                    var allowed_buffer_minutes_for_late = $("#allowed_buffer_minutes_for_late").val();
+                    var allowed_maximum_late_days = $("#allowed_maximum_late_days").val();
+                    var late_cut_percentage = $("#late_cut_percentage").val();
+                    //var is_attn_bonus_applicable = $("#is_attn_bonus_applicable").val();
+                    var is_attn_bonus_applicable = false;
+                    if ($("#is_attn_bonus_applicable").is(':checked')) {
+                        is_attn_bonus_applicable = true;
+                    }
+                    //var is_ot_applicable = $("#is_ot_applicable").val();
+                    var is_ot_applicable = false;
+                    if ($("#is_ot_applicable").is(':checked')) {
+                        is_ot_applicable = true;
+                    }
+                    var ot_persentage = $("#ot_persentage").val();
+
+                    var attendance_policy_id = '@ViewBag.attendance_policy_id';
+                    var oAttn = {
+                        attendance_policy_id: attendance_policy_id,
+                        company_id: company_id,
+                        department_id: department_id,
+                        attendance_policy_title: attendance_policy_title,
+                        week_start_day: week_start_day,
+                        week_end_day: week_end_day,
+                        weekend_one: weekend_one,
+                        weekend_two: weekend_two,
+                        office_start_time: office_start_time,
+                        office_end_time: office_end_time,
+                        working_hours: working_hours,
+                        is_night_shift: is_night_shift,
+                        //shift_id: shift_id,
+                        half_day: half_day,
+                        half_day_office_start_time: half_day_office_start_time,
+                        half_day_office_end_time: half_day_office_end_time,
+                        half_day_office_hours: half_day_office_hours,
+                        is_late_policy_applicable: is_late_policy_applicable,
+                        is_late_cut_applicable: is_late_cut_applicable,
+                        allowed_buffer_minutes_for_late: allowed_buffer_minutes_for_late,
+                        allowed_maximum_late_days: allowed_maximum_late_days,
+                        late_cut_percentage: late_cut_percentage,
+                        is_attn_bonus_applicable: is_attn_bonus_applicable,
+                        is_ot_applicable: is_ot_applicable,
+                        ot_persentage: ot_persentage
+                    };
+
+                    $.ajax({
+                        type: "PUT",
+                        url: "@UrlConfig.Action("UpdateAttendancePolicy", "AttendancePolicy")",
+                        data: JSON.stringify(oAttn),
+                        dataType: "json",
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (data) {
+                            Loading(false);
+                            console.log(data);
+
+                            if (data.output === "success") {
+                                swal('Confirmation',data.msg, "success");
+                                return false;
+                            } else {
+                                swal('Confirmation', data.msg, "error");
+                                return false;
+                            }
+                        }
+                    });
+
+                });
+            });
+        </script>

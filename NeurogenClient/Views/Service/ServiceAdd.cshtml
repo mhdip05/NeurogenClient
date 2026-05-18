@@ -1,0 +1,235 @@
+﻿@{
+    ViewBag.Title = "Add Service";
+
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+<style>
+    tr:nth-child(even) {
+        background: #B2EBF2;
+        font-weight: bolder;
+    }
+
+    tr:nth-child(odd) {
+        background: #E0F7FA;
+        font-weight: bolder;
+    }
+</style>
+
+<div class="row" style="padding: 20px;">
+
+    <div class="panel panel-info">
+
+        <div class="panel-heading">
+            <h4>Service List</h4>
+        </div>
+
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel-body">
+                        <div id="grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    @*var hospital_id = '@ViewBag.hospital_id';
+    var employee_id = '@ViewBag.employee_id';*@
+    function KendoWindowFunction(msg, status) {
+
+        var window = jQuery("#kWindow");
+        if (!window.data("kendoWindow")) {
+            window.kendoWindow({
+                actions: ["Close"],
+                title: "Agent Information Entry Error ",
+                modal: true,
+                height: 100,
+                width: 300,
+                position: {
+                    top: 100,
+                    left: 100
+                },
+                visible: false,
+                draggable: false,
+                resizable: false
+            });
+        }
+        window.data("kendoWindow").center().open();
+
+        var okHtml = '';
+        if (status === "error") {
+            okHtml = '<div style="margin-top:10px;text-align:center;"><span style="color:red;font-size:14px;">' + msg + '</span></div>';
+
+        }
+        window.html(okHtml);
+        return false;
+    }
+
+
+
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 8,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllService", "Service")",
+                    type: "GET"
+                },
+                update: {
+                    url: "@UrlConfig.Action("Put", "Service")",
+                    type: "PUT",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "Service")",
+                    type: "DELETE",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                create: {
+                    url: "@UrlConfig.Action("Post", "Service")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        //KendoWindowFunction(e.msg, "error", "");
+                        // this.cancelChanges();
+                    }
+
+                },
+
+                model: {
+                    id: "product_service_id",
+                    fields: {
+                        product_service_id: { editable: false, nullable: true },
+                        product_service_name: { type: "string", validation: { required: true } },
+                        product_service_code: { type: "string" },
+                        //department_id: { type: "number" },
+                        is_active: { type: "boolean" },
+
+                        updated_by: { type: "number" },
+                        updated_date: { type: "string" },
+                        remarks: { type: "string" },
+
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: {
+                extra: false,
+                operators: {
+                    string: {
+                        startswith: "Starts with",
+                        eq: "Is equal to",
+                        neq: "Is not equal to"
+                    }
+                }
+            },
+            pageable: {
+                refresh: true,
+                input: true,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+
+                for (var i = 0; i < data.length; i++) {
+                    //data[i].created_by = employee_id;
+                    data[i].updated_by = "@userId";
+                    //data[i].hospital_id = hospital_id
+
+                }
+            },
+
+            toolbar: [{ name: "create", text: "Add Service" }],
+            columns: [
+            { field: "product_service_name", title: "Service Name", id: "product_service_id" },
+            { field: "product_service_code", title: "Service Code" },
+             { field: "remarks", title: "Remarks" },
+   // { field: "product_service_id", title: "Department", editor: departmentDropDownEditor, template: "#= department_name #", width: "150px" },
+            { field: "is_active", title: "Is Active" },
+            { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+
+
+
+
+
+        @*function departmentDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="department_name" data-value-field="department_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+                    autoBind: true,
+                    dataTextField: "department_name",
+                    dataValueField: "department_id",
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllDepartment?hospital_id=1", "Department")",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select Department"
+        });
+    }*@
+        function departmentFilter(element) {
+            element.kendoDropDownList({
+                dataTextField: "product_service_name",
+                dataValueField: "product_service_id",
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllService", "Service")"
+                        }
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+
+
+
+
+    });
+</script>
+<div id="kWindow"></div>
+
+

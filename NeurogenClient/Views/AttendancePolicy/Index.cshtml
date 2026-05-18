@@ -1,0 +1,99 @@
+﻿@*Author:Farzana Islam*@
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+} 
+<script id="edit-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" href="edit?attendance_policy_id=#= attendance_policy_id #" class="k-button k-grid-even">Edit</a>
+</script>
+
+<div class="pane panel-success">
+    <div class="panel-body">
+        <div id="grid">
+            <div class="k-grid  k-secondary" data-role="grid">
+                <div class="k-toolbar k-grid-toolbar">
+                    <a class="k-button k-button-icontext k-grid-add" href="@Url.Action("Add","AttendancePolicy")">
+                        <span class="k-icon k-add"></span>
+                        Add Attendance Policy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        var company_id = '@companyId';
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllAttendancePolicies", "AttendancePolicy")?company_id=" + company_id,
+                    type: "GET"
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "AttendancePolicy")",
+                    type: "DELETE"
+                }
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                    }
+                },
+
+                model: {
+                    id: "attendance_policy_id",
+                    fields: {
+                        attendance_policy_id: { editable: false, nullable: true },
+                        company_id: { type: "integer" },
+                        company_name: { type: "string" },
+                        department_id: { type: "integer" },
+                        department_name: { type: "string" },
+                        attendance_policy_title: { type: "string" }
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+
+            columns: [
+                { field: "company_name", title: "Company Name", id: "company_id", width: "150px" },
+                { field: "department_name", title: "Department Name", id: "department_id", width: "150px" },
+                { field: "attendance_policy_title", title: "Attendance Policy Name", id: "attendance_policy_title", width: "150px" },
+                {
+                    title: "Action", width: "100px",
+                    template: kendo.template($("#edit-template").html())
+                },
+                { command: ["destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+    });
+</script>
+
+

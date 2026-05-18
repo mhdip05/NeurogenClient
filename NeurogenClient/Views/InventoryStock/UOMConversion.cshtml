@@ -1,0 +1,174 @@
+﻿@*  Author- MH dip
+    Date- 26-1-2019 *@
+@{
+    ViewBag.Title = "Inventory UOM Conversion";
+
+}
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+    }
+}
+
+<style>
+    #uomConversionGrid {
+        font-size: 11px;
+    }
+
+
+</style>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        &nbsp; &nbsp;
+        <h3>Inventory UOM Conversion</h3>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="uomConversionGrid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        jQuery("#uomConversionGrid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllUOMConversionData", "InventoryStock")",
+                        type: "GET"
+
+                    },
+
+                    create: {
+                        url: "@UrlConfig.Action("createUOMConversionData", "InventoryStock")",
+                        type: "POST",
+                        complete: function (e) {
+                            jQuery("#uomConversionGrid").data("kendoGrid").dataSource.read();
+                            $('#uomConversionGrid').data('kendoGrid').refresh();
+
+                            swal("Confirmation", "Conversion data is created", "success");
+                        }
+                    },
+
+                    update: {
+                        url: "@UrlConfig.Action("UpdateUOMConversionData", "InventoryStock")",
+                        type: "PUT",
+                        complete: function (e) {
+                            jQuery("#uomConversionGrid").data("kendoGrid").dataSource.read();
+                            $('#uomConversionGrid').data('kendoGrid').refresh();
+
+                            swal("Confirmation", "Conversion data is updated", "success");
+                        }
+                    },
+
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "inventory_uom_converter_id",
+                        fields: {
+                            uom_conversion_from_id: { type: "number", editable: true },
+                            uom_conversion_from_name: { type: "string", editable: true },
+                            uom_conversion_to_id: { type: "number", editable: true },
+                            uom_conversion_to_name: { type: "string", editable: true },
+                            conversion_amount: { type: "string", editable: true }
+
+
+                        }
+                    }
+                }
+            },
+
+
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var data = jQuery("#uomConversionGrid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@user_id";
+                    data[i].updated_by = "@user_id";
+
+                }
+            },
+
+            toolbar: [{ name: "create" }],
+            columns: [
+                { field: "uom_conversion_from_id", title: "Conversion From", editor: UOMConversionFromEditor, template: '#=uom_conversion_from_name#', width: 100 },
+                { field: "uom_conversion_to_id", title: "Conversion To", editor: UOMConversionToEditor, template: '#=uom_conversion_to_name#', width: 100 },
+                { field: "conversion_amount", title: "Conversion Amount", width: 100 },
+
+                { command: ["edit"], title: "Action", width: "100px" }
+            ],
+            editable: "inline"
+        });
+    });
+
+
+    function UOMConversionFromEditor(container, options) {
+        jQuery('<input required data-text-field="uom_conversion_from_name" data-value-field="uom_conversion_from_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("getUomConversionFromData", "InventoryStock")",
+                                type: "GET"
+                            }
+                        }
+
+                    },
+                    optionLabel: "Select UOM Conversion From"
+                });
+    }
+
+    function UOMConversionToEditor(container, options) {
+        jQuery('<input required data-text-field="uom_conversion_to_name" data-value-field="uom_conversion_to_id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+                    autoBind: false,
+                    //value: { length_unit: "cm", length_unit_value: "cm" },
+                    dataSource: {
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("getUomConversionToData", "InventoryStock")",
+                                type: "GET"
+                            }
+                        }
+
+                    },
+
+                    optionLabel: "Select UOM Conversion to"
+                });
+    }
+
+
+</script>

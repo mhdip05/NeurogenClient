@@ -1,0 +1,126 @@
+﻿
+
+@{
+    ViewBag.Title = "Page List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    var user_role_name = "";
+    var loginuser_name = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        user_role_name = Session["user_role_name"].ToString();
+        loginuser_name = Session["user_name"].ToString();
+    }
+}
+
+<h2></h2>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Page List</h4>
+        <div>
+            <h4 id="alert" style="color: red"> </h4>
+        </div>
+    </div>
+
+    <div class="panel-body">
+        <div id="jobcardGrid"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    jQuery(document).ready(function() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllJobCardSchema", "Schema")",
+                    type: "GET"
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("DeletePage", "Schema")",
+                    type: "Delete",
+                    complete: function(e) {
+                        if (data.output === "success") {
+                            swal('Message', data.msg, "success");
+                            $('.confirm').click(function() {
+                                $('#jobcardGrid').data("kendoGrid").dataSource.read();
+                            });
+
+                        } else {
+                            swal('Message', data.msg, "error");
+                        }
+                    }
+                }
+            },
+
+            autoSync: false,
+            schema: {
+                errors: function(e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "schema_master_id ",
+                    fields: {
+                        schema_master_id: { type: "number" },
+                        page_name: { type: "string" },
+                      
+                        is_active: { type: "boolean" },
+                        created_by: { type: "string", validation: { required: true } }
+
+
+                    }
+                }
+            }
+        });
+        // Command (edit delete create) Controll
+
+        // Create Grids
+
+        jQuery("#jobcardGrid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            toolbar: [{ name: "create", template: kendo.template("<a  class='k-button k-button-icontext' id='createPO' href='@Url.Action("CreatePage", "Schema")'><span class=\"k-icon k-i-plus\"></span>Create New Page</a>") }],
+
+            columns: [
+                { field: "page_name", title: "Page Name", width: "150px" },
+             
+                { field: "created_by", title: "Created By", width: "150px" },
+                { field: "is_active", title: "IS ACTIVE", width: "150px" },
+                { title: "Action", width: "150px", template: kendo.template("<a onClick=\"showDetails('#=schema_master_id#','#=page_name#')\" class='k-button k-button-icontext'><span class=\"k-icon k-i-plus\"></span>View Page</a>") },
+                 { command: ["destroy"], title: "Action", width: "230px" }
+            ],
+
+            editable: "inline"
+        });
+
+    });
+
+    function showDetails(e,pageName) {
+
+        var data = e.split(',');
+        var loc = "@Url.Action("PageDetails", "Schema")?schema_master_id=" + e + "&pageName=" + pageName;
+        location.replace(loc);
+
+    }
+</script>

@@ -1,0 +1,477 @@
+﻿@{
+    ViewBag.Title = "Appointment Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userId = "";
+    string employee_id = "";
+    string emp_role_name = "";
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    if (Session["employee_id"] != null)
+    {
+        employee_id = (string)Session["employee_id"];
+    }
+    if (Session["user_role_name"] != null)
+    {
+        emp_role_name = (string)Session["user_role_name"];
+    }
+
+
+}
+<style>
+    label {
+        margin-left: 2px;
+        font-size: 12px;
+    }
+
+    .panel-heading > h3 {
+        font-size: 20px;
+    }
+
+    .search-area {
+        margin-top: 10px;
+    }
+
+    #appointment_grid {
+        font-size: 11px;
+    }
+
+    #test_grid {
+        font-size: 11px;
+    }
+
+    .revenue-area {
+        padding: 10px;
+        margin: 0px 50px 0px 20px;
+    }
+
+    .revenue-area-details {
+        margin-left: 19px;
+    }
+
+        .revenue-area-details div {
+            margin: 12px 0px 12px 30px;
+            font-weight: bold;
+            font-size: 13px;
+            color: white;
+            border-radius: 20px;
+        }
+
+    #price-area {
+        background: #8E44AD;
+        min-height: 40px;
+    }
+
+    #cost-area {
+        background: #CD6155;
+        min-height: 40px;
+    }
+
+    #expence-area {
+        background: #6155CD;
+        min-height: 40px;
+    }
+    #due-area {
+        background: #521180;
+        min-height: 40px;
+    }
+    #revenue-area {
+        background: #52BE80;
+        min-height: 40px;
+    }
+
+    .price-area div {
+        margin-left: 15px;
+        margin-right: 4px;
+    }
+
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Appointment Report</h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="from-group">
+                    <label class="col-form-label" for="from_date">From Date</label><br>
+                    <input type="text" id="from_date" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="to_date">To Date</label><br>
+                    <input type="text" id="to_date" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="service">Service</label><br>
+                    <input type="text" id="service" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="sub_service_id">Sub Service</label><br>
+                    <input type="text" id="sub_service_id" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="employee">Employee</label><br>
+                    <input type="text" id="employee" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="patient_id">Patient</label><br>
+                    <input type="text" id="patient_id" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group">
+                    <label class="col-form-label" for="payment_method_id">Payment Method</label><br>
+                    <input type="text" id="payment_method_id" placeholder="" style="width: 100%">
+                </div>
+                <div class="from-group search-area">
+                    <button id="search" class="btn btn-info">Search</button>
+                    <button id="reset" class="btn btn-success">Reset</button>
+                </div>
+            </div>
+            <div class="col-md-10" style="background-color: white; border-left: 5px solid #00c0ef; padding: 1px; min-height: 780px; border-radius: 4px;">
+                <div class="revenue-area-details">
+                    <div id="revenue-wrap">
+                        <div class="col-md-2 price-area" id="price-area">
+                            <div> Total Charge: <span id="total-charge"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="cost-area">
+                            <div> Total Paid:<span id="total-paid"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="expence-area">
+                            <div> Total Expence:<span id="total-expence"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="due-area">
+                            <div> Total Due:<span id="total-due"></span></div>
+                        </div>
+                        <div class="col-md-2 price-area" id="revenue-area">
+                            <div> Total Revenue:<span id="total-revenue"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin: 3px 5px 0px 0px;">
+                    <div class="col-md-12" id="appointment_grid_area">
+                        <div id="appointment_grid"></div><br>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        loadComboBox();
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var service_id = parseInt($("#service").val());
+        var sub_service_id = parseInt($("#sub_service_id").val());
+        var employee_id = parseInt($("#employee").val());
+        var patient_id = parseInt($("#patient_id").val());
+        console.log(to_date);
+        AppointmentData(from_date, to_date, service_id, sub_service_id, employee_id, patient_id);
+    });
+
+    function loadComboBox() {
+
+        var x = new Date();
+        x.setMonth(x.getMonth() - 1);
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: x
+        });
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            value: new Date(),
+            change: onToDateChange
+        });
+
+        $("#service").kendoComboBox({
+            dataTextField: "product_service_name",
+            dataValueField: "product_service_id",
+            optionLabel: "Select Service...",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllService", "Service")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+
+        $("#sub_service_id").kendoComboBox({
+            dataTextField: "product_subservice_name",
+            dataValueField: "product_subservice_id",
+            // enable: true,
+            cascadeFrom: 'service',
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllSubservice", "subservice")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+
+        $("#employee").kendoComboBox({
+            dataTextField: "employee_name",
+            dataValueField: "emp_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEmployees", "Employee")?company_id=@company_id",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+        $("#patient_id").kendoComboBox({
+            dataTextField: "patient_name",
+            dataValueField: "patient_id",
+            // enable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPatient", "Patient")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+
+        $("#payment_method_id").kendoComboBox({ dataTextField: "payment_method_name", dataValueField: "payment_method_id", dataSource: { transport: { read: { url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@company_id", type: "GET" } } }, filter: "contains", suggest: true });
+
+    }
+
+    function onToDateChange() {
+        var from_date = $("#from_date").val();
+        if (from_date == "") {
+            alert("Please Select From Date First");
+            $("#to_date").val("");
+            return;
+        }
+    }
+
+    $("#reset").click(function() {
+        $("#from_date").val("");
+        $("#to_date").val("");
+
+        $("#service").data('kendoComboBox').value("");
+        $("#sub_service_id").data('kendoComboBox').value("");
+        $("#employee").data('kendoComboBox').value("");
+        $("#patient_id").data('kendoComboBox').value("");
+        $("#payment_method_id").data('kendoComboBox').value("");
+
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        $("#appointment_grid_area").html("");
+        $("#appointment_grid_area").html("<div id='appointment_grid'></div><br>");
+        AppointmentData(from_date, to_date);
+
+    });
+
+    $("#search").click(function() {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var product_service_id = $("#service").data('kendoComboBox').value();
+        var product_subservice_id = $("#sub_service_id").data('kendoComboBox').value();
+        var employee_id = $("#employee").data('kendoComboBox').value();
+        var patient_id = $("#patient_id").data('kendoComboBox').value();
+        var payment_method_id = $("#payment_method_id").data('kendoComboBox').value();
+        //console.log(product_subservice_id);
+
+        if (from_date == "") {
+            alert("Please Select From Date");
+            return;
+        }
+        $("#appointment_grid_area").html("");
+        $("#appointment_grid_area").html("<div id='appointment_grid'></div><br>");
+        AppointmentData(from_date, to_date, product_service_id, product_subservice_id, employee_id, patient_id, payment_method_id);
+
+    });
+
+    function AppointmentData(from_date, to_date, service_id, sub_service_id, employee_id, patient_id, payment_method_id) {
+
+        var appoinmentReport = {
+            from_date: from_date,
+            to_date: to_date,
+            product_service_id: service_id,
+            product_subservice_id: sub_service_id,
+            employee_id: employee_id,
+            patient_id: patient_id,
+            payment_method_id: payment_method_id
+        }
+        //console.log(appoinmentReport);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("GetFilteredAppointment", "Reports")",
+            data: appoinmentReport,
+            success: function (e) {
+                console.log(e);
+
+                AppointmentGrid();
+                $("#appointment_grid").data("kendoGrid").dataSource.data(e.data);
+                if (Object.keys(e.revenue_data[0]).length === 0) {
+                    $("#total-charge").html(" " + 0 + " BDT");
+                    $("#total-expence").html(" " + 0 + " BDT");
+                    $("#total-paid").html(" " + 0 + " BDT");
+                    $("#total-due").html(" " + 0 + " BDT");
+                    $("#total-revenue").html(" " + 0 + " BDT");
+                } else {
+                    $("#total-charge").html(" " + e.revenue_data[0].total_charge + " BDT");
+                    $("#total-expence").html(" " + e.revenue_data[0].total_expence + " BDT");
+                    $("#total-paid").html(" " + e.revenue_data[0].total_paid + " BDT");
+                    $("#total-due").html(" " + e.revenue_data[0].total_due + " BDT");
+                    $("#total-revenue").html(" " + e.revenue_data[0].revenue + " BDT");
+                }
+            }
+        });
+    }
+
+
+    function AppointmentGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "appointment_id",
+                    fields: {
+                        appointment_id: { editable: false, nullable: true },
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string" },
+                        responsible_person: { type: "string" },
+                        reffered_by: { type: "string" },
+                        app_date: { type: "string" },
+                        appoinment_type: { type: "string" },
+                        total_charge: { type: "number" },
+                        commiossion_expence: { type: "number" },
+                        paid_amount: { type: "number" },
+                        due_amount: { type: "number" },
+                        product_service_name: { type: "string" },
+                        product_subservice_name: { type: "string" },
+                        payment_method_name: { type: "string" },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#appointment_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                // refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            toolbar: [
+              { name: "excel" },
+              { name: "<button class='k-button btn-primary' style='color:white;' onclick='print()'>Print</button>"}
+            ],
+            excel: {
+                allPages: true
+
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+
+            columns: [
+                { field: "appoinment_id", title: "App ID", width: "100px" },
+                { field: "patient_id", title: "Patient ID", width: "100px" },
+                { field: "full_name", title: "Patient Name", width: "100px" },
+                { field: "responsible_person", title: "Res. Person", width: "100px" },
+                { field: "product_service_name", title: "Service", width: "100px" },
+                { field: "product_subservice_name", title: "Sub Service", width: "100px" },
+                { field: "app_date", title: "App Date", width: "100px" },
+                { field: "appoinment_type", title: "App Type", width: "100px" },
+                { field: "total_charge", title: "Total Charge", width: "150px" },
+                { field: "paid_amount", title: "Paid Amount", width: "150px" },
+                { field: "commiossion_expence", title: "Total Expence", width: "150px" },
+                { field: "due_amount", title: "Due Amount", width: "150px" },
+                { field: "payment_method_name", title: "Payment Method", width: "150px" },
+//                {
+//                    title: "Action",
+//                    template: kendo.template($("#action-template").html()),
+//                    width:"150px"
+//                }
+            ]
+        });
+    }
+
+    function print() {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val();
+        var product_service_id = $("#service").data('kendoComboBox').value();
+        var product_subservice_id = $("#sub_service_id").data('kendoComboBox').value();
+        var employee_id = $("#employee").data('kendoComboBox').value();
+        var patient_id = $("#patient_id").data('kendoComboBox').value();
+        var payment_method_id = $("#payment_method_id").data('kendoComboBox').value();
+
+        if (product_service_id == "" || product_service_id == null) product_service_id = 0;
+        if (product_subservice_id == "" || product_subservice_id == null) product_subservice_id = 0;
+        if (employee_id == "" || employee_id == null) employee_id = 0;
+        if (patient_id == "" || patient_id == null) patient_id = 0;
+        if (payment_method_id == "" || payment_method_id == null) payment_method_id = 0;
+
+        window.open("@Url.Action("PrintAppointmentReport", "Reports")?from_date=" + from_date+ "&to_date=" + to_date+ "&product_service_id=" + product_service_id + "&product_subservice_id=" + product_subservice_id + "&employee_id=" + employee_id + "&patient_id=" + patient_id + "&payment_method_id=" + payment_method_id);
+
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none; color:white; font-weight:bold" href="/Patient/AddNew" target="_blank" class="k-button btn-primary">More Info</a>
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

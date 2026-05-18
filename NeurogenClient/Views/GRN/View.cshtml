@@ -1,0 +1,210 @@
+﻿@{
+    ViewBag.Title = "ViewRequisition";
+    var userId = "";
+    var branchId = "";
+    var supplierIdGlobal = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        branchId = Session["branch_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+
+
+<div class="panel panel-success">
+    <div class="panel-heading"><h4>Product List</h4></div>
+    <div class="panel-body">
+        <div id="poDetailsGrid"></div>
+      
+       
+    </div>
+</div>
+<script type="text/javascript">
+    var userId = '@userId';
+    var companyId = '@companyId';
+    var branchId = '@branchId';
+    var order_no = "@ViewBag.order_no";
+    var reqpo = 0;
+    reqpo = '@ViewBag.reqId';
+
+
+</script>
+<script>
+
+    function loadProductList() {
+        $('#poDetailsGrid').kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        type: "GET",
+                        url: "@UrlConfig.Action("RequisitionDetails", "PurchaseOrder")",
+                        dataType: 'json',
+                        data: {
+                            order_no: "@ViewBag.order_no"
+                        }
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "purchaseOrderId",
+                        fields: {
+                            purchaseOrderId: { editable: false, nullable: true },
+                            product_id: { type: "string", editable: false },
+                            product_name: { type: "string", editable: false },
+                            unit_id: { type: "number", editable: false },
+                            uom_name: { type: "string", editable: false },
+                            unit_price: { type: "number", editable: false },
+                            quantity: { type: "number", editable: false },
+                            amount: { type: "number" },
+                            discount_percentage: { type: "number", editable: false },
+                            tax_percentage: { type: 'number', editable: false },
+                            tax_amount: { type: 'number', editable: false },
+                            vat_percentage: { type: 'number', editable: false },
+                            vat_amount: { type: 'number', editable: false },
+                            line_total: { type: "number", editable: false },
+                            //received_quantity: { type: "number" },
+                            price_edited: { type: "number", editable: false },
+                            current_stock: { type: "number", editable: false },
+                            receive_quantity: { type: "number", editable: true }
+                        }
+                    }
+                }
+            },
+            
+            filterable: false,
+            pageable: false,
+            sortable: false,
+            groupable: false,
+            resizable: false,
+            scrollable: false,
+            refreshable: true,
+
+            columns: [
+                { field: "product_id", title: "Product", template: "#= product_name #" },
+                { field: "unit_id", title: "Unit", template: "#= uom_name #" },
+                { field: "unit_price", title: "Price", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "quantity", title: "Quantity", width: "60px", attributes: { style: "text-align:right;" } },
+                { field: "amount", title: "Amount", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "discount_percentage", title: "Discount %", width: "60px", attributes: { style: "text-align:right;" } },
+                { field: "tax_amount", title: "Tax", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "vat_amount", title: "VAT", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "line_total", title: "Line Total", width: "70px", attributes: { style: "text-align:right;" } },
+                //{ field: "received_quantity", title: "Received Qty", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "price_edited", hidden: true },
+                { field: "current_stock", title: "Current Stock", width: "70px", attributes: { style: "text-align:right;" } },
+                { field: "receive_quantity", title: "Receive Quantity", width: "70px", attributes: { style: "text-align:right;" } },
+
+            ],
+            editable: "incell",
+            edit: function (e) {
+
+                
+
+            },
+
+            save: function (data) {
+              
+                    // GET SUPPLIER WISE PRODUCT PRICE
+
+            }
+        });
+    }
+
+    function onDataBound(e) {
+        /* 3. IDENTIFY CURSOR (ROWID, COLID), SUMMARY CALCULATION */
+        var grid = $("#poDetailsGrid").data("kendoGrid");
+        $(grid.tbody).on("click", "td", function () {
+            var row = $(this).closest("tr");
+            rowIdx = $("tr", grid.tbody).index(row);
+            colIdx = $("td", row).index(this);
+            //alert(rowIdx + '-' + colIdx);
+        });
+
+        var dataList = $("#poDetailsGrid").data("kendoGrid").dataSource.data();
+        //alert("Total Item : "+dataList.length);
+        var grandLineTotal = 0;
+        var grandVatAmount = 0;
+        var grandTaxAmount = 0;
+        var grandDiscountAmount = 0;
+
+        for (var i = 0; i < dataList.length; i++) {
+            grandLineTotal += parseFloat(dataList[i].line_total);
+
+            grandVatAmount += parseFloat(dataList[i].vat_amount);
+            grandTaxAmount += parseFloat(dataList[i].tax_amount);
+            grandDiscountAmount += parseFloat(dataList[i].discount_amount);
+
+
+
+        }
+
+
+        $("#amount_exclude_vat").val("0");
+        $("#amount_include_vat").val("0");
+        $("#tax_amount").val("0");
+        $("#vat_amount").val("0");
+        $("#amount_local").val("0");
+        $("#status").val("0");
+
+        $("#amount_exclude_vat").val((grandLineTotal - grandVatAmount).toFixed(2));
+        //alert("In summary: " + (grandLineTotal).toFixed(2));
+        grandLineTotal = grandLineTotal.toFixed(2);
+        $("#amount_include_vat").val(grandLineTotal);
+        $("#tax_amount").val(grandTaxAmount.toFixed(2));
+        $("#vat_amount").val(grandVatAmount.toFixed(2));
+        $("#amount_local").val((grandLineTotal));
+        $("#status").val("Created");
+
+    }
+    loadProductList();
+    $.ajax({
+        url: "@UrlConfig.Action("CheckPOStatus", "PurchaseOrder")?order_code=" + order_no,
+        type: "GET",
+        success: function (data) {
+            if (data != "Created") {
+                $("#btnApprove").hide();
+                $("#btnReject").hide();
+            }
+        }
+    });
+    $("#btnApprove").click(function () {
+        $.ajax({
+            url: "@UrlConfig.Action("ApprovePurchaseOrder", "PurchaseOrder")?order_code=" + order_no + "&action=Approved",
+            type: "GET",
+            success: function (data) {
+                swal(
+               'Acknowlegement!',
+               'We Approved your PO',
+               'success',
+               function (dismiss) {
+
+               });
+                window.location.href = "@Url.Action("Index", "PurchaseOrder")";
+            }
+        });
+    });
+    $("#btnReject").click(function () {
+        $.ajax({
+            url: "@UrlConfig.Action("ApprovePurchaseOrder", "PurchaseOrder")?order_code=" + order_no + "&action=Rejected",
+            type: "GET",
+            success: function (data) {
+                swal(
+                        'Acknowlegement!',
+                        'We Rejected your PO',
+                        'success',
+                        function (dismiss) {
+
+                        });
+
+                window.location.href = "@Url.Action("Index", "PurchaseOrder")";
+            }
+        });
+    });
+
+</script>

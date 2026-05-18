@@ -1,0 +1,1898 @@
+﻿@{
+    ViewBag.Title = "Add";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string userId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+}
+
+<style type="text/css">
+    .weather1 {
+        padding: 18px 0 0;
+        width: 100%;
+    }
+
+    .k-tabstrip > .k-content, .k-panelbar .k-tabstrip > .k-content1 {
+        border-style: solid;
+        border-width: 1px;
+        margin: 0 0.29em 0.3em;
+        padding: 2.3em 0.92em;
+        position: static;
+    }
+
+    .fa-asterisk {
+        color: #EA3811 ;
+        font-size: 10px;
+    }
+    .k-textbox, div {
+        margin-bottom: 3px;
+    }
+</style>
+
+
+
+<div class="panel panel-info">
+    <div class="panel-heading">&nbsp;&nbsp;Add Employee</div>
+    <div class="panel-body">
+        <div id="example" class="k-content1">
+            <div id="tabstrip" style="border-style: none;">
+                <ul>
+                    <li class="k-state-active"> Basic Information</li>
+                    <li id="user_login_tab"> User Login Info </li>
+                    @*<li> Job Details </li>*@
+                    <li> Contact Information </li>
+                    <li> Salary Information </li>
+                    <li> Other Information </li>
+                    <li> Documents </li>
+
+                </ul>
+
+                <!-----------Start Basic Info----------------------->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="weather1">
+                            <form id="frmEmployeeBasicInfo" enctype="multipart/form-data">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="col-md-5">
+                                            <div class="col-md-3"><label for="Full emp_firstname">First name:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label></div>
+                                            <div class="col-md-7">
+                                                <input type="" name="emp_firstname" placeholder="" class="k-textbox" id="emp_firstname" style="width:80%;" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_lastname">Last Name:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" name="emp_lastname" placeholder="" class="k-textbox" id="emp_lastname" style="width:80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_dateofbirth">Date of Birth:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" id="emp_dateofbirth" placeholder="" name="emp_dateofbirth" style="width:80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_gender">Gender:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <select id="emp_gender" style="width:80%;" name="emp_gender">
+                                                    <option value="0">Select Gender</option>
+
+                                                    <option value="M">Male</option>
+                                                    <option value="F">Female</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_blood_group">Blood Group:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <select id="emp_blood_group" style="width: 80%;" name="emp_blood_group">
+                                                    <option value="0">Blood Group</option>
+
+                                                    <option value="A+">A+</option>
+                                                    <option value="B+">B+</option>
+                                                    <option value="AB+">AB+</option>
+                                                    <option value="O+">O+</option>
+                                                    <option value="A-">A-</option>
+                                                    <option value="B-">B-</option>
+                                                    <option value="AB-">AB-</option>
+                                                    <option value="O-">O-</option>
+
+                                                </select>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_marital_status">Marital Status:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <select id="emp_marital_status" name="emp_marital_status" style="width:80%;">
+                                                    <option value="0">Marital Status</option>
+                                                    <option value="married">Married</option>
+                                                    <option value="single">single</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_id_type">ID Type:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <select id="emp_id_type" name="emp_id_type" style="width: 80%;">
+                                                    <option value="0">ID Type</option>
+                                                    <option value="nidno">NID No</option>
+                                                    <option value="passport">Passport</option>
+                                                    <option value="drivinglisense">Driving License</option>
+                                                    <option value="birthcertificate">Birth Certificate</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_id_no">ID No:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="" name="emp_id_no" placeholder="" class="k-textbox" id="emp_id_no" style="width:80%;" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @*image upload*@
+                                    <div class="col-md-3">
+                                        <div class="col-md-4">
+                                            <label for="emp_image_file_name">Image File Name</label>
+                                        </div>
+                                        <div class="col-md-7" style="overflow: hidden;">
+                                            <input type="file" id="emp_image_file_name" placeholder="" name="emp_image_file_name" style="" />
+                                            <img id="userImage" src="#" alt="Preview Your Image" style="height: 60%; width: 40%" />
+                                        </div>
+
+                                    </div>
+                                    <script type="text/javascript">
+
+
+                                        $("#emp_image_file_name").change(function () {
+                                            if (this.files && this.files[0]) {
+                                                var reader = new FileReader();
+                                                reader.onload = function (e) {
+                                                    $('#userImage').attr('src', e.target.result);
+                                                }
+
+                                                reader.readAsDataURL(this.files[0]);
+                                            }
+                                        });
+
+                                    </script>
+
+                                    <div class="clearfix"></div>
+                                    <br />
+
+
+                                    <!-- --------------start Job Details----------------- -->
+                                    <hr />
+                                    <h4>Employee Job Details</h4>
+                                    <div class="clearfix"></div>
+                                    <br />
+                                    <div class="col-md-12">
+                                        @*<form id="frmEmployeeJobDetails">*@
+                                        <div class="col-md-5">
+                                            <div class="form-group">
+                                                <div class="col-md-3"><label for="company_id">Company:</label></div>
+                                                <div class="col-md-7">
+                                                    <input id="company_id" style="width: 80%;" name="company_id" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="branch_id">Branch:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="branch_id" name="branch_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="unit_id">Unit:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="unit_id" name="unit_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="department_id">Department:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="department_id" name="department_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="subsection_id">Sub Section:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="subsection_id" name="subsection_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="designation_id">Designation:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="designation_id" name="designation_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="is_doctor">Are You Doctor:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="checkbox" class="form-check-input" id="is_doctor">
+                                                <label class="form-check-label" for="is_doctor">I am doctor</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="is_supervisor">Are you Supervisor:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="checkbox" class="form-check-input" id="is_supervisor">
+                                                <label class="form-check-label" for="is_supervisor">I am Supervisor</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="staffgrade_id">Staff Grade</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="staffgrade_id" style="width: 80%;" name="staffgrade_id" />
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_code">Employee Code:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" placeholder="" class="k-textbox" id="emp_code" name="emp_code" style="width: 80%;" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_dateofjoin">Joining Date:&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" placeholder="" name="emp_dateofjoin" id="emp_dateofjoin" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="attendance_policy_id">Attendance Policy:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input name="attendance_policy_id" id="attendance_policy_id" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="leave_policy">Leave Policy:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input name="leave_policy" id="leave_policy" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_start_date">Effective From:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" id="emp_start_date" placeholder="" name="emp_start_date" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_supervisor">Supervisor:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" id="emp_supervisor" placeholder="" name="emp_supervisor" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_prop_confirmation_date">Proposed Confirmation Date:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input type="text" placeholder="" name="emp_prop_confirmation_date" id="emp_prop_confirmation_date" style="width: 80%;" />
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-5">
+                                            <div class="col-md-3">
+                                                <label for="emp_reporting_method">Reporting Method:</label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <select id="emp_reporting_method" name="emp_reporting_method" style="width: 80%;">
+                                                    <option value="0">Select reporting method</option>
+                                                    <option value="direct">Direct</option>
+                                                    <option value="indirect">Indirect</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div><br />
+                                    <div class="col-md-12">
+                                        <input type="hidden" id="emp_id" name="emp_id" />
+                                        <input type="button" class="k-button" id="frmEmployeeBasicInfoSubmit" style="margin-left:80%;" value="Save Information" />
+                                    </div>
+
+                                    <div class="clearfix"></div>
+                                    <input type="hidden" id="emp_id_Job" name="emp_id_Job" />
+                                    <br />
+                                    @*</form>*@
+                                    <!-- ------------------------End Job Details------------------------ -->
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-----------------End Basic Info------------------>
+                <!---------------------Start user info------------------------>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="weather">
+                            <form id="frmEmpUser">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <div class="col-md-3"><label for="Full name">User Name:</label></div>
+                                            <div class="col-md-7"><input id="user_name" class="k-textbox" name="user_name" style="width:80%;" /></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="password">Password:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input id="password" name="password" type="password" class="k-textbox" style="width:80%;" />
+                                        </div>
+                                    </div>
+
+                                    <div class="clearfix"></div>
+
+                                    <div class="col-md-5">
+                                        <div class="col-md-3"><label for="confirm_password">Retype Password:</label></div>
+                                        <div class="col-md-7">
+                                            <input placeholder="" type="password" class="k-textbox" name="confirm_password" id="confirm_password" style="width: 80%;" />
+                                        </div>
+                                    </div>
+
+
+                                    @*image upload*@
+                                    <div class="col-md-3">
+                                        <div class="col-md-4">
+                                            <label for="user_signature">User Signature Image</label>
+                                        </div> <br />
+                                        <div class="col-md-8" style="overflow: hidden;">
+                                            <input type="file" id="user_signature" placeholder="" name="user_signature" style="" />
+                                            <img id="usersignatureImage" src="#" alt="Preview Your Image" style="height: 60%; width: 40%" />
+                                        </div>
+                                        <div class="col-md-3" id="usersignatureImagePreview"></div>
+                                    </div>
+                                    <script type="text/javascript">
+                                        function readURL(input) {
+
+                                            if (input.files && input.files[0]) {
+                                                var reader = new FileReader();
+
+                                                reader.onload = function (e) {
+                                                    $('#usersignatureImage').attr('src', e.target.result);
+                                                }
+
+                                                reader.readAsDataURL(input.files[0]);
+                                            }
+                                        }
+
+                                        $("#user_signature").change(function () {
+                                            readURL(this);
+                                        });
+
+                                    </script>
+                                    <div class="clearfix"></div>
+                                    <div class="col-md-4" style="padding-left:0px;">
+                                        <div class="panel-body" style="padding-left:0px; width:100%;">
+                                            <h4>Roles</h4>
+                                            <div class="panel-sec" style="padding-left:0px;">
+                                                <div class="form-group" style="padding-left:0px;">
+                                                    <select size="10" id="available_role" class="form-control"></select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br />
+                                    <div class="col-lg-1" style="margin-left: 80px;">
+                                        <div class="panel-body">
+                                            <div class="panel-heading blue">
+
+                                            </div>
+                                            <div class="panel-sec">
+                                                <div class="accordion">
+                                                </div>
+                                                <div>
+                                                    <a style="margin-top:60px;" href="javascript:void(0);" class="btn btn-success" id="btnforward" runat="server">>></a>
+                                                </div>
+                                                <div style="height:5px;">
+                                                </div>
+                                                <div>
+                                                    <a style="" href="javascript:void(0);" class="btn btn-success" id="btnbackward" runat="server"><<</a>
+                                                </div>
+                                                <div class="accordion"></div>
+                                            </div>
+                                            <script type="text/javascript">
+                                                $(document).ready(function () {
+                                                    $("#btnforward").click(function () {
+                                                        $('#isactive').prop('checked', true);
+                                                        $("#is_active").val("true");
+                                                        $('#isactive').change(function () {
+                                                            if (this.checked) {
+                                                                $('#isactive').prop('checked', true);
+                                                                $("#is_active").val("true");
+                                                            } else {
+                                                                $('#is_active').prop('checked', false);
+                                                                $("#is_active").val("false");
+                                                            }
+
+                                                        });
+
+                                                        var selectedvalue = $("#available_role option:selected").val();
+                                                        console.log(selectedvalue);
+                                                        var selectedText = $("#available_role option:selected").text();
+                                                        if (selectedvalue == null) {
+                                                            alert("no value is selectd");
+                                                        }
+                                                        else {
+                                                            $("#selected_role").append('<option value="' + selectedvalue + '">' + selectedText + '</option>');
+                                                            $("#available_role option:selected").remove();
+                                                        }
+
+                                                        var str = '';
+                                                        $('#selected_role').find('option').each(function () {
+                                                            str += $(this).val().toString() + ",";
+                                                        });
+                                                        $('#txtSelectedrole').val(str);
+                                                    });
+                                                });
+
+                                                $("#btnbackward").click(function () {
+                                                    var selectedvalue = $("#selected_role option:selected").val();
+
+                                                    var selectedText = $("#selected_role option:selected").text();
+                                                    if (selectedvalue == null) {
+                                                        alert("no value is selectd");
+                                                    }
+                                                    else {
+                                                        $("#available_role").append('<option value="' + selectedvalue + '">' + selectedText + '</option>');
+                                                        $("#selected_role option:selected").remove();
+                                                    }
+                                                    var str = '';
+                                                    $('#selected_role').find('option').each(function () {
+                                                        str += $(this).val().toString() + ",";
+                                                    });
+                                                    $('#txtSelectedrole').val(str);
+                                                });
+                                            </script>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="panel-body" style="padding-right:0px;">
+                                            <h4>Selected Roles</h4>
+                                            <div class="panel-sec" style="padding-right:0px;">
+                                                <div class="form-group">
+                                                    <select size="10" id="selected_role" class="form-control"></select>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-12">
+                                        <input type="button" class="k-button" id="frmEmpUserSubmit" style="margin-left:77%;" value="Save Information" />
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <input type="hidden" id="emp_id_hidden" name="emp_id_hidden" />
+                                </div>
+                            </form>                                 <br />
+                        </div>
+                    </div>
+                </div>
+                <!---------------------End User Info------------------------->
+                <!--------------------Start Contact Information------------------------------->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="weather">
+                            <form id="frmEmployeeContact">
+                                <div class="row">
+                                    <fieldset>
+                                        <legend>Personal Information:</legend>
+                                        <hr class="legend-hr" />
+                                    </fieldset>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <div class="col-md-3">
+                                                <label for="country_id">Country::&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <input id="country_id" class="" name="country" style="width: 80%;" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="city_id">City::&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input id="city_id" name="city_id" class="" style="width: 80%;" />
+                                        </div>
+                                    </div>
+
+                                    <div class="clearfix"></div>
+
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_address_present">Present Address::&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_address_present" id="emp_address_present" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_address_permanent">Permanent Address::&nbsp;<i class="fa fa-asterisk fieldRequired"></i></label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_address_permanent" id="emp_address_permanent" style="width: 80%;" />
+                                        </div>
+                                    </div>
+
+                                    <div class="clearfix"></div>
+
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_zip_code">Zip Code:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_zip_code" id="emp_zip_code" style="width: 80%;" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_email">Email:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_email" id="emp_email" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_phone">Phone:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_phone" id="emp_phone" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_mobile">Mobile:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_mobile" id="emp_mobile" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <br />
+                                    <fieldset>
+                                        <legend>Emergency Contact:</legend>
+                                        <hr class="legend-hr" />
+                                    </fieldset>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_name">Emergency Contact Name:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" placeholder="" class="k-textbox" name="emergency_contact_name" id="emergency_contact_name" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_relation">Relation:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" placeholder="" class="" name="emergency_contact_relation" id="emergency_contact_relation" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_id">Any ID No:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="number" placeholder="" class="k-textbox" name="emergency_contact_id" id="emergency_contact_id" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_address">Address:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emergency_contact_address" id="emergency_contact_address" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_mobile">Mobile:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" placeholder="" class="k-textbox" name="emergency_contact_mobile" id="emergency_contact_mobile" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emergency_contact_email">Email:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="email" placeholder="" class="k-textbox" name="emergency_contact_email" id="emergency_contact_email" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <br />
+                                    <br />
+                                    <br />
+                                    <div class="col-md-12">
+                                        <input type="button" class="k-button" id="frmEmployeeContactSubmit" style="margin-left: 77%;" value="Save Information" />
+                                    </div>
+                                    <div class="clearfix"></div>
+
+                                </div>
+                            </form>                                 <br />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------------------------End Contact Info------------------------->
+                <!-- ---------------- Start Salary ----------------------------->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="weather">
+                            <form id="frmEmployeeSalary">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_account_number">Salary Bank Account:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_account_number" id="emp_account_number" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="emp_bank_title">Salary Bank Title:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="emp_bank_title" id="emp_bank_title" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <br />
+                                    <input type="hidden" id="emp_id_salary" name="emp_id_salary" />
+
+                                    @*div to hold dynamic headers*@
+                                    <div id="frmSalaryComponent" class="row">
+
+                                    </div>
+                                    <div class="clearfix"></div><br />
+
+                                    <div class="col-md-12">
+                                        <input type="button" class="k-button" id="frmEmployeeSalarySubmit" style="margin-left:77%;" value="Save Information" />
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+
+                <script type="text/javascript">
+                    var Emp_Id = $("#emp_id").val();
+                </script>
+                <!----------------------- End Salary -------------------->
+                <!-----------------------Start Other Info---------------------->
+                <div class="weather">
+                    <form id="frmEmployeeAdd4">
+                        <div class="row">
+                            <div class="panel panel-success">
+                                <div class="panel-heading">&nbsp;&nbsp;Add Education</div>
+                                <div class="panel-body">
+                                    @*inline grid*@
+                                    <div id="education_grid"></div>
+
+
+
+                                </div>
+                            </div>
+                            <div class="panel panel-success">
+                                <div class="panel-heading">&nbsp;&nbsp;Add Experience</div>
+                                <div class="panel-body">
+                                    <div id="experience_grid"></div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <!--  ------------------- Start Document Upload Form ------------------------ -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="weather">
+                            <form id="frmEmpdocument" enctype="multipart/form-data">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="file_name">File Name:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="file_name" id="file_name" style="width:80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="col-md-3">
+                                            <label for="file_description">Description:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="" placeholder="" class="k-textbox" name="file_description" id="file_description" style="width: 80%;" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <br />
+
+                                    <div class="col-md-6">
+                                        <div class="col-md-3">
+                                            <label for="localfile">Upload Document:</label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="file" id="localfile" placeholder="" name="localfile" style="" />
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                    <br />
+                                    <div class="col-md-12">
+
+                                        <input type="button" class="k-button" id="btnEmpDocSave" style="margin-left:77%;" value="Save Information" />
+                                    </div>
+                                    <input type="hidden" id="emp_id_document" name="emp_id_document" />
+                                    <hr class="separator" />
+
+                                    <div id="grid3"></div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- -------------------   End Document Upload Form ---------------------- -->
+
+            </div>
+            <!---------------------End Other Info----------------------->
+
+
+
+            <span class="rainy">&nbsp;</span>
+        </div>
+    </div>
+</div>
+<br />
+
+<div class="clearfix"></div>
+<br />
+
+<div id="kWindow"></div>
+
+
+<script type="text/javascript">
+
+    var tabStrip;
+    var company_id = '@companyId';
+    // $("#company_id").val("Neurogen");
+
+    //for moving elements up and down
+    $('#up').click(function () {
+        $('#selected_role option:selected:first-child').prop("selected", false);
+        var before = $('#selected_role option:selected:first').prev();
+        $('#selected_role option:selected').detach().insertBefore(before);
+    });
+    $('#down').click(function () {
+        $('#selected_role option:selected:last-child').prop("selected", false);
+        var after = $('#selected_role option:selected:last').next();
+        $('#selected_role option:selected').detach().insertAfter(after);
+    });
+
+
+
+    $(document).ready(function () {
+        //var tabStrip = $("#tabstrip").kendoTabStrip().data("kendoTabStrip");
+        tabStrip = $("#tabstrip").kendoTabStrip({
+            animation: {
+                open: {
+                    effects: "fadeIn"
+                }
+            }
+        }).data("kendoTabStrip");
+
+        $("#emp_marital_status").kendoDropDownList();
+        $("#job_location").kendoDropDownList();
+        $("#emp_blood_group").kendoDropDownList();
+        $("#emp_gender").kendoDropDownList();
+        $("#emp_id_type").kendoDropDownList();
+        $("#new").kendoDropDownList();
+        $("#user_type_combo").kendoDropDownList();
+        $("#alternate_attn_company").kendoDropDownList();
+        $("#emp_reporting_method").kendoDropDownList();
+        $("#files").kendoUpload();
+        //
+        var branch_id = 0;
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetEmployeeInformationByUserId", "EmpUser")?user_id=" + '@userId',
+            dataType: "json",
+            success: function (data) {
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetEmployeeInformationById", "Employee")?employee_id=" + data.employee_id,
+                    dataType: "json",
+                    success: function (data1) {
+                        branch_id = 1;
+
+                    }
+                });
+
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAllRolesForEmpUser","Role")?company_id=" + company_id,
+            dataType: "json",
+            success: function (data) {
+                Loading(false);
+                $.each(data, function (key, value) {
+                    var role_name = value.role_name;
+                    var role_id = value.role_id;
+                    $("#available_role").append('<option value="' + role_id + '">' + role_name + '</option>');
+                });
+            }
+        });
+
+        // create DatePicker from input HTML element
+        $("#emp_dateofbirth, #emp_start_date, #emp_dateofjoin,#emp_prop_confirmation_date ").kendoDatePicker({
+            // defines the start view
+            start: "year",
+
+            // defines when the calendar should return date
+            depth: "day",
+
+            // display month and year in the input
+            format: "dd/MM/yyyy",
+
+            // specifies that DateInput is used for masking the input element
+            dateInput: true
+        });
+
+
+
+        //for disable tab
+        var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+        //$("#tabstrip").hide();
+        tabstrip.enable(tabstrip.tabGroup.children("li:eq(1)"), false);
+        tabstrip.enable(tabstrip.tabGroup.children("li:eq(2)"), false);
+        tabstrip.enable(tabstrip.tabGroup.children("li:eq(3)"), false);
+        tabstrip.enable(tabstrip.tabGroup.children("li:eq(4)"), false);
+        tabstrip.enable(tabstrip.tabGroup.children("li:eq(5)"), false);
+
+        Loading(true);
+        //combobox for country & city
+
+        var countrys = $("#country_id").kendoComboBox({
+            placeholder: "Select Country...",
+            dataTextField: "country_name",
+            dataValueField: "country_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCountries", "Country")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Country"
+
+        }).data("kendoComboBox");
+
+        var products = $("#city_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "country_id",
+            placeholder: "Select City..",
+            dataTextField: "city_name",
+            dataValueField: "city_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCities", "City")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select City"
+        }).data("kendoComboBox");
+
+        //combobox for branch
+        var branch = $("#branch_id").kendoComboBox({
+            placeholder: "Select Branch..",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+
+        //combobox for company
+
+        jQuery("#company_id").kendoComboBox({
+            placeholder: "Select Company...",
+            autoBind: true,
+            dataTextField: "company_name",
+            dataValueField: "company_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCompanies", "Company")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Company"
+        }).data("kendoComboBox");
+
+        $("#company_id").val("@companyId");
+
+
+        //unit combobox
+        jQuery("#unit_id").kendoComboBox({
+            placeholder: "Select Unit...",
+            cascadeFrom: "branch_id",
+            dataTextField: "unit_title",
+            dataValueField: "unit_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllUnit", "Unit")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+            },
+            optionLabel: "Select Unit"
+        }).data("kendoComboBox");
+
+
+        //combobox for department
+        var employees = jQuery("#department_id").kendoComboBox({
+            placeholder: "Select Department...",
+            dataTextField: "department_name",
+            dataValueField: "department_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllDepartments", "Department")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Department"
+
+        }).data("kendoComboBox");
+
+        //combobox for subsection
+        var employees = jQuery("#subsection_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "department_id",
+            placeholder: "Select Subsection...",
+            dataTextField: "subsection_title",
+            dataValueField: "subsection_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllSubsection", "Subsection")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Subsection"
+        }).data("kendoComboBox");
+
+        //combo box for emergency_contact_relation
+        $("#emergency_contact_relation").kendoComboBox({
+            placeholder: "-- Select --",
+            dataTextField: "emergency_contact_relation_name",
+            dataValueField: "emergency_contact_relation",
+            dataSource: [
+                { emergency_contact_relation: "Father", emergency_contact_relation_name: "Father" },
+                { emergency_contact_relation: "Mother", emergency_contact_relation_name: "Mother" },
+                { emergency_contact_relation: "Brother", emergency_contact_relation_name: "Brother" },
+                { emergency_contact_relation: "Sister", emergency_contact_relation_name: "Sister" },
+                { emergency_contact_relation: "Relative", emergency_contact_relation_name: "Relative" },
+                { emergency_contact_relation: "Other", emergency_contact_relation_name: "Other" }
+            ]
+        }).data("kendoComboBox");
+
+        //combobox for designation
+        var designation = $("#designation_id").kendoComboBox({
+            placeholder: "Select designation..",
+            dataTextField: "designation_name",
+            cascadeFrom: "department_id",
+            dataValueField: "designation_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllDesignations", "Designation")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        //combobox for attendance policy
+        jQuery("#attendance_policy_id").kendoComboBox({
+            placeholder: "Select Attendance Policy...",
+            dataTextField: "attendance_policy_title",
+            dataValueField: "attendance_policy_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllAttendancePolicies", "AttendancePolicy")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Attendance Policy"
+
+        }).data("kendoComboBox");
+        //combobox for leave policy
+        jQuery("#leave_policy").kendoComboBox({
+            placeholder: "Select Leave Policy...",
+            dataTextField: "leave_policy_title",
+            dataValueField: "leave_policy_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllLeavePolicy", "LeavePolicy")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Attendance Policy"
+
+        }).data("kendoComboBox");
+
+
+        //combobox for staffgrade
+        jQuery("#staffgrade_id").kendoComboBox({
+            placeholder: "Select Staffgrade...",
+            dataTextField: "staffgrade_title",
+            dataValueField: "staffgrade_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllStaffGrade", "StaffGrade")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Staffgrade"
+        }).data("kendoComboBox");
+
+
+        // combobox for supervisor
+        var com_id_fake = 1;
+        var employees = jQuery("#emp_supervisor").kendoComboBox({
+            placeholder: "Select Supervisor...",
+            dataTextField: "emp_firstname",
+            dataValueField: "emp_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEmployees", "Employee")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Supervisor"
+
+        }).data("kendoComboBox");
+
+
+        //combobox for Role
+        var employees = jQuery("#role_id").kendoComboBox({
+            placeholder: "Select Role...",
+            autoBind: true,
+            dataTextField: "role_name",
+            dataValueField: "role_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllRolesForEmpUser", "Role")?company_id=" + company_id,
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Company"
+        }).data("kendoComboBox");
+
+        //end combobox
+
+        //User info
+
+        $("#user_login_tab").click(function () {
+            var emp_code = $("#emp_code").val();
+            $("#user_name").val(emp_code);
+
+            var employee_id = $("#emp_id").val();
+            $("#emp_id_hidden").val(employee_id);
+        });
+    });
+
+    //for basic info submit
+    $("#tabstrip").show();
+    $("#frmEmployeeBasicInfoSubmit").click(function () {
+        Loading(true);
+        var fData = new FormData();
+        var Files = $("#emp_image_file_name").get(0).files;
+        var emp_firstname = $("#emp_firstname").val().trim();
+        var emp_lastname = $("#emp_lastname").val().trim();
+        var emp_dateofbirth = $("#emp_dateofbirth").val();
+        var emp_gender = $("#emp_gender").val();
+        var emp_blood_group = $("#emp_blood_group").val();
+        var emp_marital_status = $("#emp_marital_status").val();
+        var emp_id_type = $("#emp_id_type").val();
+        var emp_id_no = $("#emp_id_no").val();
+
+        var company_id = $("#company_id").val();
+        var branch_id = $("#branch_id").val();
+        var unit_id = $("#unit_id").val();
+        var department_id = $("#department_id").val();
+        var designation_id = $("#designation_id").val();
+        var staffgrade_id = $("#staffgrade_id").val();
+        var emp_start_date = $("#emp_start_date").val();
+        var emp_code = $("#emp_code").val();
+        var job_location_id = $("#job_location_id").val();
+        var subsection_id = $("#subsection_id").val();
+        var emp_dateofjoin = $("#emp_dateofjoin").val();
+        var emp_prop_confirmation_date = $("#emp_prop_confirmation_date").val();
+        var emp_supervisor = $("#emp_supervisor").val();
+        var is_supervisor = $("#is_supervisor").is(':checked');
+        var is_doctor = $("#is_doctor").is(':checked');
+        var emp_reporting_method = $("#emp_reporting_method").val();
+        var attendance_policy_id = $("#attendance_policy_id").val();
+        var leave_policy_id = $("#leave_policy").val();
+        var emp_id_Job = $("#emp_id").val();
+
+
+        if (Files.length > 0) {
+            fData.append("UploadedImage", Files[0]);
+        }
+        fData.append("emp_firstname", emp_firstname);
+        fData.append("emp_lastname", emp_lastname);
+        fData.append("emp_dateofbirth", emp_dateofbirth);
+        fData.append("emp_gender", emp_gender);
+        fData.append("emp_blood_group", emp_blood_group);
+        fData.append("emp_marital_status", emp_marital_status);
+        fData.append("emp_id_type", emp_id_type);
+        fData.append("emp_id_no", emp_id_no);
+        fData.append("company_id", company_id);
+
+
+        fData.append("branch_id", branch_id);
+        fData.append("unit_id", unit_id);
+        fData.append("department_id", department_id);
+        fData.append("designation_id", designation_id);
+        fData.append("staffgrade_id", staffgrade_id);
+        fData.append("emp_start_date", emp_start_date);
+        fData.append("emp_code", emp_code);
+        fData.append("job_location_id", job_location_id);
+        fData.append("subsection_id", subsection_id);
+        fData.append("emp_dateofjoin", emp_dateofjoin);
+        fData.append("emp_prop_confirmation_date", emp_prop_confirmation_date);
+        fData.append("emp_supervisor", emp_supervisor);
+        fData.append("is_supervisor", is_supervisor);
+        fData.append("is_doctor", is_doctor);
+        fData.append("emp_reporting_method", emp_reporting_method);
+        fData.append("attendance_policy_id", attendance_policy_id);
+        fData.append("leave_policy_id", leave_policy_id);
+        fData.append("emp_id_Job", emp_id_Job);
+
+        console.log(fData);
+
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("Post", "Employee")",
+            data: fData,
+
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                Loading(false);
+
+                if (data.output === "success") {
+                    swal("success", data.msg, "");
+                    //NotificationMessage(data);
+                    $("#emp_id").val(data.returnvalue.emp_id);
+                    $("#emp_id_contact").val(data.returnvalue.emp_id);
+                    $("#emp_id_salary").val(data.returnvalue.emp_id);
+
+                    $("#emp_id_hidden").val(data.returnvalue.emp_id);
+
+                    var dataSource = new kendo.data.DataSource({
+                        pageSize: 20,
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllEducation", "Education")?employee_id=" + data.returnvalue,
+                                type: "GET"
+                            },
+                            update: {
+                                url: "@UrlConfig.Action("Put", "Education")?employee_id=" + data.returnvalue,
+                                type: "PUT",
+                                complete: function (e) {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: "@UrlConfig.Action("Delete", "Education")?employee_id=" + data.returnvalue,
+                                type: "DELETE"
+                            },
+                            create: {
+                                url: "@UrlConfig.Action("Post", "Education")?employee_id=" + data.returnvalue,
+                                type: "POST",
+                                complete: function (e) {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            }
+                        },
+                        //    code: "Ok",
+                        autoSync: false,
+                        schema: {
+                            errors: function (e) {
+                                console.log(e.errors);
+                                //alert(e.error);
+                                if (e.output === "error") {
+                                    console.log(e.output);
+                                    KendoWindowFunction(e.msg, "error", "");
+                                    this.cancelChanges();
+                                }
+                            },
+
+                            model: {
+                                id: "education_id",
+                                fields: {
+                                    education_id: { editable: false, nullable: true },
+                                    degree_name: { type: "string", validation: { required: true } },
+                                    institute: { type: "string" },
+                                    passing_year: { type: "string", validation: { required: true, min: 4, max: 4 } },
+                                    employee_id: { type: "number" },
+                                    result: { type: "string" },
+
+                                }
+
+                            }
+                        }
+
+                    });
+                    jQuery("#grid").kendoGrid({
+                        dataSource: dataSource,
+                        filterable: true,
+                        pageable: {
+                            refresh: true,
+                            input: true,
+                            pageSize: 20,
+                            numeric: false,
+                            pageSizes: [10, 20, 50]
+                        },
+                        sortable: true,
+                        groupable: true,
+                        resizable: true,
+
+                        toolbar: [{ name: "create", text: "Add Education" }],
+                        columns: [
+                            { field: "degree_name", title: "Degree Name", id: "degree_name", width: "150px" },
+                            { field: "institute", title: "Institute", width: "150px" },
+                            { field: "passing_year", title: "Passing Year", width: "150px" },
+                            { field: "result", title: "Result", width: "150px" },
+                            { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+                        editable: "inline"
+                    });
+
+                    //to save emp_id in experience
+                    var dataSource = new kendo.data.DataSource({
+                        pageSize: 20,
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetExperienceByEmployee", "Experience")?employee_id=" + data.returnvalue,
+                                type: "GET"
+                            },
+                            update: {
+                                url: "@UrlConfig.Action("Put", "Experience")?employee_id=" + data.returnvalue,
+                                type: "PUT",
+                                complete: function (e) {
+                                    jQuery("#grid1").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: "@UrlConfig.Action("Delete", "Experience")?employee_id=" + data.returnvalue,
+                                type: "DELETE"
+                            },
+                            create: {
+                                url: "@UrlConfig.Action("Post", "Experience")?employee_id=" + data.returnvalue,
+                                type: "POST",
+                                complete: function (e) {
+                                    jQuery("#grid1").data("kendoGrid").dataSource.read();
+                                }
+                            }
+                        },
+                        //    code: "Ok",
+                        autoSync: false,
+                        schema: {
+                            errors: function (e) {
+                                console.log(e.errors);
+                                //alert(e.error);
+                                if (e.output === "error") {
+                                    console.log(e.output);
+                                    KendoWindowFunction(e.msg, "error", "");
+                                    this.cancelChanges();
+                                }
+                            },
+
+                            model: {
+                                id: "experience_id",
+                                fields: {
+                                    experience_id: { editable: false, nullable: true },
+                                    company: { type: "string", validation: { required: true } },
+                                    job_title: { type: "string" },
+                                    from_date: { type: "string" },
+                                    to_date: { type: "string" },
+                                    employee_id: { type: "number" },
+                                    responsibilities: { type: "text" },
+
+                                }
+
+                            }
+                        }
+
+                    });
+                    jQuery("#grid1").kendoGrid({
+                        dataSource: dataSource,
+                        filterable: true,
+                        pageable: {
+                            refresh: true,
+                            input: true,
+                            pageSize: 20,
+                            numeric: false,
+                            pageSizes: [10, 20, 50]
+                        },
+                        sortable: true,
+                        groupable: true,
+                        resizable: true,
+
+                        toolbar: [{ name: "create", text: "Add Experience" }],
+                        columns: [
+                            { field: "company", title: "Company Name", id: "company", width: "150px" },
+                            { field: "job_title", title: "Job Title", width: "150px" },
+                            { field: "from_date", title: "From Date", format: "{0:dd-MMM-yyyy}", editor: dateEditor, width: "150px" },
+                            { field: "to_date", title: "To Date", format: "{0:dd-MMM-yyyy}", editor: dateEditor, width: "150px" },
+                            { field: "responsibilities", title: "Responsibility", width: "150px" },
+                            { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+                        editable: "inline"
+                    });
+
+                    var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(1)"), true);
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(2)"), true);
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(3)"), true);
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(4)"), true);
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(5)"), true);
+                    tabstrip.select(1);
+
+                    return false;
+                } else {
+                    //NotificationMessage(data);
+                    swal("error", data.msg, "");
+                    return false;
+                }
+            }
+
+
+        });
+
+
+        var emp_code = $("#emp_code").val();
+        $("#user_name").val(emp_code);
+
+        var employee_id = $("#emp_id").val();
+        $("#emp_id_hidden").val(employee_id);
+
+        //tabstrip.select(1); //for save info of previous page in tab.
+    });
+
+    // end basic info submit
+
+    $("#frmEmpUserSubmit").click(function () {
+        //Loading(true);
+        var fData = new FormData();
+        var filterlistvalue = "";
+        var FormValues = {};
+
+        var Files = $("#user_signature").get(0).files;
+        var user_id = ($("#user_id").val() == "" || $("#user_id").val() == null) ? "0" : $("#user_id").val();
+        var user_name = $("#user_name").val();
+        var password = $("#password").val();
+        var role_id = $("#role_id").val();
+        var company_id = $("#company_id").val();
+        var confirm_password = $("#confirm_password").val();
+        var employee_id = $("#emp_id_hidden").val();
+        var customer_id = ($("#customer_id").val() == "" || $("#customer_id").val() == null) ? "0" : $("#customer_id").val();;
+
+        if (Files.length > 0) {
+            fData.append("user_signature", Files[0]);
+            //alert(Files);
+        }
+        if ($("#selected_role option").length == 0) {
+            alert("No Role selected!!!");
+        } else {
+
+            fData.append("user_id", user_id);
+            fData.append("user_name", user_name);
+            fData.append("password", password);
+            fData.append("role_id", role_id);
+            fData.append("company_id", company_id);
+            fData.append("confirm_password", confirm_password);
+            fData.append("employee_id", employee_id);
+            fData.append("customer_id", customer_id);
+            var listvalue = "";
+            var lstProp = $("#selected_role option").each(function () {
+                listvalue += $(this).val() + ";";
+            });
+            filterlistvalue = listvalue.slice(0, -1);
+
+            ////Serialize the form
+            //var formData = $("#SaveSchema").serializeArray();
+
+            //Build an array 'FormValues'
+
+            $.each(fData, function (key, val) {
+                FormValues[val.name] = val.value;
+            });
+
+            FormValues["role_list_string"] = filterlistvalue;
+            var roleData = FormValues["role_list_string"];
+            console.log("assssdsad", roleData);
+            fData.append("roleData", roleData);
+        }
+        //Insert the list from multi select box within the form values
+
+        console.log(fData);
+        if (user_name != "" && password != "") {
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "EmpUser")",
+                data: fData,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    Loading(false);
+                    console.log(data);
+
+                    if (data.output === "success") {
+                        swal("success", data.msg, "");
+                        // NotificationMessage(data);
+
+                        var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+                        tabstrip.enable(tabstrip.tabGroup.children("li:eq(2)"), true);
+                        tabstrip.select(2);
+                        return false;
+                    } else {
+                        // NotificationMessage(data);
+                        return false;
+                    }
+                }
+            });
+        }
+        else {
+            Loading(false);
+            swal("Success", "User Name and Password Can't be Empty.", "error");
+        }
+    });
+
+    //end user info
+
+    //job details
+
+    @*$("#frmEmployeeJobDetailsSubmit").click(function () {
+            Loading(true);
+
+
+            var employee = {
+                company_id: company_id,
+                branch_id: branch_id,
+                unit_id: unit_id,
+                department_id: department_id,
+                designation_id: designation_id,
+                staffgrade_id: staffgrade_id,
+                start_date: emp_start_date,
+                emp_code: emp_code,
+                job_location_id: job_location_id,
+                subsection_id: subsection_id,
+                emp_dateofjoin: emp_dateofjoin,
+                emp_prop_confirmation_date: emp_prop_confirmation_date,
+                emp_supervisor: emp_supervisor,
+                emp_reporting_method: emp_reporting_method,
+                attendance_policy_id: attendance_policy_id,
+                emp_id: emp_id_Job
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "EmployeeJobDetails")",
+                data: JSON.stringify(employee),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+
+                if (data.output === "success") {
+                    //KendoWindowFunction(data.msg, "success", "");
+
+                    //tabStrip.enable(tabStrip.tabGroup.children().eq(3));
+                    //tabStrip.select(3);
+
+                    return false;
+                } else {
+                    // KendoWindowFunction(data.msg, "error", "");
+                    return false;
+                }
+            }
+        });
+    tabstrip.select(3);
+    });*@
+    //end job details
+
+    //contact info
+    $("#frmEmployeeContactSubmit").click(function () {
+        Loading(true);
+        var city_id = $("#city_id").val();
+        var country_id = $("#country_id").val();
+        var emp_address_present = $("#emp_address_present").val();
+        var emp_address_permanent = $("#emp_address_permanent").val();
+        var emp_zip_code = $("#emp_zip_code").val();
+        var emp_phone = $("#emp_phone").val();
+        var emp_mobile = $("#emp_mobile").val();
+        var emp_email = $("#emp_email").val();
+        var emp_id_contact = $("#emp_id").val();
+        //emergency contact no
+        var emergency_contact_name = $("#emergency_contact_name").val();
+        var emergency_contact_id = $("#emergency_contact_id").val();
+        var emergency_contact_address = $("#emergency_contact_address").val();
+        var emergency_contact_email = $("#emergency_contact_email").val();
+        var emergency_contact_mobile = $("#emergency_contact_mobile").val();
+        var emergency_contact_relation = $("#emergency_contact_relation").val();
+        var employee = {
+            city_id: city_id,
+            country_id: country_id,
+            emp_phone: emp_phone,
+            emp_mobile: emp_mobile,
+            emp_email: emp_email,
+            present_address: emp_address_present,
+            permanent_address: emp_address_permanent,
+            zip_code: emp_zip_code,
+            employee_id: emp_id_contact,
+            emergency_contact_name: emergency_contact_name,
+            emergency_contact_id: emergency_contact_id,
+            emergency_contact_address: emergency_contact_address,
+            emergency_contact_email: emergency_contact_email,
+            emergency_contact_mobile: emergency_contact_mobile,
+            emergency_contact_relation: emergency_contact_relation
+        };
+
+        if (emp_email === "") {
+            Loading(false);
+            swal("Error", "Please Enter Email", "error");
+            return;
+        }
+
+        if (emp_email === "") {
+            Loading(false);
+            swal("Error", "Please Enter PHone Number", "error");
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("Post", "EmployeeContactInfo")",
+            data: JSON.stringify(employee),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+
+                if (data.output === "success") {
+                    //  NotificationMessage(data);
+                    swal("success", data.msg, "");
+                    $("#emp_id_contact").val(data.returnvalue);
+                    console.log($("#emp_id_contact").val(data.returnvalue));
+
+                    var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+                    tabstrip.enable(tabstrip.tabGroup.children("li:eq(3)"), true);
+                    tabstrip.select(3);
+
+                    return false;
+                } else {
+                    swal("error", data.msg, "error");
+                    //  NotificationMessage(data);
+                    return false;
+                }
+            }
+        });
+    });
+    //end contact info
+
+    //Salary info
+    @*button submit in dynamic form*@
+    $("#frmEmployeeSalarySubmit").click(function () {
+        var emp_id = $("#emp_id_salary").val();
+        var formData = $("#frmEmployeeSalary").serializeArray();
+        var data = {};
+        $.each(formData, function (key, val) {
+            data[val.name] = val.value;
+        });
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("Post", "EmployeeSalary")?emp_id=" + emp_id,
+            data: JSON.stringify(data),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                //NotificationMessage(data);
+                if (data.output === "success") {
+                    swal("success", data.msg, "");
+                }
+                var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+                tabstrip.enable(tabstrip.tabGroup.children("li:eq(4)"), true);
+                tabstrip.select(4);
+            }
+        });
+    });
+    //end salary info
+
+
+    //for documents upload
+    $("#btnEmpDocSave").click(function () {
+        //var fData = new FormData(document.getElementById('frmDocumentAdd'));
+        var data = new FormData();
+
+        var Files = $("#localfile").get(0).files;
+        var file_name = $("#file_name").val();
+        var file_description = $("#file_description").val();
+        var employee_id = $("#emp_id").val();
+        if (Files.length > 0) {
+            data.append("UploadedImage", Files[0]);
+        }
+        data.append("file_name", file_name);
+        data.append("file_description", file_description);
+        data.append("emp_id", employee_id);
+
+        //clear input box
+        $('#file_name').val('');
+        $('#file_description').val('');
+        $('#localfile').val('');
+        //end
+
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("Post", "EmployeeDocuments")",
+            contentType: false,
+            processData: false,
+            data: data,
+            success: function (returnData) {
+                var dataSource = new kendo.data.DataSource({
+                    pageSize: 20,
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllEmpDocuments", "EmployeeDocuments")?employee_id=" + employee_id,
+                            type: "GET"
+                        },
+                        update: {
+                            url: "@UrlConfig.Action("Put", "EmployeeDocuments")?employee_id=" + employee_id,
+                            type: "PUT",
+                            complete: function (returnData) {
+                                jQuery("#grid3").data("kendoGrid").dataSource.read();
+                            }
+                        },
+                        destroy: {
+                            url: "@UrlConfig.Action("Delete", "EmployeeDocuments")?employee_id=" + employee_id,
+                            type: "DELETE"
+                        },
+                        create: {
+                            url: "@UrlConfig.Action("Post", "EmployeeDocuments")?employee_id=" + employee_id,
+                            type: "POST",
+                            complete: function (returnData) {
+                                jQuery("#grid3").data("kendoGrid").dataSource.read();
+                            }
+                        }
+                    },
+                    //    code: "Ok",
+                    autoSync: false,
+                    schema: {
+                        errors: function (returnData) {
+                            console.log(returnData.errors);
+                            //alert(e.error);
+                            if (returnData.output === "error") {
+                                console.log(returnData.output);
+                                KendoWindowFunction(e.msg, "error", "");
+                                this.cancelChanges();
+                            }
+                        },
+
+                        model: {
+                            id: "emp_documents_id",
+                            fields: {
+                                emp_documents_id: { editable: false, nullable: true },
+                                file_name: { type: "string", validation: { required: true } },
+                                file_description: { type: "string" },
+                                employee_id: { type: "number" }
+                            }
+
+                        }
+                    }
+
+                });
+                jQuery("#grid3").kendoGrid({
+                    dataSource: dataSource,
+                    filterable: true,
+                    pageable: {
+                        refresh: true,
+                        input: true,
+                        pageSize: 20,
+                        numeric: false,
+                        pageSizes: [10, 20, 50]
+                    },
+                    sortable: true,
+                    groupable: true,
+                    resizable: true,
+                    title: "",
+                    columns: [
+                        { field: "file_name", title: "File Name", id: "file_name", width: "150px" },
+                        { field: "file_description", title: "Description", width: "150px" },
+                        { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+                    editable: "inline"
+                });
+
+                var tabstrip = $("#tabstrip").kendoTabStrip({}).data("kendoTabStrip");
+                tabstrip.enable(tabstrip.tabGroup.children("li:eq(5)"), true);
+                tabstrip.select(5);
+            }
+        });
+
+    });
+
+    //for basic info
+    function dateEditor(container, options) {
+        $('<input data-text-field="' + options.field + '" data-value-field="' + options.field + '" data-bind="value:' + options.field + '" data-format="' + options.format + '"/>')
+                .appendTo(container)
+                .kendoDatePicker({
+                    format: "h:mm tt",
+                    parseFormats: ["HH:mm"]
+                });
+    }
+
+</script>
+<div id="kWindow"></div>

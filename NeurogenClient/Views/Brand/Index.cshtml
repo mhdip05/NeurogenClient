@@ -1,0 +1,136 @@
+﻿
+@{
+    Layout = "../Shared/_Layout.cshtml";
+    ViewBag.Title = "Index";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+<h2>Brand Entry</h2>
+
+    <div class="panel panel-success">
+    
+        <div class="panel-body">
+            <div id="grid"></div>
+        </div>
+    </div>
+
+<script type="text/javascript">
+    var company_id = 2;
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize:20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllBrand", "Brand")",
+                    type: "GET"
+                   
+                },
+                update: {
+                    url: "@UrlConfig.Action("Put", "Brand")",
+                    type: "PUT",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "Brand")",
+                    type: "DELETE"
+                },
+                create: {
+                    url: "@UrlConfig.Action("Post", "Brand")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "brand_id",
+                    fields: {
+                        brand_id: { editable: false, nullable: true },
+                        brand_name: { type: "string", validation: { required: true } },
+                        company_id: { type: "number" ,defaultValue:"@companyId"}
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            toolbar: [{ name: "create", text: "Add new Brand" }],
+            columns: [
+                { field: "brand_name", title: "Brand Name", id: "brand_id", width: "150px" },
+                { field: "company_id", hidden: true },
+             
+                { command: ["edit", "destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+
+        function RBODropDownEditor(container, options) {
+            jQuery('<input required data-text-field="rbo_name" data-value-field="rbo_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoDropDownList({
+                        autoBind: false,
+                        dataSource: {
+                            transport: {
+                                read: {
+                                    url: "@UrlConfig.Action("GetAllRBOs", "RBO")?company_id="+'@ViewBag.companyId',
+                                type: "GET"
+                            }
+                        }
+
+                    },
+                optionLabel: "Select RBO"
+        });
+    }
+    });
+
+
+</script>
+
+
+
+<div id="kWindow"></div>

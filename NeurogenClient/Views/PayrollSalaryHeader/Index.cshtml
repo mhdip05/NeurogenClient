@@ -1,0 +1,104 @@
+﻿@*Author:Farzana Islam*@
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+
+<br>
+<script id="edit-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" href="edit?psh_id=#= psh_id #" class="k-button k-grid-even">Edit</a>
+</script>
+
+<div class="k-grid  k-secondary" data-role="grid">
+    <div class="k-toolbar k-grid-toolbar">
+        <a class="k-button k-button-icontext k-grid-add" href="@Url.Action("Add","PayrollSalaryHeader")">
+            <span class="k-icon k-add"></span>
+            Add PayrollSalaryHeader
+        </a>
+    </div>
+</div>
+<div id="grid"></div>
+
+
+<script type="text/javascript">
+    var company_id = '@companyId'
+    $("#company_id").val(company_id);
+
+    $(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllPayrollSalary", "PayrollSalaryHeader")?company_id=" + company_id,
+                    type: "GET"
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "PayrollSalaryHeader")",
+                    type: "DELETE"
+                }
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                    }
+                },
+
+                model: {
+                    id: "psh_id",
+                    fields: {
+                        psh_id: { editable: false, nullable: true },
+                        psh_title: { type: "string" },
+                        psh_display_on: { type: "boolean" },
+                        psh_is_monthly: { type: "boolean" },
+                        psh_is_optional: { type: "boolean" },
+                        psh_show_in_tmp_mod: { type: "string" },
+                        psh_is_gross: { type: "string" }
+                        //psh_is_required: { type: "boolean" },
+                        //psh_show_in_tmp_mod: { type: "string" },
+                        //PSH_is_gross: { type: "string" }
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            columns: [
+                { field: "psh_id", title: "PSH ID", id: "psh_id", width: "150px" },
+                { field: "psh_title", title: "PSH Title", id: "psh_title", width: "150px" },
+                { field: "psh_display_on", title: "Header Display In", id: "psh_display_on", width: "160px" },
+                { field: "psh_is_monthly", title: "Is Monthly", id: "psh_is_monthly", width: "150px" },
+                { field: "psh_is_optional", title: "Is Optional", id: "psh_is_optional", width: "150px" },
+                { field: "psh_is_gross", title: "Is Gross", id: "psh_is_gross", width: "150px" },
+
+                {
+                    title: "Action", width: "100px",
+                    template: kendo.template($("#edit-template").html())
+                },
+                { command: ["destroy"], title: "Action", width: "230px" }],
+            editable: "inline"
+        });
+    });
+</script>

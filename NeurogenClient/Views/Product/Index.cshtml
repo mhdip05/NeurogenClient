@@ -1,0 +1,203 @@
+﻿@{
+    ViewBag.Title = "Product";
+}
+<style>
+    /*tr:nth-child(even) {
+        background: #85C1E9;
+        font-weight: bolder;
+    }
+
+    tr:nth-child(odd) {
+        background: #85C1E9;
+        font-weight: bolder;
+    }*/
+
+    .a {
+        color: blue;
+    }
+</style>
+
+<script id="edit-template" type="text/x-kendo-template">
+    <a style="font-size:12px; font-weight:bolder; text-decoration: none; color:rgb(236, 112, 99);" href="/Product/Edit?product_id=#= product_id #" class="k-button">Edit</a>
+
+</script>
+
+<script id="barcode-template" type="text/x-kendo-template">
+    <a style="font-size:11px; cursor:pointer; text-decoration: none;" class="k-grid-even barcode_gen" onclick="BarcodeGen('#=product_id#')"><span id="manchego_#=product_id#">Show /Print Barcode</span></a>
+
+</script>
+
+<div class="panel panel-info">
+    <div class="panel-heading"><h4>Product List</h4></div>
+    <div class="panel-body">
+        <div class="k-grid  k-secondary" data-role="grid">
+            <div class="k-toolbar k-grid-toolbar">
+                <a class="k-button k-button-icontext k-grid-add" href="@Url.Action("Add", "Product")">
+                    <span class="k-icon k-add"></span>
+                    Add Product
+                </a>
+            </div>
+        </div>
+        <div id="grid"></div>
+    </div>
+</div>
+<style>
+    .datectExpireDate {
+        background: #C0392B;
+        color: white;
+    }
+
+    .detectExpireRow {
+        background: #008000;
+        color: red;
+    }
+</style>
+<script type="text/javascript">
+    function BarcodeGen(product_id) {
+        $("#manchego_" + product_id).html("");
+        $("#manchego_" + product_id).kendoBarcode({
+            value: "NG-00000" + product_id,
+            type: "code128",
+            width: 80,
+            height: 50
+        });
+
+        //var printContents = document.getElementById("manchego_" + product_id).innerHTML;
+        //var originalContents = document.body.innerHTML;
+        //document.body.innerHTML = printContents;
+        //window.print();
+        //document.body.innerHTML = originalContents;
+    }
+
+    $(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllProduct", "Product")",
+                    type: "GET"
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("Delete", "Product")",
+                    type: "DELETE",
+                    complete: function () {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        //KendoWindowFunction(e.msg, "error", "");
+                        // this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "product_id",
+                    fields: {
+                        product_id: { editable: false, nullable: true },
+                        product_name: { type: "string" },
+                        product_category_name: { type: "string" },
+                        product_type_name: { type: "string" },
+                        cost_price: { type: "number" },
+                        barcode: { type: "string" },
+                        currency_symbol: { type: "string" },
+                        balance: { type: "number" },
+                        uom_name: { type: "string" },
+                        opening_date: { type: "string" },
+                        expire_date: { type: "string" }
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            scrollable: true,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            // rowTemplate: rowTemplateString,
+            dataBound: function (e) {
+                // get the index of the UnitsInStock cell
+                var columns = e.sender.columns;
+                var columnIndex = this.wrapper.find(".k-grid-header [data-field=" + "expire_date" + "]").index();
+
+                // iterate the data items and apply row styles where necessary
+                var dataItems = e.sender.dataSource.view();
+                for (var j = 0; j < dataItems.length; j++) {
+                    var expire_date = dataItems[j].get("expire_date");
+
+                    var row = e.sender.tbody.find("[data-uid='" + dataItems[j].uid + "']");
+
+                    var current_date = new Date().getTime();
+                    var expire_date_to_spilt = expire_date.split("/");
+                    var expire_date_to_string = expire_date_to_spilt[1] + "/" + expire_date_to_spilt[0] + "/" + expire_date_to_spilt[2];
+                    var expire_date_to_date = new Date(expire_date_to_string);
+                    var expire_date_to_time = expire_date_to_date.getTime();
+                    var cell = row.children().eq(columnIndex);
+                    cell.addClass(DatectExpireDate(current_date, expire_date_to_time));
+
+                    if (expire_date_to_time < current_date) {
+                        $(row).css({ "background-color": "#F5B7B1", "color": "black" });
+                    }
+
+                    //console.log(expire_date_to_time, expire_date);
+
+
+                }
+            },
+
+            columns: [
+            { field: "product_name", title: "Product Name", id: "product_id", width: "150px" },
+            { field: "product_category_name", title: "Category Name", width: "150px" },
+            { field: "product_type_name", title: "Product Type", width: "150px" },
+            { field: "cost_price", title: "Cost Price", width: "150px" },
+            { field: "currency_symbol", title: "Currency Symbol", width: "150px" },
+            { field: "balance", title: "Current Stock", width: "150px" },
+            { field: "uom_name", title: "Uom", width: "150px" },
+            { field: "opening_date", title: "Opening Date", width: "150px" },
+            { field: "expire_date", title: "Expire Date", width: "150px" },
+            //{ field: "barcode", title: "Bar Code", width: "150px" },
+
+                  //{
+                  //    title: "Barcode Gen", width: "150px",
+                  //    template: kendo.template($("#barcode-template").html())
+                  //},
+
+            {
+                template: kendo.template($("#edit-template").html()),
+                width:"100px"
+            },
+             //{ command: ["destroy"], title: "", width: "100px" }
+           
+           ],
+
+            editable: "inline"
+        });
+    });
+
+    function DatectExpireDate(current_date, expire_date_to_time) {
+        if (expire_date_to_time < current_date) {
+            return "datectExpireDate";
+        }
+    }
+
+
+</script>

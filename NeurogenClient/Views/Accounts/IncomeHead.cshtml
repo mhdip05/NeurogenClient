@@ -1,0 +1,117 @@
+﻿@{
+    ViewBag.Title = "Income Head";
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+
+    string branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    string roleid = "";
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Income Head </h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("document").ready(function () {
+        jQuery("#grid").kendoGrid({
+            toolbar: [
+               { name: "create" }, 
+               { name: "excel" }
+            ],
+            excel : {
+              allPages: true  
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetIncomeHead", "Accounts")",
+                        type: "GET"
+
+                    },
+                    create: {
+                        url: "@UrlConfig.Action("InsertIncomeHeadData", "Accounts")",
+                        type: "POST",
+                        complete: function (e) {
+                            jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                        }
+                    },
+                    update: {
+                        url: "@UrlConfig.Action("UpdateIncomeHeadData", "Accounts")",
+                        type: "PUT",
+                        complete: function (e) {
+                            jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                        }
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "income_head_id",
+                        fields: {
+                            income_head_id: { type: "number", editable: false },
+                            income_heading: { type: "string", editable: true, validation: { required: true } },
+                            income_head_desc: { type: "string", editable: true, validation: { required: true } }
+
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            columns: [
+                { field: "income_heading", title: "Income Heading", width: "110px" },
+                { field: "income_head_desc", title: "Income Head Desc", width: "110px" },
+
+                { command: ["edit"], title: "Action", width: "200px" }
+            ],
+            editable: "inline"
+        });
+    });
+
+</script>

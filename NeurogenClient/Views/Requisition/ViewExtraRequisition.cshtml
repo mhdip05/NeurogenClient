@@ -1,0 +1,327 @@
+﻿@{
+    ViewBag.Title = "ExtraRequisitionList";
+
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<style>
+    .k-grid {
+        font-size: 11px;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Extra Requisition List</h4>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="ExtraRequisitionGrid"></div>
+            </div>
+        </div><br>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: auto;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="" id="myModalLabel">Edit Requisition </h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="EditrequisitiodGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+//    $(document).on("click", ".unlock", function () {
+//        //$(".modal-header #myModalLabel").html(emp_id);
+//        //$("#extended_amount").val(myBookId);
+//
+//        var requisition_master_id = $(this).data('id');
+//        function onDataBound(e) {
+//            var grid = $("#EditrequisitiodGrid").data("kendoGrid");
+//            $(grid.tbody).on("click", "td", function (e) {
+//                var row = $(this).closest("tr");
+//                rowIdx = $("tr", grid.tbody).index(row);
+//                colIdx = $("td", row).index(this);
+//            });
+//
+//            var dataList = $("#EditrequisitiodGrid").data("kendoGrid").dataSource.data();
+//            var grand_vat_amount = 0;
+//            if (dataList.length == 0) {
+//                $("#total_item").val(0);
+//            }
+//            for (var i = 0; i < dataList.length; i++) {
+//                if (dataList[0].product_id != "") {
+//                    $("#total_item").val(i + 1);
+//                    grand_vat_amount += dataList[i].quantity;
+//                    $("#total_quantity").val(grand_vat_amount);
+//                }
+//            }
+//        }
+//
+//
+//        function productDropDownEditor(container, options) {
+//            jQuery('<input id="product" required data-text-field="product_name" data-value-field="product_id" data-bind="value:' + options.field + '"/>')
+//                .appendTo(container)
+//                .kendoComboBox({
+//                    autoBind: true,
+//                    placeholder: "-- Select Item --",
+//                    select: function (e) {
+//                        var dataItem = this.dataItem(e.item.index());
+//                        var dataList = $("#EditrequisitiodGrid").data("kendoGrid").dataSource.data();
+//                        var count = 0;
+//                        for (var i = 0; i < dataList.length; i++) {
+//                            if (dataItem.product_id == dataList[i].product_id) {
+//                                count++;
+//                            }
+//                        }
+//                        if (count > 0) {
+//                            swal("Duplicate", "This Product is already selected !!!", rowIdx);
+//                            e.preventDefault();
+//                            return false;
+//                        }
+//
+//                        dataList[rowIdx].set('product_name', dataItem.product_name);
+//
+//                    },
+//
+//                    dataSource: {
+//                        transport: {
+//                            read: {
+//                                url: "@UrlConfig.Action("GetAllRawMaterials", "MaterialRequisition")?branchId=@branchId",
+//                                type: "GET"
+//                            }
+//                        }
+//                    },
+//                });
+//        }
+//
+//        function order_unit(container, options) {
+//            jQuery('<input id="order_unit" required data-text-field="order_uom_name" data-value-field="order_uom_id" data-bind="value:' + options.field + '"/>')
+//                .appendTo(container)
+//                .kendoComboBox({
+//                    autoBind: true,
+//                    placeholder: "-- Select UOM--",
+//                    select: function (e) {
+//                        var dataItem = this.dataItem(e.item.index());
+//                        var dataList = $("#EditrequisitiodGrid").data("kendoGrid").dataSource.data();
+//
+//                        dataList[rowIdx].set('order_uom_name', dataItem.order_uom_name);
+//
+//                    },
+//
+//                    dataSource: {
+//                        transport: {
+//                            read: {
+//                                url: "@UrlConfig.Action("GetAllUom", "Requisition")",
+//                                type: "GET"
+//                            }
+//                        }
+//                    }
+//                });
+//        }
+//
+//        function getMoId(container, options) {
+//            jQuery('<input id="mo_id" required data-text-field="manufacturing_order_master_id" data-value-field="manufacturing_order_master_id" data-bind="value:' + options.field + '"/>')
+//                .appendTo(container)
+//                .kendoComboBox({
+//                    autoBind: true,
+//                    placeholder: "-- Select MO--",
+//                    select: function (e) {
+//                        var dataItem = this.dataItem(e.item.index());
+//                        var dataList = $("#EditrequisitiodGrid").data("kendoGrid").dataSource.data();
+//
+//                        dataList[rowIdx].set('manufacturing_order_master_id', dataItem.manufacturing_order_master_id);
+//                    },
+//
+//                    dataSource: {
+//                        type: "json",
+//                        transport: {
+//                            read: {
+//                                url: "@UrlConfig.Action("getManufactureID", "Requisition")?branch_id=@branchId"
+//                            }
+//                        }
+//                    }
+//                });
+//        }
+//
+//        //
+//        $(function () {
+//            $("#EditrequisitiodGrid").kendoGrid({
+//                dataSource: {
+//                    transport: {
+//                        read: {
+//                            url: "@UrlConfig.Action("GetExtraRequisitionDataByMasterID", "Requisition")?requisition_master_id=" + requisition_master_id,
+//                            type: "GET",
+//                            complete: function (e) {
+//                                //jQuery("#EditrequisitiodGrid").data("kendoGrid").dataSource.read();
+//
+//                            }
+//                        },
+//
+//                    
+//                        update: {
+//                            url: "@UrlConfig.Action("UpdateExtraRequisitionData", "Requisition")",
+//                            type: "PUT",
+//                            complete: function (e) {
+//                                //jQuery("#EditrequisitiodGrid").data("kendoGrid").dataSource.read();
+//
+//                            }
+//                        },
+//
+//                        autoSync: false,
+//                    },
+//
+//                    schema: {
+//                        model: {
+//                            id: "manufacturing_order_master_id",
+//                            fields: {
+//                                manufacturing_order_master_id: { type: "number", editable: true },
+//                                requisition_details_id: { type: "number", editable: true },
+//                                requisition_master_id: { type: "number", editable: true },
+//                                product_id: { type: "number", editable: true },
+//                                product_name: { type: "string", editable: true },
+//                                quantity: { type: "number", editable: true },
+//                                order_uom_id: { type: "number", editable: true },
+//                                order_uom_name: { type: "string", editable: true },
+//                                extra_requisition_comment: { type: "string" }
+//                            }
+//                        }
+//                    }
+//                },
+//                dataBound: onDataBound,
+//                save: function (data) {
+//
+//
+//                },
+//
+//                filterable: true,
+//                pageable: {
+//                    refresh: true,
+//                    input: true,
+//                    pageSize: 20,
+//                    numeric: false,
+//                    pageSizes: [10, 20, 50]
+//                },
+//                sortable: true,
+//                groupable: true,
+//                resizable: true,
+//
+//                toolbar: [{ name: "create", text: "Add Extra Requisition" }],
+//                columns: [
+//                    { field: "manufacturing_order_master_id", title: "MO ID [Optional]", template: "#=manufacturing_order_master_id#", editor: getMoId, width: 100 },
+//                    { field: "product_id", title: "Item Name", template: "#=product_name#", editor: productDropDownEditor, width: 100 },
+//                    { field: "quantity", title: "Quantity", width: 100 },
+//                    { field: "order_uom_id", title: " UOM", template: "#=order_uom_name#", editor: order_unit, width: 100 },
+//                    { field: "extra_requisition_comment", title: "Extra Requisition Comment", width: 100 },
+//                    { command: ["edit"], title: "Action", width: "100px" }
+//                ],
+//                editable: "inline"
+//            });
+//        });
+//
+//    });
+
+
+
+
+    $(document).ready(function () {
+        $("#ExtraRequisitionGrid").kendoGrid({
+            pageSize: 20,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetExtraRequisitionData", "Requisition")",
+                        type: "GET"
+                    }
+                },
+
+                schema: {
+                    model: {
+                        id: "requisition_master_id",
+                        fields: {
+                            requisition_master_id: { type: "number", editable: true },
+                            requisition_code: { type: "string", editable: true },
+                            purpose: { type: "string", editable: true },
+                            status: { type: "string", editable: true },
+                            extra_requisition_date: { type: "string", editable: true },
+                            created_by_full_name: { type: "string", editable: true }
+                        }
+                    }
+                }
+            },
+
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            //toolbar: [{ name: "create", text: "Add Requisition" }],
+            columns: [
+                { field: "requisition_master_id", title: "Requisition Master ID", width: 100 },
+                { field: "requisition_code", title: "Requisition Code", width: 100 },
+                { field: "purpose", title: "Purpose", width: 100 },
+                { field: "status", title: "Status", width: 100 },
+                { field: "extra_requisition_date", title: "Requisition Date", width: 100 },
+                { field: "created_by_full_name", title: "Requisition By", width: 100 },
+
+                {
+                    title: "Action",
+                    width: "180px",
+                    template: kendo.template($("#deltails-button-template").html())
+                }
+            ],
+            editable: "inline"
+        });
+
+    });
+
+</script>
+
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+@*    <a style="font-size:11px; text-decoration: none;" data-toggle="modal" data-id="#=requisition_master_id#" data-target="\#myModal" class="k-button k-grid-even unlock">Edit</a>*@
+
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("ApproveExtraRequisition", "Requisition")?requisition_master_id=#=requisition_master_id#" target="_blank" class="k-button k-grid-even request">View</a>
+
+</script>
+

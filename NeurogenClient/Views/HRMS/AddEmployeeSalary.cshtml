@@ -1,0 +1,122 @@
+﻿@{
+    ViewBag.Title = "Add Employee Salary";
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+<style>
+    #heading {
+        font-size: 18px;
+        font-weight: bold;
+        margin: -11px 0px 10px;
+        color: #28B463;
+    }
+
+    #heading_hr {
+        margin-top: -7px;
+        margin-bottom: 9px;
+    }
+
+    label {
+        font-weight: 500;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel panel-body">
+        <p class="text-center" id="heading">Employee Basic Salary List</p><hr id="heading_hr"/>
+        <div class="row">
+            <div class="col-md-12" id="employeeSalaryGrid">
+                <div id="grid" style="font-size: 12px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $("document").ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetEmployeeBasicSalary", "HRMS")",
+                    type: "GET"
+                },
+                create: {
+                    url: "@UrlConfig.Action("AddBasicSalary", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                update: {
+                    url: "@UrlConfig.Action("AddBasicSalary", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "emp_id",
+                    fields: {
+                        emp_id: { type: "number", editable: false },
+                        emp_name: { type: "string", editable: false },
+                        role_name: { type: "string", editable: false },
+                        department_name: { type: "string", editable: false },
+                        basic_salary: { type: "number", editable: true },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#grid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+
+            columns: [
+                { field: "emp_name", title: "Employee" },
+                { field: "role_name", title: "Role" },
+                { field: "department_name", title: "Department" },
+                { field: "basic_salary", title: "Basic Salary [BDT]" },
+                { command: ["edit"], title: "Action" }
+            ],
+            editable: "inline"
+        });
+    });
+</script>
+

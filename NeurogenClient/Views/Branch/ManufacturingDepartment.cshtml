@@ -1,0 +1,228 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    var user_role_name = "";
+    var loginuser_name = "";
+    var company_id = "";
+    var branchId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        user_role_name = Session["user_role_name"].ToString();
+        loginuser_name = Session["user_name"].ToString();
+        company_id = Session["company_id"].ToString();
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<h2></h2>
+
+<div class="panel panel_success">
+    <div class="panel-heading">
+        &nbsp;&nbsp;&nbsp;<h3>Manufacturing Departments List</h3>
+
+    </div>
+    <div class="panel-body">
+        <div id="grid">
+            <div class="k-grid  k-secondary" data-role="grid">
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<script type="text/javascript">
+    var deliveryDate = "";
+    var tempdate = "";
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllManufacturingDepartment", "Branch")?branch_id=@branchId",
+                    type: "GET"
+
+                },
+                update: {
+                    url: "@UrlConfig.Action("AddManufacturingDepartment", "Branch")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                    }
+                },
+                create: {
+                    url: "@UrlConfig.Action("AddManufacturingDepartment", "Branch")",
+                    type: "POST",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                    }
+                },
+                destroy: {
+                    url: "@UrlConfig.Action("DeleteManufacturingDepartment", "Branch")",
+                    type: "Delete",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+
+                        $.gritter.add({
+                            title: e.output,
+                            text: e.msg
+                        });
+                    }
+                }
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "manufacturing_department_id",
+                    fields: {
+                        manufacturing_department_id: { type: "number" },
+                        manufacturing_department_name: { type: "string" },
+                        employee_name: { type: "string" },
+                        employee_id: { type: "number" },
+                        branch_id: { type: "number" },
+                        is_active: { type: "boolean" },
+                        branch_name: { type: "string" },
+                        machine_shift_id: { type: "number" },
+                        shift_details: { type: "string" },
+                        created_by: { type: "number", defaultValue: "@userId" },
+                        department_pin_code: { type: "string" }
+
+                    }
+                }
+            }
+        });
+
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+
+            toolbar: [{ name: "create", text: "Add Department" }],
+            columns: [
+                { field: "manufacturing_department_name", title: "Department Name", width: "150px" },
+
+
+                 {
+
+                     title: "Branch", field: "branch_id", template: "#= branch_name #",
+                     width: "150px",
+                     editor: function (container, options) {
+                         var input = $('<input id="branchDropdown" name="' + options.field + '" >');
+                         input.appendTo(container);
+                         input.kendoDropDownList({
+                             dataTextField: "branch_name",
+                             dataValueField: "branch_id",
+                             dataSource: new kendo.data.DataSource({
+                                 transport: {
+                                     read: {
+                                         url: "@UrlConfig.Action("GetAllBranchesForManufactures", "Branch")?company_id=@company_id",
+                                         type: "GET"
+                                     }
+                                 }
+
+                             })
+                         });
+                     }
+                 },
+                     {
+
+                         title: "Responsible Person", field: "employee_id", template: "#= employee_name #",
+                         width: "150px",
+                         editor: function (container, options) {
+                             var input = $('<input id="employeeDropdown" name="' + options.field + '" >');
+                             input.appendTo(container);
+                             input.kendoDropDownList({
+                                 dataTextField: "employee_name",
+                                 dataValueField: "employee_id",
+                                 dataSource: new kendo.data.DataSource({
+                                     transport: {
+                                         read: {
+                                             url: "@UrlConfig.Action("GetEmployees", "Employee")?role_name=Machine Operator",
+                                             type: "GET"
+                                         }
+                                     }
+
+                                 })
+                             });
+                         }
+                     },
+
+                     {
+
+                         title: "Shift", field: "machine_shift_id", template: "#=shift_details#",
+                         width: "150px",
+                         editor: function (container, options) {
+                             var input = jQuery('<input  data-bind="value:' + options.field + '"/>');
+                             input.appendTo(container);
+                             input.kendoComboBox({
+                                 dataTextField: "shift_details",
+                                 dataValueField: "machine_shift_id",
+                                 dataSource: new kendo.data.DataSource({
+                                     transport: {
+                                         read: {
+                                             url: "@UrlConfig.Action("GetShiftData", "Production")?branchid=@branchId",
+                                         type: "GET"
+                                     }
+                                 }
+
+                                 })
+                         });
+    }
+    },
+                {
+                    field: "department_pin_code", title: "Department Pin Code", width: "150px"
+                },
+
+                { command: ["edit", "destroy"], title: "Action", width: "230px" }
+            ],
+            editable: "inline"
+        });
+
+
+    });
+
+
+
+
+
+</script>
+<script id="popupTemplate" type="text/x-kendo-template">
+    <div class="k-edit-label">
+        <label for="rbo">RBO:</label>
+    </div>
+    <div class="k-edit-field">
+        <input id="rbo" name="rbo" data-bind="value:rbo" required />
+        <span class="k-invalid-msg" data-for="rbo"></span>
+    </div>
+    <div class="k-edit-label">
+        <label for="program">Program:</label>
+    </div>
+    <div class="k-edit-field">
+        <input id="program" name="program" data-bind="value:program" required />
+        <span class="k-invalid-msg" data-for="program"></span>
+    </div>
+
+</script>

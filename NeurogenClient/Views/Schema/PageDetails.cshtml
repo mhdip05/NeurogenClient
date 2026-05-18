@@ -1,0 +1,479 @@
+﻿@* author: Tanveer Hasan.. *@
+@{
+    ViewBag.Title = "Page Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var schemaMasterId = ViewBag.schema_master_id;
+
+}
+
+@{
+
+    var userId = "";
+    var up_no = ViewBag.up_no;
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+
+    var salesOrderId = "";
+    if (Request.QueryString["sales_order_id"] != null)
+    {
+        salesOrderId = Request.QueryString["sales_order_id"].ToString();
+    }
+}
+
+<style>
+    #salesDetailsGrid tr:nth-child(even) {
+        background: #E1BEE7;
+        font-weight: bolder;
+    }
+
+    #salesDetailsGrid tr:nth-child(odd) {
+        background: #F3E5F5;
+        font-weight: bolder;
+    }
+
+    #order_list_grid tr:nth-child(even) {
+        background: #BBDEFB;
+        font-weight: bolder;
+    }
+
+    #order_list_grid tr:nth-child(odd) {
+        background: #E3F2FD;
+        font-weight: bolder;
+    }
+</style>
+
+<style>
+    .k-textbox {
+        height: 24px !important;
+    }
+
+    .legend-hr {
+        margin: 0 0 10px 0;
+    }
+
+    h4 {
+        text-align: center;
+    }
+</style>
+<h2>@ViewBag.pageName</h2>
+<div class="">
+@*    <div class="panel-heading">*@
+@*        <p style="font-size: 16px; font-weight: bold"></p>*@
+@*    </div>*@
+    <div class="well">
+        <div class="form-group">
+            <label for="patient"> Select Patient</label>
+            <input type="text" name="patient" id="patient" value=" " />
+            <input type="hidden" name="patient" id="page_info_id" value="0" />
+        </div>
+    </div>
+    <div class="card-header">
+        <form id="frmCommonData">
+        </form>
+    </div>
+   
+    <form id="frmJobcardDynamicData">
+        <div class="" id="frmCommonContainer">
+        </div>
+        <div class="" id="">
+            <button type="button" class="btn btn-success" id="btnSaveData">Save Data</button>
+        </div>
+       
+    </form>
+
+   
+</div>
+
+<script>
+    $("#patient").kendoComboBox({
+        dataTextField: "patient_name",
+        dataValueField: "patient_id",
+        select: function (e) {
+         
+            var dataItem = this.dataItem(e.item.index());
+            autofillData(dataItem.patient_id);
+        },
+        dataSource: {
+            transport: {
+                read: "@UrlConfig.Action("GetAllPatient", "Patient")",
+           }
+        },
+        filter: "contains",
+        suggest: true,
+        index: 3
+    });
+    var sections = [];
+
+
+    $.getJSON("@UrlConfig.Action("GetPageProperties", "Schema")?schema_master_id=@schemaMasterId", function (data) {
+        var sectionHTML = "";
+        if (data.length >= 1) {
+
+            $(data).each(function (index, section) {
+                if (section.variable_properties.length >= 1) {
+                    sections.push({ "section_id": section.section_id, "section_name": section.section_name, "variable_field": true });
+                } else {
+                    sections.push({ "section_id": section.section_id, "section_name": section.section_name, "variable_field": false });
+                }
+
+
+
+                sectionHTML += '<div class="panel panel-info">';
+                sectionHTML += '<div class="panel-heading"><h4>' + section.section_name + '</h4></div>';
+                sectionHTML += '<div class="panel-body">';
+
+                /** start common properties sections **/
+
+                if (section.common_properties.length >= 1) {
+                    sectionHTML += '<div class="row">';
+                    var x = 0;
+                    $.each(section.common_properties, function (index, frmelements) {
+
+                        if (x == 3) {
+                            sectionHTML += "<div class='clearfix'></div>";
+                            x = 0;
+                        }
+
+                        sectionHTML += '<div class="col-md-4">';
+                        sectionHTML += frmelements.property_name;
+                        sectionHTML += ':<br />';
+                        var propValueId = '';
+                        if (frmelements.property_type_id == 1 || frmelements.property_type_id == 3) {
+
+                            propValueId = 'prop_' + section.section_id + '_' + frmelements.property_id;
+                         
+                            sectionHTML += '<input style="width:80%" class="k-textbox" type="text" id="' + propValueId + '" name="' + propValueId + '">';
+                        } else if (frmelements.property_type_id == 4) { //Drop Down
+                            propValueId = 'prop_' + section.section_id + '_' + frmelements.property_id + '';
+                          
+                            var url = "@UrlConfig.Action("GetPropertyValues", "SampleDevelopment")?property_id=" + frmelements.property_id + "";
+                            sectionHTML += '<input style="width:80%" type="text" id="' + propValueId + '" name="' + propValueId + '">';
+                            sectionHTML += '<script type="text/javascript">';
+                            sectionHTML += '$("#' + propValueId + '").kendoDropDownList({';
+                            sectionHTML += 'optionLabel: "------Select one-------",';
+                            sectionHTML += 'dataTextField: "' + 'jc_property_value_title' + '",';
+                            sectionHTML += 'dataValueField: "' + 'jc_property_value_id' + '",';
+                            sectionHTML += 'dataSource: {';
+                            sectionHTML += 'transport: {';
+                            sectionHTML += ' read: {';
+                            sectionHTML += ' url: "' + url + '",';
+                            sectionHTML += ' type: "GET"';
+                            sectionHTML += '}';
+                            sectionHTML += '},';
+                            sectionHTML += '}';
+                            sectionHTML += '}).data("kendoDropDownList");';
+                            sectionHTML += '<\/script>';
+
+                        } else if (frmelements.property_type_id == 5) { //ComboBox Box
+                            var propValueIdForCombobox = 'prop_' + section.section_id + '_' + frmelements.property_id + '';
+                          
+                            var url = "@UrlConfig.Action("GetPropertyValues", "SampleDevelopment")?property_id=" + frmelements.property_id + "";
+                            sectionHTML += '<input style="width:80%" type="text" id="' + propValueIdForCombobox + '" name="' + propValueIdForCombobox + '">';
+                            sectionHTML += '<script type="text/javascript">';
+                            sectionHTML += '$("#' + propValueIdForCombobox + '").kendoComboBox({';
+                            sectionHTML += 'placeholder: "Select...",';
+                            sectionHTML += 'dataTextField: "' + 'jc_property_value_title' + '",';
+                            sectionHTML += 'dataValueField: "' + 'jc_property_value_id' + '",';
+                            sectionHTML += 'filter: "' + 'contains' + '",';
+                            sectionHTML += 'dataSource: {';
+                            sectionHTML += 'transport: {';
+                            sectionHTML += ' read: {';
+                            sectionHTML += ' url: "' + url + '",';
+                            sectionHTML += ' type: "GET"';
+                            sectionHTML += '}';
+                            sectionHTML += '},';
+                            sectionHTML += '}';
+                            sectionHTML += '}).data("kendoComboBox");';
+                            sectionHTML += '<\/script>';
+                        }
+
+                        sectionHTML += "</div>";
+
+                        x++;
+                    });
+
+                    sectionHTML += '</div>';
+                }
+                /** end common properties section      **/
+
+                /** start common properties section    **/
+
+                if (section.variable_properties.length >= 1) {
+                    sectionHTML += '<br />';
+                    sectionHTML += "<div class='row'>";
+                    /** start create HTML Div and init the javascript **/
+                    sectionHTML += "<div id=\"grid_" + section.section_id + "\"></div>";
+                    sectionHTML += "<script type=\"text/javascript\">";
+                    sectionHTML += "jQuery(document).ready(function () {";
+                    sectionHTML += "var datasorce = [];";
+
+                    var columns = " [";
+                    var fields = "{ ";
+
+                    $.each(section.variable_properties, function (index, frmelements) {
+
+                        var propertyTypeId = frmelements.property_type_id;
+                        var propertyFieldId = "prop_" + section.section_id + "_" + frmelements.property_id;
+                        var propertyFieldTitle = frmelements.property_name;
+                        var propValueName = "prop_" + frmelements.property_id + "";
+                        var param = "options.field";
+                        if (frmelements.property_type_id == 4) {
+
+                            columns += "{'field': '" + propertyFieldId + "', 'title': '" + propertyFieldTitle + "', 'width': '150px', 'editor':";
+                            columns += " function(container, options) {";
+                            columns += " jQuery('<input data-text-field=\"" + propValueName + "\" data-value-field=\"" + propertyFieldId + "\" data-bind=\"value:'+ " + param + " +'\" />')";
+                            columns += " .appendTo(container)";
+                            columns += " .kendoDropDownList({";
+
+                            columns += " dataSource:  {";
+                            columns += " transport: {";
+                            columns += " read: {";
+                            columns += " url:'" + "@UrlConfig.Action("GetPropertyValues", "SampleDevelopment")?property_id=" + frmelements.property_id + "";
+                            columns += "}";
+                            columns += "}";
+                            columns += "},";
+
+                            columns += "select: function (e) {";
+                            columns += "var dataItem = this.dataItem(e.item);";
+
+                            columns += 'var grid = $("#grid_' + section.section_id + '").data("kendoGrid");';
+                            columns += 'var sel = grid.select();';
+                            columns += 'var sel_idx = sel.index();';
+                            columns += 'var gridData = grid.dataSource.data();';
+                            //Columns += 'console.log("working");';
+
+                            columns += 'gridData[sel_idx].' + propValueName + ' = dataItem.' + propValueName + ';';
+                            columns += 'gridData[sel_idx].' + propertyFieldId + ' = dataItem.' + propertyFieldId + ';';
+                            columns += 'grid.refresh();';
+
+                            columns += "},";
+
+                            columns += "optionLabel: \"Select property\"";
+                            columns += " });";
+                            columns += "},";
+
+                            columns += 'template:"#=' + propValueName + '#"},';
+
+                            fields += "'" + propertyFieldId + "': { 'type': 'string'},";
+                            fields += "'" + propValueName + "': { 'type': 'string'},";
+
+                        }
+                        if (frmelements.property_type_id == 5) {
+
+                            columns += "{'field': '" + propertyFieldId + "', 'title': '" + propertyFieldTitle + "', 'width': '150px', 'editor':";
+                            columns += " function(container, options) {";
+                            columns += " jQuery('<input data-text-field=\"" + propValueName + "\" data-value-field=\"" + propertyFieldId + "\" data-bind=\"value:'+ " + param + " +'\" />')";
+                            columns += " .appendTo(container)";
+                            columns += " .kendoComboBox({";
+
+                            columns += " dataSource:  {";
+                            columns += " transport: {";
+                            columns += " read: {";
+                            columns += " url:'" + "@UrlConfig.Action("GetPropertyValues", "SampleDevelopment")?property_id=" + frmelements.property_id + "";
+                            columns += "  }";
+                            columns += " }";
+                            columns += "},";
+
+                            columns += "select: function (e) {";
+                            columns += "var dataItem = this.dataItem(e.item);";
+
+                            columns += 'var grid = $("#grid_' + section.pmx_presentation_section_id + '").data("kendoGrid");';
+                            columns += 'var sel = grid.select();';
+                            columns += 'var sel_idx = sel.index();';
+                            columns += 'var gridData = grid.dataSource.data();';
+                            //Columns += 'console.log("working");';
+
+                            columns += 'gridData[sel_idx].' + propValueName + ' = dataItem.' + propValueName + ';';
+                            columns += 'gridData[sel_idx].' + propertyFieldId + ' = dataItem.' + propertyFieldId + ';';
+                            columns += 'grid.refresh();';
+
+                            columns += "},";
+
+                            columns += "optionLabel: \"Select property\"";
+                            columns += " });";
+                            columns += "},";
+
+                            columns += 'template:"#=' + propValueName + '#"},';
+
+                            fields += "'" + propertyFieldId + "': { 'type': 'string'},";
+                            fields += "'" + propValueName + "': { 'type': 'string'},";
+
+                        }
+                        else {
+                            columns += "{ 'field': '" + propertyFieldId + "', 'title': '" + propertyFieldTitle + "', 'width': '150px', 'height':'50px'},";
+                            fields += "'" + propertyFieldId + "': { 'type': 'string'},";
+
+                        }
+
+                    });
+                    columns += "{ 'command': 'destroy', 'title': 'Delete', width: 150 }];";
+                    fields += "}";
+
+                    sectionHTML += "var fields =" + fields + ";";
+
+                    sectionHTML += "var Columns =" + columns;
+
+                    /** End create HTML Div and init the javascript **/
+
+                    sectionHTML += "jQuery('#grid_" + section.section_id + "').kendoGrid({";
+                    sectionHTML += "remove:function(e) {";
+                    sectionHTML += "var grid = $('#grid_" + section.section_id + "').data('kendoGrid');";
+                    sectionHTML += "grid.refresh();";
+                    sectionHTML += "},";
+                    sectionHTML += "selectable: true,";
+                    sectionHTML += "dataSource: {";
+                    sectionHTML += "data: datasorce,";
+                    sectionHTML += "schema: {";
+                    sectionHTML += "model: {";
+                    sectionHTML += "fields: fields";
+                    sectionHTML += "}";
+                    sectionHTML += "},";
+                   // sectionHTML += "pageSize: 20";
+                    sectionHTML += "},";
+                    sectionHTML += "scrollable: true,";
+                    sectionHTML += "toolbar: ['create'],";
+                    // sectionHTML += "sortable: false,";
+                    // sectionHTML += "filterable: false,";
+                    // sectionHTML += "pageable: true,";
+                    sectionHTML += "columns:Columns,";
+                    sectionHTML += "editable:{ mode: \"incell\", createAt: \"bottom\"}";
+                    sectionHTML += "});";
+                    /** End Creating Grid View    **/
+
+                    /**  End HTML Div and End the javascript **/
+                    sectionHTML += "});";
+                    sectionHTML += "<\/script>";
+                    sectionHTML += "</div>";
+                    /** End HTML Div and End the javascript **/
+
+                }
+                /** end common properties section       **/
+                sectionHTML += '</div>';
+                sectionHTML += ' </div>';
+            });
+
+            $("#frmCommonContainer").html('');
+        }
+        $("#frmCommonContainer").html(sectionHTML);
+     
+    });
+
+
+
+  
+
+
+    $("#btnSaveData").click(function () {
+
+        var tmpdynamicCommonData = $("#frmJobcardDynamicData").serializeArray();
+        var commonData = $("#frmCommonData").serializeArray();
+        var frmCommonData = JSON.stringify(commonData);
+
+        var dynamicCommonData = [];
+        $.each(tmpdynamicCommonData, function (i, val) {
+            if (!val.name.includes("input")) {
+                dynamicCommonData.push(val);
+            }
+
+        });
+
+        var dynamicFrmCommonData = JSON.stringify(dynamicCommonData);
+
+        var frmData = new FormData();
+        frmData.append("dynamic_common_data", dynamicFrmCommonData);
+        frmData.append("common_data", frmCommonData);
+        frmData.append("patient_id", $("#patient").val());
+        frmData.append("page_info_id", $("#page_info_id").val()); // hard coded need to changed
+        frmData.append("schema_master_id", "@schemaMasterId");
+        frmData.append("sections", JSON.stringify(sections));
+    
+
+
+
+        var sectionWithvariableDataKeys = [];
+        $(sections).each(function (index, section) {
+            if (section.variable_field === true) {
+                var gridKey = "#grid_" + section.section_id;
+                var tempGridData = JSON.stringify($(gridKey).data("kendoGrid").dataSource.data());
+                var dataKey = "variable_" + section.section_id;
+                sectionWithvariableDataKeys.push(dataKey);
+              
+                frmData.append(dataKey, tempGridData);
+               
+            }
+        });
+
+        frmData.append('grid_keys', JSON.stringify(sectionWithvariableDataKeys));
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveJobCard", "Schema")",
+            data: frmData,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                swal({
+                    title: "Confirmation",
+                    text: "Patient Information is Updated Successfully!",
+                    type: "success",
+                    showCancelButton: false,
+                    confirmButtonColor: '#15C23C',
+                    confirmButtonText: 'OK',
+                    closeOnConfirm: true
+
+                },
+                    function (isConfirm) {
+                        if (isConfirm) {
+                           
+                        }
+                    });
+            }
+        });
+    });
+
+    function autofillData(patientId) {
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetJobcardData", "Schema")?patient_id=" + patientId + "&schema_master_id=@schemaMasterId",
+            type: "GET",
+            success: function (data) {
+                var MasterData = data.jobcardMasterData[0];
+                var DetailsData = data.jobcardDetailsData;
+                var pageInfo = data.pageInfo;
+
+                $("#page_info_id").val(pageInfo.page_info_id);
+                if (data.pageInfo == null) {
+                    $("#page_info_id").val(0);
+                }
+
+                for (key in MasterData) {
+                    var element = $("#" + key);
+                    var widget = element.data("kendoComboBox");
+                    if (widget == null) {
+                        element.val(MasterData[key]);
+                    } else {
+                        element.data("kendoComboBox").value(MasterData[key]);
+                    }
+                }
+                $.each(DetailsData, function (i, item) {
+                 
+                    var grid = $("#grid_" + item.section_id).data("kendoGrid");
+
+                    var gridLength = grid.dataSource.data().length;
+                    grid.dataSource.insert(gridLength, item);
+                });
+
+            }
+        });
+    }
+
+</script>

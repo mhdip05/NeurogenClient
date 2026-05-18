@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "Raw Material Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    var user_role_name = "";
+    var loginuser_name = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        user_role_name = Session["user_role_name"].ToString();
+        loginuser_name = Session["user_name"].ToString();
+    }
+}
+
+<h2></h2>
+<style>
+    .highlighted-row {
+        background-color: #fa8072;
+        color: #fff;
+    }
+</style>
+<div class="panel panel_success">
+    <div class="panel-heading">
+        <h4>Raw material Details</h4>
+
+    </div>
+    <div class="panel-body">
+        <div id="rawMaterialStockGrid">
+            <div class="k-grid  k-secondary" data-role="grid">
+
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<script type="text/javascript">
+
+    jQuery(document).ready(function () {
+
+
+        jQuery("#rawMaterialStockGrid").kendoGrid({
+            dataSource: {
+                pageSize: 20,
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetRawMaterialStockDetails", "Product")",
+                        type: "GET"
+
+                    }
+
+                },
+                autoSync: false,
+                schema: {
+                    errors: function (e) {
+                        console.log(e.errors);
+                        if (e.output === "error") {
+                            console.log(e.output);
+                            KendoWindowFunction(e.msg, "error", "");
+                            this.cancelChanges();
+                        }
+                    },
+
+                    model: {
+
+                        fields: {
+                            product_id: { type: "number", editable: false },
+                            product_name: { type: "string", editable: false },
+                            product_category_name: { type: "string", editable: false },
+                            balance: { type: "number", editable: false },
+                          
+
+
+                        }
+                    }
+                }
+            },
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            toolbar: ['excel'],
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var grid = $("rawMaterialStockGrid").data("kendoGrid");
+                grid.tbody.find('tr').each(function () {
+
+                    var dataItem = grid.dataItem(this);
+
+                    if (dataItem == null) return;
+
+                    if (dataItem.balance < 0) {
+                        $(this).css('color', '#ff5c33');
+                        //$(this).find(".k-i-acpt,.k-i-del,.k-grid-edit,.k-grid-delete").addClass("hide");
+                    }
+                 
+                });
+            },
+
+            columns: [
+                { field: "product_name", title: "Raw material Name", width: "150px" },
+                { field: "product_category_name", title: "Product Category", width: "150px" },
+                { field: "balance", title: "Balance (Kg)", width: "150px" }
+               
+
+            ],
+
+            editable: "false"
+
+        });
+
+
+    });
+
+
+
+</script>
+
+
+
+
+
+

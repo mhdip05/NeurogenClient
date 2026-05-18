@@ -1,0 +1,42 @@
+.degiclock{
+  color:white;
+     background-image:
+url("https://source.unsplash.com/random/");
+  https://source.unsplash.com/random/2908×3834
+      background-repeat:no-repeat;
+  background-size:100%;
+
+}
+gfont{
+      text-align: center;
+}
+#currentW{
+  display:none;
+}
+#locationWrapper{
+  text-align: left;
+   position: fixed;
+   bottom: 0;
+  cursor:pointer;
+}
+#clock{
+  font-size: 22px;
+}
+#date{
+  font-size: 22px;
+  cursor:pointer;
+}
+
+#weatherImg{
+  width:50px;
+  hight:10px;
+  cursor:pointer;
+} 
+/* a{ */
+  /* text-decoration: underline; */
+  /* color: white; */
+/* } */
+
+#weather{
+   cursor:pointer; 
+}

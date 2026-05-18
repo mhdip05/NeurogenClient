@@ -1,0 +1,177 @@
+﻿@*
+    Page: Section List 
+    Author: Tanveer Hasan
+
+*@
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Section List</h4>
+    </div>
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+
+
+
+<script id="deltails-button-template" type="text/x-kendo-template">
+@*    <a style="font-size:11px; text-decoration: none;" href="/Sampledevelopment/EditSection?section_id=#=section_id#&section_name=#=section_name#" class="k-button k-grid-even">Edit</a>*@
+    <a style="font-size:11px; text-decoration: none;" onclick="deleteSection('#=section_id#');" class="k-button k-grid-even">Delete</a>
+
+</script>
+
+
+<script type="text/javascript">
+    function deleteSection(section_id) {
+        swal({
+            title: "Are you sure?",
+            text: "You will Want To Delete This Section !",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#DD6B55',
+            confirmButtonText: 'Yes',
+            cancelButtonText: "No",
+            closeOnConfirm: false,
+            closeOnCancel: true
+        },
+        function (isConfirm) {
+            if (isConfirm) {
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("DeleteSection", "Schema")?section_id=" + section_id,
+                    success: function (data) {
+                        swal("Successfully Deleted Section " );
+                        $('#grid').data('kendoGrid').dataSource.read();
+
+                    }
+                });
+
+            }
+        });
+
+
+    }
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetSectionList", "Schema")",
+                    type: "GET"
+                }
+            },
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "section_id",
+                    fields: {
+                        section_id: { editable: true, nullable: true },
+                        section_name: { type: "string"},
+                        created_by: { type: "string"}
+
+//                        created_by: { defaultValue: '@userId' }
+                    }
+                }
+            }
+        });
+
+        // Create Grids
+
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            toolbar: [{ name: "create", template: kendo.template("<a  class='k-button k-button-icontext'  href='@Url.Action("CreateSection", "Schema")'>Create Section</a>") }], //. To
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            detailInit: detailInit,
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+            },
+            columns: [
+                { field: "section_name", title: "Section Name", width: "150px" },
+                { field: "created_by", title: "Created By", width: "150px" },
+                {
+                    title: "Action",
+                    width: "300px",
+                    template: kendo.template($("#deltails-button-template").html())
+                }
+            ],
+            editable: "inline"
+        });
+    });
+    function detailInit(e) {
+        console.log(e.data.section_id);
+        $("<div/>").appendTo(e.detailCell).kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetSectionDetails", "Schema")",
+                        type: "GET",
+                        data: { section_id: e.data.section_id }
+                    }
+
+                }, filter: { field: "section_id", operator: "eq", value: e.data.section_id }
+
+            },
+
+            scrollable: false,
+            sortable: true,
+            pageable: true,
+            editable: "inline",
+            columns: [
+
+
+                { field: "property_name", title: "Property Name", width: "150px" },
+                { field: "data_group", title: "Data Group", width: "150px" },
+                { field: "property_type", title: "Property type", width: "150px" },
+                { field: "data_type", title: "Data Type", width: "150px" },
+                {
+                    title: "Action",
+                    width: "300px",
+                    template: kendo.template($("#nested-template").html())
+                }
+
+            ]
+        });
+    }
+
+</script>
+<script id="nested-template" type="text/x-kendo-template">
+    @*    <a style="font-size:11px; text-decoration: none;" onclick="deleteItem('#=schema_order_map_id#')" class="k-button k-grid-even">Delete</a>*@
+    @*    <a href="@Url.Action("GetExcelReport", "ExcelExport")?order_code=#= order_id #&product_id=#=label_ref_id#&product_category_id=#=product_category_id#" class="k-button k-grid-even">Excel Report</a>*@
+    @*    <a style="font-size:11px; text-decoration: none;" href="/getlayout/redirectfromdashboard?order_code=#= order_id#" class="k-button k-grid-even">Go To Layout Page</a>*@
+    @*    <a style="font-size:11px; text-decoration: none;" href="/ProformaInvoice/add" class="k-button k-grid-even">Go To PI Page</a>*@
+</script>

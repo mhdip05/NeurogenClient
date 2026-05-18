@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "Ready To Deliver";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<style>
+    #grid {
+        font-size: 12px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Test Ready To Deliver</h3>
+    </div>
+
+    <div class="panel-body">      
+        <div class="row">
+            <div class="col-md-12">
+                <br>
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        ReceiveTestGrid();
+       
+    });
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetFinishedTest", "DiagNostic")",
+                        type: "GET"
+
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "diagnostic_lab_test_id",
+                        fields: {
+                            diagnostic_lab_test_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            patient_name: { type: "string" },
+                            test_type_category_name: { type: "string" },
+                            test_name: { type: "string" },
+                            reffered_by: { type: "string" },
+                            created_date: { type: "string" },
+                            status: { type: "string" },
+                            updated_date: { type: "string" },
+                            test_remarks: { type: "string" },
+                            test_code: { type: "string" },
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            
+                columns: [
+                { field: "diagnostic_lab_test_id", title: "Test No"},
+                { field: "patient_id", title: "Patient Id" },
+                { field: "patient_name", title: "Patient Name" },
+                { field: "test_code", title: "Test Code" },
+                { field: "test_type_category_name", title: "Test Category"},
+                { field: "test_name", title: "Test Name"},
+                { field: "reffered_by", title: "Referred By"  },
+                { field: "status", title: "Status"},
+                { field: "created_date", title: "Created Date"},
+                { field: "updated_date", title: "Last Update"},
+                { field: "test_remarks", title: "Remarks"},
+                {
+                    field: "Action",
+                    width: 100,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    function ReceiveTestData(diagnostic_lab_test_id) {
+        var con = confirm("Are you sure to receive ? ");
+
+        if (con === true) {
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("SentToFrontDesk", "DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id + "&user_id=" + "@userId",
+                success: function (e) {
+                    swal("success", "Sent To Front Desk Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+                }
+
+            });
+        }
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-info" onclick="ReceiveTestData('#=diagnostic_lab_test_id#')">Receive</button>
+</script>

@@ -1,0 +1,216 @@
+﻿
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        var unit_id = '@ViewBag.unit_id';
+        Loading(true);
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetUnitByID", "Unit")?unit_id=" + unit_id,
+
+            dataType: "json",
+            success: function (data) {
+                Loading(false);
+                $("#unit_id").val(unit_id);
+                $("#branch_id").val(data[0].branch_id);
+                $("#unit_title").val(data[0].unit_title);
+                $("#phone_1").val(data[0].phone_1);
+                $("#phone_2").val(data[0].phone_2);
+                $("#address").val(data[0].address);
+                $("#company_id").val(data[0].company_id);
+
+            }
+        });
+
+        //# Save Information
+        $("#UnitAddSubmit").click(function () {
+            Loading(true);
+            var unit_id = $("#unit_id").val();
+            var branch_id = $("#branch_id").val();
+            var unit_title = $("#unit_title").val();
+            var phone_1 = $("#phone_1").val();
+            var phone_2 = $("#phone_2").val();
+            var address = $("#address").val();
+            var company_id = $("#company_id").val();
+
+            var oUnit = {
+                unit_id: unit_id,
+                branch_id: branch_id,
+                unit_title: unit_title,
+                phone_1: phone_1,
+                phone_2: phone_2,
+                address: address,
+                company_id: company_id
+
+            };
+   
+
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("UpdateUnit", "Unit")",
+                data: JSON.stringify(oUnit),
+            dataType: "json",
+            contentType: 'application/json; charset=utf-8',
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+
+                if (data.output === "success") {
+                    swal('confirmation', data.msg, 'success');
+                    //KendoWindowFunction(data.msg, "success", "");
+                    return false;
+                } else {
+                    KendoWindowFunction(data.msg, "error", "");
+                    return false;
+                }
+            }
+        });
+
+    });
+    });
+
+    //Company dropdown
+
+ $(document).ready(function () {
+
+        var company_id = '@companyId';
+        $("#company_id").val(company_id);
+
+        var company = $("#company_id").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Company",
+            dataTextField: "company_name",
+            dataValueField: "company_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCompanies", "Company")",
+                    type: "GET"
+                }
+            },
+
+        }
+        }).data("kendoComboBox");
+
+
+
+    var branch_id = $("#branch_id").kendoComboBox({
+        placeholder: "Select Branch",
+        dataTextField: "branch_name",
+        dataValueField: "branch_id",
+        dataSource: {
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=" + company_id,
+                type: "GET"
+            }
+        }
+
+    }
+    }).data("kendoComboBox");
+
+    });
+</script>
+
+<div class="row">
+    <div class="panel panel-success">
+        <div class="panel-heading">&nbsp;&nbsp;Add Unit</div>
+        <div class="panel-body">
+            <form id="UnitAdd">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="company_id">Company</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="company_id" id="company_id" style="width:80%;" disabled="disabled">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="branch_id">Branch Name</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="dropdown" name="branch_id" id="branch_id" style="width:80%;" disabled="disabled">
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="unit_title">Unit Title</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="unit_title" id="unit_title" style="width:80%;">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="address">Address</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="address" id="address" class="k-textbox" style="width:80%">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="phone_1">Phone 1</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="phone_1" id="phone_1" style="width:80%;">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label for="phone_2">Phone 2</label>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="k-textbox" name="phone_2" id="phone_2" style="width:80%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <br />
+
+
+                </div>
+                <div class="clearfix"></div>
+                <br />
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="button" class="k-button" id="UnitAddSubmit" value="Save Information" />
+                        <input type="hidden" class="textbox" name="unit_id" id="unit_id" style="width:80%;">
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br />
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="grid"></div>
+                    </div>
+
+                    <div id="kWindow"></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

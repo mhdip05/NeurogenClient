@@ -1,0 +1,961 @@
+﻿@{
+    ViewBag.Title = "Purchase Order";
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<style>
+    .panel {
+        margin-bottom: 0px;
+    }
+
+    .box {
+        border-top: none;
+    }
+
+  
+ </style>
+<br>
+<div class="panel panel-primary">
+    <div class="panel panel-heading">
+        <h4>Purchase Order</h4>
+    </div>
+    <div class="panel panel-body">
+        <!--Modal For Print Purchase Details-->
+        <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog" style="width: 850px;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        <h4 class="modal-title" id="myModalLabel">Purchase Order Details</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+
+                        </div>
+                        <div id="print-grid" style="font-size: 12px;"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button id="btnPrint" class="btn btn-primary">Print</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <!--Recieved Purchase Order-->
+            <div class="col-md-12" id="received_order" style="display: none;">
+                <div class="row">
+                    <div class="box box-primary">
+                        <h5 class="box-title" style="margin-left: 10px; border-bottom: 2px solid grey">Receive Purchase Order</h5>
+                        <form>
+                            <div class="box-body">
+                                <div class="row">    
+                                    <div class="col-md-4">
+                                        <label for="supplier_id">Supplier<small class="req"> </small></label>
+                                        <input id="received_supplier_name" name="received_supplier_name" class="k-textbox " placeholder="" type="text" value="" style="width: 100%;">
+                                        <input type="hidden" id="received_supplier_id"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>Note</label>
+                                        <textarea name="received_note" class="form-control" rows="1" cols="5" id="received_note"></textarea>
+                                    </div>
+                                    <div class="col-md-4" id="received_po_status">
+                                        <label>Purchase Order Status</label>
+                                        <input id="received_po_status_value" name="received_po_status_value" class="k-textbox " placeholder="" type="text" value="" style="width: 100%;">
+                                    </div>
+                                </div>
+                                <div class="clearfix"></div><hr>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="received-grid" style="font-size: 12px;"></div>
+                                    </div>
+                                </div><hr>
+                                <div class="row">
+                                    <div class="col-md-2" id="receive-button" style="display: none">
+                                        <button type="button" class="btn btn-success" style="width: 100%;" id="btnReceive"><b>Recieve</b></button>
+                                    </div>
+                                    <div class="col-md-2" id="reset-button">
+                                        <button type="button" class="btn btn-primary btnReset" style="width: 100%;" id="receiveBtnReset"><b>Reset</b></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!--Create Purchase Order-->
+            <div class="col-md-12" id="purchase_order">
+                <div class="row">
+                    <div class="box box-primary">
+                        <h4 class="box-title" style="margin-left: 10px; border-bottom: 2px solid grey">Create Purchase Order</h4>
+                        <form>
+                            <div class="box-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label for="supplier_id">Supplier<small class="req"> </small></label>
+                                        <input id="supplier_id" name="supplier_id" placeholder="" type="text" value="" style="width: 100%;">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>Note</label>
+                                        <textarea name="note" class="form-control" rows="1" cols="5" id="note"></textarea>
+                                    </div>
+                                    <div class="col-md-4" id="po_status" style="display: none;">
+                                        <label>Purchase Order Status</label>
+                                        <select class="form-control" id="po_status_value">
+                                            <option value="">Select Status...</option>
+                                            <option value="Created">Created</option>
+                                            <option value="Send To Supplier">Send To Supplier</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="clearfix"></div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="product-grid" style="font-size: 12px;"></div>
+                                    </div>
+                                </div><hr>
+
+                                <div class="row">
+                                    <div class="col-md-2" id="save-button">
+                                        <button type="button" class="btn btn-primary" style="width: 100%;" id="btnSave"><b>Submit</b></button>
+                                    </div>
+                                    <div class="col-md-2" id="update-button">
+                                        <button type="button" class="btn btn-primary" style="width: 100%;" id="btnUpdate"><b>Update</b></button>
+                                    </div>
+                                    <div class="col-md-2" id="reset-button">
+                                        <button type="button" class="btn btn-primary btnReset" style="width: 100%;" id="btnReset"><b>Reset</b></button>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="po_master_id" />
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div id="purchase-order-grid" style="font-size: 12px;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script id="action-template" type="text/x-kendo-template">
+    # if(status==='Send To Supplier' || status === 'Partially Received') {#
+        <a style="font-size:11px; text-decoration: none;" onclick="ReceivePurchaseOrder('#=po_master_id#')" href="\#" class="btn btn-success">Receive</a>
+    #}
+    else if(status==='Created') {#
+        <a style="font-size:11px; text-decoration: none;" onclick="UpdatePurchaseOrder('#=po_master_id#')" href="\#" class="btn btn-primary">Edit</a>
+    #}#
+    # if( status === 'Partially Received' || status === 'Received From Supplier') {#
+        <a style="font-size:11px; text-decoration: none;" onclick="Print('#=po_master_id#')" class="btn btn-info" data-toggle="modal" data-target="\#myModal">Print Receive Order</a>
+    #}#
+    # if( status === 'Send To Supplier') {#
+        <a style="font-size:11px; text-decoration: none;" onclick="OrderToSupplier('#=po_master_id#')" class="btn btn-warning" data-toggle="modal" >Order To Supplier</a>
+    #}#
+</script>
+<script>
+
+    $(document).ready(function () {
+        $("#update-button").hide();
+        LoadComboBox();  
+        PurchaseOrderList();
+        ProductGrid();
+    });
+
+    function OrderToSupplier(po_master_id) {      
+        window.open("@Url.Action("PurchaseOrderToSupplierReport", "Requisition")?po_master_id=" + po_master_id, "_blank");
+    }
+
+    /** Reset Buton Function **/
+    $(".btnReset").click(function () {
+        //GenPurchaseOrNumber();
+        $("#supplier_id").data("kendoComboBox").value("");
+        $("#note").val("");
+        $("#po_status").hide();
+        $("#save-button").show();
+        $("#update-button").hide();
+        $("#receive-button").hide();
+        $("#product-grid").data("kendoGrid").dataSource.data("");
+        $("#received-grid").css("display", "none");
+        $("#received_order").hide();
+        $("#purchase_order").show();
+
+    });
+
+    /** For Printing **/
+    function Print(po_master_id) {
+        $("#po_master_id").val(po_master_id);
+        PrintGrid();
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetReceivedAndPartialRecivedOrder", "Requisition")?po_master_id=" + po_master_id,
+            success: function (purchase_details) {
+                PrintGrid();
+                $("#print-grid").data("kendoGrid").dataSource.data(purchase_details);
+            }
+        });
+    }
+
+    /** Redirect to Printing View  **/
+    $("#btnPrint").click(function () {
+        var po_master_id = $("#po_master_id").val();
+        window.open("@Url.Action("PurchaseOrderReport","Requisition")?po_master_id=" + po_master_id, "_blank");
+    });
+
+
+    /** print Grid for view Order Details **/
+    function PrintGrid() {
+
+        var dataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "po_details_id",
+                    fields: {
+                        po_master_id: { type: "number", editable: false },
+                        po_details_id: { type: "number", editable: false },
+                        raw_materials_id: { type: "number", editable: false },
+                        raw_materials_name: { type: "string", editable: false },
+                        uom_id: { type: "number", editable: false },
+                        uom_name: { type: "string", editable: false },
+                        quantity: { type: "number", editable: false },
+                        received_quantity: { type: "number" },
+                        each_cost: { type: "number" },
+                        rest_quantity: { type: "number", editable: false },
+                        received_status: { type: "number", editable: false },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#print-grid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            sortable: true,
+            resizable: true,
+            height: "500px",
+            toolbar: [{ "name": "excel" }],
+            columns: [
+                { field: "raw_materials_name", title: "Product" },
+                { field: "quantity", title: "Quantity" },
+                { field: "uom_name", title: "Unit" },
+                { field: "rest_quantity", title: "Rest QTY" },
+                { field: "received_quantity", title: "Receive QTY" },
+                { field: "each_cost", title: "Each Cost (BDT)" },
+                { field: "received_status", title: "Status" }
+            ],
+        });
+    }
+
+    /** Received Purchase Order when click receive button**/
+    function ReceivePurchaseOrder(po_master_id) {
+        $("#received-grid").show();
+        $("#purchase_order").hide();
+        $("#received_order").show();
+        $("#po_master_id").val(po_master_id);
+        $("#receive-button").show();
+        $("#po_status").show();
+        $("#po_master_id").val(po_master_id);
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPurchaseOrderById", "Requisition")?po_master_id=" + po_master_id,
+            success: function (data) {
+               // $("#received_purchase_order_no").val(data.order_no).attr("readonly", true);
+               
+                $("#received_supplier_id").val(data.supplier_id).attr("readonly", true);
+                $("#received_warehouse_name").val(data.warehouse_name).attr("readonly", true);
+                $("#received_supplier_name").val(data.supplier_name).attr("readonly", true);
+                $("#received_note").val(data.note).attr("readonly", true);
+                $("#received_po_status_value").val(data.status).attr("readonly", true);
+
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetNotReceivedPurchaseDetails", "Requisition")?po_master_id=" + po_master_id,
+            success: function (purchase_details) {
+                ReceivedGrid();
+                $("#received-grid").data("kendoGrid").dataSource.data(purchase_details);
+            }
+        });
+    }
+
+    /** Receive Purchase Order **/
+    $("#btnReceive").click(function () {
+
+        var receive_grid = $("#received-grid").data("kendoGrid").dataSource.data();
+        var po_master_id = $("#po_master_id").val();
+
+        var ReceivedpurchaseOrderData = {
+            po_master_id: po_master_id,
+            updated_by: "@userId",
+            purchase_order_details_data: receive_grid
+        }
+
+        // console.log(receive_grid);
+
+        for (var i = 0; i < receive_grid.length; i++) {
+            var rest_quantity = receive_grid[i].rest_quantity;
+            var received_quantity = receive_grid[i].received_quantity;
+            var raw_materials_name = receive_grid[i].raw_materials_name;
+            if (received_quantity > rest_quantity) {
+                swal("Error", raw_materials_name + "'s Received Quantity Must Be Equal or Smaller Than Rest Quantity", "error");
+                return false;
+            }
+
+            if (receive_grid[i].warehouse_id === 0 || receive_grid[i].warehouse_id === null) {
+                swal("Error", raw_materials_name + "'s warehouse is missing, please select", "error");
+                return false;
+            }
+        }
+
+        //return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("ReceivePurchaseOrder", "Requisition")",
+            data: JSON.stringify(ReceivedpurchaseOrderData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                // console.log(data);
+                //return;
+                if (data.output == "error") {
+                    swal("Error", data.msg, "error");
+                    return false;
+                }
+                jQuery("#purchase-order-grid").data("kendoGrid").dataSource.read();
+                ReceivePurchaseOrder(po_master_id);
+
+                if (data.output == "Partially Received") {
+                    swal("Success", data.msg, "success");
+                    return false;
+                }
+
+                if (data.output == "Full Received") {
+                    swal("Success", data.msg, "success");
+                    $("#receive-button").hide();
+                    return false;
+                }
+
+            }
+        });
+        return true;
+    });
+
+    /** Purchase Order Received List **/
+    function ReceivedGrid() {
+        var dataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "po_details_id",
+                    fields: {
+                        po_master_id: { type: "number", editable: false },
+                        po_details_id: { type: "number", editable: false },
+                        raw_materials_id: { type: "number", editable: false },
+                        raw_materials_name: { type: "string", editable: false },
+                        uom_id: { type: "number", editable: false },
+                        uom_name: { type: "string", editable: false },
+                        quantity: { type: "number", editable: false },
+                        received_quantity: { type: "number" },
+                        each_cost: { type: "number" },
+                        rest_quantity: { type: "number", editable: false },
+                        warehouse_id: { type: "number", editable: true },
+                        warehouse_name: { type: "number", editable: true },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#received-grid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                //refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            dataBound: function (e) {
+                var grid = $("#received-grid").data("kendoGrid");
+                $(grid.tbody).on("click", "td", function (e) {
+                    var row = $(this).closest("tr");
+                    rowIdx = $("tr", grid.tbody).index(row);
+                    colIdx = $("td", row).index(this);
+                });
+            },
+            save: function (e) {
+                //console.log(e);
+                if (e.model.received_quantity == "" || e.model.received_quantity == null || e.model.received_quantity == 0) {
+                    e.model.received_quantity = 0;
+                    e.model.each_cost = 0;
+                    sweetAlert("Sorry...", "Please Enter Receive Quantity !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.received_quantity < 0) {
+                    sweetAlert("Sorry...", "Receive Quantity Cannot Be Less Than 0 !!!", "warning");
+                    e.model.received_quantity = 0;
+                    e.model.each_cost = 0;
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.each_cost == "" || e.model.each_cost == null) {
+                    sweetAlert("Sorry...", "Please Enter Each Cost !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.each_cost < 0) {
+                    sweetAlert("Sorry...", "Each Cannot Be Less Than 0 !!!", "warning");
+                    e.model.each_cost = 0;
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.received_quantity > e.model.quantity) {
+                    sweetAlert("Sorry...", "Receive Quantity Cannot Larger Than Quantity!!!", "warning");
+                    e.model.received_quantity = 0;
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.received_quantity > e.model.rest_quantity) {
+                    e.model.received_quantity = e.model.received_quantity;
+                    sweetAlert("Sorry...", "Receive Quantity Cannot Larger Than Rest Quantity!!!", "warning");
+                    e.model.received_quantity = e.model.received_quantity;
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            },
+
+            sortable: true,
+            resizable: true,
+            toolbar: [{ "name": "excel" }],
+            columns: [
+                { field: "raw_materials_name", title: "Product" },
+                { field: "quantity", title: "Quantity" },
+                { field: "uom_name", title: "Unit" },
+                { field: "rest_quantity", title: "Rest QTY" },
+                { field: "received_quantity", title: "Receive QTY" },
+                { field: "each_cost", title: "Each Cost (BDT)" },
+                {
+                    title: "Warehouse",
+                    field: "warehouse_name",
+                    template: "#= warehouse_name #",
+                    editor: function (container, options) {
+                        //console.log(options.model.product_category_id);
+                        //return;
+                        var input = $('<input required id="warehouse_id" name="warehouse_name">');
+                            input.appendTo(container);
+                            input.kendoDropDownList({
+                                dataTextField: "warehouse_name",
+                                dataValueField: "warehouse_id",
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            url: "@UrlConfig.Action("GetAllWarehouseByProduct", "Product")?productId=" + options.model.raw_materials_id,
+                                            type: "GET"
+                                    }
+                                }
+                            },
+                                select: function (e) {
+                                    var dataItem = this.dataItem(e.item.index());
+                                    var grid = $("#received-grid").data("kendoGrid");
+                                    var gridData = grid.dataSource.data();
+                                    gridData[rowIdx].warehouse_id = dataItem.warehouse_id;
+                                    gridData[rowIdx].warehouse_name = dataItem.warehouse_name;                                 
+                                    grid.refresh();
+                                },
+                            filter: "contains",
+                            suggest: true,
+                            placeholder: "-- Select --",
+                            }).appendTo(container);
+                        },
+                      width: "150px"
+                    },
+                { command: ["edit"], title: "Action" }
+            ],
+            editable: "inline"
+        });
+    }
+
+
+    /** Update Purchase Order and Sent to Supplier**/
+    function UpdatePurchaseOrder(po_master_id) {
+        $("#received_order").hide();
+        $("#purchase_order").show();
+        $("#po_status").show();
+        $("#save-button").hide();
+        $("#update-button").show();
+        $("#receive-button").hide();
+        $("#po_master_id").val(po_master_id);
+
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPurchaseOrderById", "Requisition")?po_master_id=" + po_master_id,
+            success: function (data) {
+                $("#supplier_id").data("kendoComboBox").value(data.supplier_id);
+                $("#note").val(data.note);
+                $("#po_status_value").val(data.status);
+
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPurchaseDetailsByPOId", "Requisition")?po_master_id=" + po_master_id,
+            success: function (purchase_details) {
+                $("#product-grid").data("kendoGrid").dataSource.data(purchase_details);
+            }
+        });
+    }
+
+
+    /** Update Purchase Order Or Sent To Suppliyer **/
+    $("#btnUpdate").click(function () {
+
+        var purchase_order_status = $("#po_status_value").val();
+        var po_master_id = $("#po_master_id").val();
+
+        if (purchase_order_status === "") {
+            swal("error", "Please Select Purchase Order Status", "error");
+            return false;
+        }
+
+        var supplier_id = $("#supplier_id").val();
+        var note = $("#note").val();
+        var product_grid = $("#product-grid").data("kendoGrid").dataSource.data();
+
+        if (supplier_id === "") {
+            swal("error", "Please Select Supplier", "error");
+            return false;
+        }
+        if (product_grid.length === 0) {
+            swal("Error", "Please Add Product", "error");
+            return false;
+        }
+
+        for (var i = 0; i < product_grid.length; i++) {
+            var raw_materials_id = product_grid[i].raw_materials_id;
+            var quantity = product_grid[i].quantity;
+            var uom_id = product_grid[i].uom_id;
+
+            if (raw_materials_id == 0 || quantity == 0 || uom_id == 0 || quantity < 0) {
+                swal("Error", "Any Empty Product, Empty Unit and 0 or Negative Quantity Are Not Allowed", "error");
+                return false;
+            }
+
+        }
+
+        var purchaseOrderData = {
+            po_master_id: po_master_id,
+            supplier_id: supplier_id,
+            note: note,
+            updated_by: "@userId",
+            status: purchase_order_status,
+            purchase_order_details_data: product_grid
+        }
+
+        //return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdatePurchaseOrder", "Requisition")",
+            data: JSON.stringify(purchaseOrderData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                // console.log(data);
+
+                swal("success", "Purchase Order Updated Successfully", "success");
+                if (purchase_order_status === "Send To Supplier") {
+                    $("#update-button").hide();
+                    jQuery("#purchase-order-grid").data("kendoGrid").dataSource.read();
+                }
+
+
+            }
+        });
+
+        return true;
+    });
+
+    /** Save Purchase Order **/
+    $("#btnSave").click(function () {
+
+        var supplier_id = $("#supplier_id").val();
+        var note = $("#note").val();
+        var product_grid = $("#product-grid").data("kendoGrid").dataSource.data();
+
+        if (supplier_id === "") {
+            swal("error", "Please Select Supplier", "error");
+            return false;
+        }
+
+        if (product_grid.length === 0) {
+            swal("Error", "Please Add Product", "error");
+            return false;
+        }
+
+        for (var i = 0; i < product_grid.length; i++) {
+            var raw_materials_id = product_grid[i].raw_materials_id;
+            var quantity = product_grid[i].quantity;
+            var uom_id = product_grid[i].uom_id;
+
+            if (raw_materials_id == 0 || quantity == 0 || uom_id == 0 || quantity < 0) {
+                swal("Error", "Any Empty Product, Empty Unit and 0 or Negative Quantity Are Not Allowed", "error");
+                return false;
+            }
+        }
+
+        var purchaseOrderData = {        
+            supplier_id: supplier_id,
+            note: note,
+            created_by: "@userId",
+            company_id: "@companyId",
+            purchase_order_details_data: product_grid
+        }
+
+        //console.log(purchaseOrderData);
+        // return;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SavePurchaseOrder", "Requisition")",
+            data: JSON.stringify(purchaseOrderData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                // console.log(data);
+                if (data.output === "exist_order") {
+                    swal({
+                        title: "error",
+                        text: data.msg,
+                        type: "error",
+                        showCancelButton: false
+                    });
+
+                } else {
+                    swal({
+                        title: "success",
+                        text: "Purchase Order Save Successfully",
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    jQuery("#purchase-order-grid").data("kendoGrid").dataSource.read();
+                    jQuery("#product-grid").data("kendoGrid").dataSource.read();
+                }
+
+            }
+        });
+        return true;
+    });
+
+    /** Current Date With Day Month Year Format **/
+    function CurrentDate(current_date) {
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = today.getFullYear();
+        current_date = dd + '/' + mm + '/' + yyyy;
+        return current_date;
+    }
+
+    /** Purchase Order List Grid **/
+    function PurchaseOrderList() {
+
+        jQuery("#purchase-order-grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPurchaseOrder", "Requisition")",
+                        type: "GET",
+                        complete: function () {
+
+                        }
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    errors: function (e) {
+                        if (e.output === "error") {
+                            swal("error", e.msg, "error");
+                        }
+                    },
+                    model: {
+                        id: "po_master_id",
+                        fields: {
+                            po_master_id: { type: "number" },
+                            order_no: { type: "string" },
+                            supplier_name: { type: "string" },
+                            created_date: { type: "string" },
+                            status: { type: "string" }
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            scrollable: true,
+            groupable: true,
+            resizable: true,
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+            columns: [
+                { field: "order_no", title: "Order No" },
+                { field: "supplier_name", title: "Supplier" },         
+                { field: "created_date", title: "Create Date" },
+                { field: "status", title: "Status" },
+                    {
+                        title: "Action",
+                        template: kendo.template($("#action-template").html()),
+                        width: "300px;"
+                    }
+
+            ]
+        });
+    }
+
+
+    /** Add Product Grid **/
+    function ProductGrid() {
+        var pdataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "po_details_id",
+                    fields: {
+                        po_details_id: { type: "number" },
+                        raw_materials_id: { type: "number" },
+                        raw_materials_name: { type: "string" },
+                        uom_id: { type: "number" },
+                        uom_name: { type: "string" },
+                        quantity: { type: "number" },
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#product-grid").kendoGrid({
+            selectable: true,
+            dataSource: pdataSource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                refresh: true,
+                /*input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]*/
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+                if (e.model.raw_materials_id == "" || e.model.raw_materials_id == null) {
+                    sweetAlert("Sorry...", "Please Select the RAW Material !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity == 0 || e.model.quantity == "0" || e.model.quantity == "" || e.model.quantity == 0.00) {
+                    sweetAlert("Sorry...", "Please add Quantity for RAW Material !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity < 0) {
+                    sweetAlert("Sorry...", "Quantity Cannot Be Negative !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.uom_id == "" || e.model.uom_id == null) {
+                    sweetAlert("Sorry...", "Please add UOM for RAW Material !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            },
+
+            toolbar: [{ name: "create", text: "Add Product" }],
+            columns: [
+                { field: "raw_materials_id", title: "Product", editor: GetRawMaterials, template: '#=raw_materials_name#' },
+                { field: "quantity", title: "Quantity" },
+                { field: "uom_id", title: "Unit", editor: GetUOM, template: '#=uom_name#' },
+                { command: ["edit", "destroy"], title: "Action" }
+            ],
+            editable: "inline"
+        });
+    }
+
+    /** Load All Combobox **/
+    function LoadComboBox() {
+//        jQuery("#warehouse_id").kendoComboBox({
+//            placeholder: "Select Warehouse...",
+//            dataTextField: "warehouse_name",
+//            dataValueField: "warehouse_id",
+//            dataSource: {
+//                transport: {
+//                    read: {
+//                        url: "@UrlConfig.Action("GetAllWarehouse", "Warehouse")?company_id=@companyId&branchid=@branchId",
+//                        type: "GET"
+//                    }
+//                }
+//            },
+//            filter: "contains",
+//            suggest: true
+        //        }).data("kendoComboBox");
+
+
+        jQuery("#supplier_id").kendoComboBox({
+            placeholder: "Select supplier...",
+            dataTextField: "supplier_name",
+            dataValueField: "supplier_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllSuppliers", "Supplier")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+    }
+
+    /** Get Product Which Selected From Grid **/
+    function GetRawMaterials(container, options) {
+        jQuery('<input required data-text-field="product_name" data-value-field="product_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: false,
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item);
+                    var grid = $("#product-grid").data("kendoGrid");
+                    var sel = grid.select();
+                    var sel_idx = sel.index();
+                    if (sel_idx == -1) {
+                        sel_idx = 0;
+                    }
+                    var gridData = grid.dataSource.data();
+
+                    var count = 0;
+                    for (var i = 0; i < gridData.length; i++) {
+                        if (dataItem.product_id == gridData[i].raw_materials_id) {
+                            count++;
+                        }
+                    }
+                    if (count > 0) {
+                        sweetAlert("Sorry...", "Selected Product is Duplicate !!!", "warning");
+                        e.preventDefault();
+                        return false;
+
+                    } else {
+                        gridData[sel_idx].raw_materials_id = dataItem.product_id;
+                        gridData[sel_idx].raw_materials_name = dataItem.product_name;
+                    }
+                },
+
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllTypeProduct", "Product")",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select Product",
+                filter: "contains",
+                suggest: true
+            });
+    }
+
+    /** Get Unit Of Measurement Which Selected From Grid **/
+    function GetUOM(container, options) {
+        jQuery('<input required data-text-field="uom_name" data-value-field="uom_id" data-bind="value:' + options.field + '"/>')
+            .appendTo(container)
+            .kendoDropDownList({
+                autoBind: false,
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item);
+                    var grid = $("#product-grid").data("kendoGrid");
+                    var sel = grid.select();
+                    var sel_idx = sel.index();
+                    var gridData = grid.dataSource.data();
+
+                    if (sel_idx == -1) {
+                        sel_idx = 0;
+                    }
+
+                    gridData[sel_idx].uom_id = dataItem.uom_id;
+                    gridData[sel_idx].uom_name = dataItem.uom_name;
+                },
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllUOM", "Diagnostic")",
+                            type: "GET"
+                        }
+                    }
+
+                },
+                optionLabel: "Select UOM...",
+                filter: "contains",
+                suggest: true
+            });
+    }
+</script>

@@ -1,0 +1,793 @@
+﻿@*  Author- MH dip
+    Date- 28-1-2019 *@
+@{
+    ViewBag.Title = "Leave check by HR";
+
+    var emp_id = ViewBag.emp_id;
+    var employee_leave_master_id = ViewBag.employee_leave_master_id;
+}
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+    }
+}
+
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        &nbsp; &nbsp;
+        <h3>Leave View For HR Approval</h3>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+    <div class="panel panel-info">
+    <div class="panel-heading">
+        <h6> Leave Details</h6>
+    </div>
+    <hr/>
+
+    <!--primary details-->
+    <div class="row" style="margin-left: 5px;">
+        <div class="clearfix"></div>
+        <div class="col-md-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Your ID </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="employee_code"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Name </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="employee_name"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for=""> Designation </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="designation"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Department </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="department"> </label>
+                </div>
+            </div>
+        </div>
+
+@*        <div class="col-md-4">*@
+@*            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">*@
+@**@
+@*                <div class="row">*@
+@*                    <div class="col-md-4">*@
+@*                        <label for="">Taken Casual Leave </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-1">*@
+@*                        <label for=""> : </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-7">*@
+@*                        <label for="" id="taken_casual_live"> </label>*@
+@*                    </div>*@
+@*                </div>*@
+@**@
+@*                <div class="row">*@
+@*                    <div class="col-md-4">*@
+@*                        <label for="">Taken Sick Leave </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-1">*@
+@*                        <label for=""> : </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-7">*@
+@*                        <label for="" id="taken_sick_leave"> </label>*@
+@*                    </div>*@
+@*                </div>*@
+@*                <div class="row">*@
+@*                    <div class="col-md-4">*@
+@*                        <label for="">Taken Earned Leave </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-1">*@
+@*                        <label for=""> : </label>*@
+@*                    </div>*@
+@**@
+@*                    <div class="col-md-7">*@
+@*                        <label for="" id="taken_earned_leave"> </label>*@
+@*                    </div>*@
+@*                </div>*@
+@*            </div>*@
+@*        </div>*@
+
+        <div class="col-md-4">
+            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="remain_casual_leave">Remain Casual Leave </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="remain_casual_leave_days"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="remain_sick_leave">Remain Sick Leave </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="remain_sick_leave_days"></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="earned_leave">Remain Earned Leave </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="remain_earned_leave_days"> </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr/>
+
+
+    <!--single taken details-->
+    <hr/>
+
+
+    <div class="row" style="margin-left: 5px;">
+        <div class="clearfix"></div>
+        <div class="col-md-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">From Date </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="from_date"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">To Date </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="to_date"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for=""> Total Day/Days </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="total_days"> </label>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="">Leave Type</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="Nature_of_Leave"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for=""> Nature Details </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="nature_details"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="">Address While On Leave</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="address_while_on_leave"> </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="">Details Of Leave</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="details_of_leave"> </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <hr/>
+
+    <!--handover details -->
+
+    <hr/>
+
+
+    <div class="row" style="margin-left: 5px;">
+        <div class="clearfix"></div>
+        <div class="col-md-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Handed Over Employee Code </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="handed_over_employee_code"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Handed Over Employe Name </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="handed_over_employee_name"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for=""> Handed Over Employee Designation </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="handed_over_designation_name"> </label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="">Handed Over Employee Department </label>
+                </div>
+
+                <div class="col-md-1">
+                    <label for=""> : </label>
+                </div>
+
+                <div class="col-md-7">
+                    <label for="" id="handed_over_department_name"> </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="">HOD Status</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hod_status"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="">Date</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hod_approval_date"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for=""> HOD Commnet </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hod_comment"> </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="row" style="background-color: white; border-left: 3px solid #0d6db6; padding: 5px; margin: 5px; min-height: 70px">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="">HR Status</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hr_status"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="" id="">Date</label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hr_approval_date"> </label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for=""> HR Commnet </label>
+                    </div>
+
+                    <div class="col-md-1">
+                        <label for=""> : </label>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="" id="hr_comment"> </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <hr/>
+
+    <hr/>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="col-md-2">
+                <label for="comment">HR Comment</label>
+            </div>
+
+            <div class="col-md-8">
+                <textarea name="comment" id="comment" rows="8" cols="18" style="width: 80%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+            </div>
+        </div>
+    </div>
+    <hr/>
+
+    <div class="row" style="margin-left: 7px">
+        
+        <div class="col-md-2">
+            <a href="@Url.Action("employeeleaveList", "HRMS")"><button type="button" class="btn btn-info" id="btnBack">Employee Leave List</button></a>
+        
+        </div>
+
+        <div class="col-md-offset-10">
+            <button type="button" class="btn btn-success" id="btnApprove">Approve </button>
+            <button type="button" class="btn btn-danger" id="btnReject">Reject </button>
+            
+        </div>
+
+
+    </div>
+    <div class="clearfix"></div>
+    <br/>
+    </div>
+
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        casual = 'casual';
+        sick = 'sick';
+        earned = 'earned';
+
+        var d = new Date();
+        var year = d.getFullYear();
+
+
+
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetEmployeeLeaveInfoByID", "HRMS")?emp_id=@emp_id&employee_leave_master_id=@employee_leave_master_id",
+            type: "GET",
+            success: function (data) {
+                //console.log(data);
+
+                $("#employee_code").html(data[0].employee_code);
+                $("#employee_name").html(data[0].employee_name);
+                $("#designation").html(data[0].designation_name);
+                $("#department").html(data[0].department_name);
+
+                $("#from_date").html(data[0].from_date);
+                $("#to_date").html(data[0].to_date);
+                $("#total_days").html(data[0].total_days);
+                $("#Nature_of_Leave").html(data[0].nature_of_leave);
+                $("#nature_details").html(data[0].nature_type);
+                $("#address_while_on_leave").html(data[0].address_while_on_leave);
+                $("#details_of_leave").html(data[0].details_of_leave);
+                $("#handed_over_employee_code").html(data[0].handed_over_employee_code);
+                $("#handed_over_employee_name").html(data[0].handed_over_employee_name);
+                $("#handed_over_designation_name").html(data[0].handed_over_designation_name);
+                $("#handed_over_department_name").html(data[0].handed_over_department_name);
+                $("#hr_comment").html(data[0].comment);
+                $("#hr_status").html(data[0].hr_status);
+                $("#hod_status").html(data[0].status);
+                $("#hod_comment").html(data[0].hod_comment);
+                $("#hr_approval_date").html(data[0].hr_approval_date);
+                $("#hod_approval_date").html(data[0].hod_approval_date);
+
+                //calculation
+                if (casual) {
+                    $.ajax({
+                        url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@emp_id" + "&nature_of_leave=" + casual + "&year=" + data[0].year,
+                        type: "GET",
+                        success: function (data) {
+                            if (data[0] != null) {
+                                $("#taken_casual_live").html(data[0].total_days);
+                                // Remain Casual
+                                $.ajax({
+                                    url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + casual,
+                                    type: "GET",
+                                    success: function (data2) {
+
+                                        $("#remain_casual_leave_days").html(data2[0].total_days - data[0].total_days);
+                                        // alert(remainCasual);
+                                    }
+                                });
+
+                            } else {
+                                $("#taken_casual_live").html(0);
+                            }
+
+                        }
+                    });
+                }
+
+                if (sick) {
+                    $.ajax({
+                        url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@emp_id" + "&nature_of_leave=" + sick + "&year=" + data[0].year,
+                        type: "GET",
+                        success: function (data) {
+                            // console.log(data);
+                            if (data[0] != null) {
+                                $("#taken_sick_leave").html(data[0].total_days);
+                                //remain sick
+                                $.ajax({
+                                    url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + sick,
+                                    type: "GET",
+                                    success: function (data2) {
+                                        $("#remain_sick_leave_days").html(data2[0].total_days - data[0].total_days);
+                                    }
+                                });
+
+                            } else {
+                                $("#taken_sick_leave").html(0);
+                            }
+                        }
+                    });
+                }
+
+                if (earned) {
+                    $.ajax({
+                        url: "@UrlConfig.Action("getEmployeelTotalLeaveByNature", "HRMS")?employee_id=@employee_id" + "&nature_of_leave=" + earned + "&year=" + data[0].year,
+                        type: "GET",
+                        success: function (data) {
+                            //console.log(data);
+                            if (data[0] != null) {
+                                $("#taken_earned_leave").html(data[0].total_days);
+                                $.ajax({
+                                    url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + earned,
+                                    type: "GET",
+                                    success: function (data1) {
+                                        //console.log(data1);
+                                        var a = $("#remain_earned_leave_days").html(data1[0].total_days - data[0].total_days);
+                                        //console.log(a);
+                                    }
+                                });
+                            } else {
+                                $("#taken_earned_leave").html(0);
+                            }
+                        }
+                    });
+                }
+
+            }
+        });
+
+
+        if (casual) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + casual,
+                type: "GET",
+                success: function (data1) {
+                    //console.log(data1);
+                    $("#remain_casual_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+        if (sick) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + sick,
+                type: "GET",
+                success: function (data1) {
+                    // console.log(data1);
+                    $("#remain_sick_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+        if (earned) {
+            $.ajax({
+                url: "@UrlConfig.Action("getLeavelInfo", "HRMS")?leave_info=" + earned,
+                type: "GET",
+                success: function (data1) {
+                    //console.log(data1);
+                    $("#remain_earned_leave_days").html(data1[0].total_days);
+
+                    // console.log(data1[0].total_days);
+
+                }
+            });
+        }
+
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetEmployeeLeaveInfoByID", "HRMS")?emp_id=@emp_id&employee_leave_master_id=@employee_leave_master_id",
+            type: "GET",
+            success: function (data1) {
+                console.log(data1);
+
+                var hr_status = data1[0].hr_status;
+                var hod_status = data1[0].status;
+                    
+                if (hr_status == "Approved by HR") {
+                    $("#hr_status").css({ background: "green", color: "white", padding: "5px", 'border-radius': "5px" });
+                    //$("#comment").val(data1[0].comment);
+                    $("#btnReject").hide();
+                    $("#btnApprove").hide();
+
+                } else if (hr_status == "Rejected by HR") {
+                    $("#hr_status").css({ background: "red", color: "white", padding: "5px", 'border-radius': "5px" });
+                    //$("#comment").val(data1[0].comment);
+
+                }
+
+                if (hod_status == "Approved by department head") {
+                    $("#hod_status").css({ background: "green", color: "white", padding: "5px", 'border-radius': "5px" });
+                }
+
+            }
+        });
+
+
+        $("#btnApprove").click(function () {
+            var employee_leave_master_id = "@employee_leave_master_id";
+            var comment = $("#comment").val();
+
+            var hrApproveStatus = {
+
+                employee_leave_master_id: employee_leave_master_id,
+                comment: comment
+            }
+
+            console.log(hrApproveStatus);
+            if (comment != "") {
+                $.ajax({
+                    type: "PUT",
+                    url: "@UrlConfig.Action("hrLeaveAcceptation","HRMS")",
+                    data: JSON.stringify(hrApproveStatus),
+                    dataType: "json",
+                    contentType: "application/json",
+                    success: function (returnData) {
+
+                        Loading(false);
+                        swal('Success', "Approved by HR successfully", 'success');
+                        $(".confirm").click(function () {
+                            //var url = '@Url.Action("employeeleaveList", "HRMS")';
+                            window.location.reload();
+
+                        });
+                    }
+                });
+
+            } else {
+                Loading(false);
+                swal("ERROR", "Please write your comment about this leave", "error");
+            }
+
+        });
+
+
+        $("#btnReject").click(function () {
+
+            var employee_leave_master_id = "@employee_leave_master_id";
+            var comment = $("#comment").val();
+
+            var hrRejectStatus = {
+
+                employee_leave_master_id: employee_leave_master_id,
+                comment: comment
+            }
+
+            console.log(hrRejectStatus);
+            if (comment != "") {
+                $.ajax({
+                    type: "PUT",
+                    url: "@UrlConfig.Action("hrLeaveRejection","HRMS")",
+                    data: JSON.stringify(hrRejectStatus),
+                    dataType: "json",
+                    contentType: "application/json",
+                    success: function (returnData) {
+
+                        Loading(false);
+                        swal('Success', "Rejected by HR successfully", 'success');
+                        $(".confirm").click(function () {
+                            //var url = '@Url.Action("employeeleaveList", "HRMS")';
+                            window.location.reload();
+
+                        });
+
+                    }
+                });
+
+            } else {
+                Loading(false);
+                swal("ERROR", "Please write your comment about this leave", "error");
+            }
+
+        });
+
+    });
+
+
+
+
+
+</script>

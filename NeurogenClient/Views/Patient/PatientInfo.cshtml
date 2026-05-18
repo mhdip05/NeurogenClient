@@ -1,0 +1,1960 @@
+﻿
+@{
+    ViewBag.Title = "Patient Info";
+    var patientId = ViewBag.patientId;
+    //
+    var employeId = "";
+    var roleTypeId = "";
+    var employeeUserName = "";
+    var roleName = "";
+    var employeeName = "";
+    //if (Session["employee_id"] != null)
+    //{
+    //    employeId = Session["employee_id"].ToString();
+    //    roleTypeId = Session["role_type_id"].ToString();
+    //    roleName = Session["role_name"].ToString();
+    //    roleTypeId = Session["role_name"].ToString();
+    //    employeeUserName = Session["employee_user_name"].ToString();
+    //    employeeName = Session["employee_name"].ToString();
+    //}
+
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+
+<style>
+    .oe_title {
+        color: #2196F3;
+    }
+
+    .demo-section * + h4 {
+        margin-top: 5em;
+    }
+
+    .demo-section .k-tabstrip .k-content {
+        min-height: 140px;
+    }
+
+   
+
+    .k-tabstrip > .k-content, .k-panelbar .k-tabstrip > .k-content1 {
+        border-style: solid;
+        border-width: 1px;
+        margin: 0 0.29em 0.3em;
+        padding: 2.3em 0.92em;
+        position: static;
+        border-color: #E5E7E9;
+    }
+
+    form label {
+        font-weight: bold;
+        font-size: 12px;
+    }
+
+    /* The container */
+    .radio_style {
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        font-size: 12px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+
+        /* Hide the browser's default radio button */
+        .radio_style input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+    /* Create a custom radio button */
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 25px;
+        width: 25px;
+        background-color: #eee;
+        border-radius: 50%;
+    }
+
+    .checkboxmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 25px;
+        width: 25px;
+        background-color: #eee;
+    }
+
+    /* On mouse-over, add a grey background color */
+
+    /* When the radio button is checked, add a blue background */
+    .radio_style input:checked ~ .checkmark {
+        background-color: #2196F3;
+    }
+
+    .radio_style input:checked ~ .checkboxmark {
+        background-color: #2196F3;
+    }
+
+    /* Create the indicator (the dot/circle - hidden when not checked) */
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    .checkboxmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    /* Show the indicator (dot/circle) when checked */
+    .radio_style input:checked ~ .checkmark:after {
+        display: block;
+    }
+
+    .radio_style input:checked ~ .checkboxmark:after {
+        display: block;
+    }
+
+    /* Style the indicator (dot/circle) */
+    .radio_style .checkmark:after {
+        top: 9px;
+        left: 9px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: white;
+    }
+
+    .radio_style .checkboxmark:after {
+        top: 9px;
+        left: 9px;
+        width: 8px;
+        height: 8px;
+        background: white;
+    }
+
+    .container {
+        width: 5px;
+    }
+
+    .validation {
+        color: red;
+        font-size: 16px;
+        margin-left: 5px;
+    }
+</style>
+
+<div class="row">
+    <div class="panel panel-info" style="padding: 10px;">
+        <div class="panel-heading">
+            <h3>Patient Info Assessment</h3>
+        </div>
+    <div class="panel-body">  
+    <div id="example">
+    <div class="demo-section k-content">
+    <div id="tabstrip-left" style="background: white">
+    <ul style="" id="tab_list">
+        <li class="k-state-active" id="general_info_list">
+            General Info
+        </li>
+        <li>
+            Parenatal History
+        </li>
+        <li>
+            Labor and Birth Information
+        </li>
+        <li>
+            Health Development & Family History
+        </li>
+        <li>
+            Milestones Development
+        </li>
+        <li>
+            O/E
+        </li>
+        <li>
+            Investigation
+        </li>
+    </ul>
+
+    <div id="general_info_content">
+        <form id="general_info_form">
+            <div class="row">
+                <div class="col-md-1">
+                    <label for="first_name">Patient First Name</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="first_name" id="first_name" placeholder="" style="width: 100%;">
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="last_name">Patient Last Name</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="last_name" id="last_name" placeholder="" style="width: 100%;">
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="age">Age (Years)</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="age" id="age" placeholder="" style="width: 100%;">
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <br/>
+
+            <div class="row">
+                <div class="col-md-1">
+                    <label for="fathers_name">Patient Father's Name</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="k-textbox" name="fathers_name" id="fathers_name" placeholder="" style="width: 100%;">
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="gender">Sex</label>
+                </div>
+                <div class="col-md-2">
+                    <label class="radio_style" id="male_gender_label" style="margin-right: 10px;">
+                        Male
+                        <input type="radio" name="gender" id="male_gender" value="Male">
+                        <span class="checkmark"></span>
+                    </label>
+
+                    <label class="radio_style" id="female_gender_lable" style="margin-right: 10px;">
+                        Female
+                        <input type="radio" name="gender" id="female_gender" value="Female">
+                        <span class="checkmark"></span>
+                    </label>
+
+                    <label class="radio_style" id="other_gender_lable">
+                        Other
+                        <input type="radio" name="gender" id="other_gender" value="Other">
+                        <span class="checkmark"></span>
+                    </label>
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="dob">Date Of Birth</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="dob" id="dob" placeholder="mm/dd/yyyy" style="width: 100%;">
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <br/>
+
+            @*<div class="row">
+                                        <div class="col-md-1">
+                                            <label for="D/H">D/H:</label>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="text" class="k-textbox" name="D/H" id="D/H" placeholder="" style="width: 100%;">
+                                        </div>
+
+                                        <div class="col-md-1 ">
+                                            <label for="presenting_complain">Presenting Complaints <span class="validation"></span></label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <textarea name="presenting_complain" id="presenting_complain" rows="8" cols="12" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                                        </div>
+                                    </div>*@
+
+            @*<hr />
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <input type="button" class="k-button" id="btnGeneralInformation" value="Save General Information" />
+                                        </div>
+                                    </div>*@
+        </form>
+    </div>
+
+    <!--Parental Info-->
+    <div id="prenatal_info_content">
+    <form id="prenatal_info_form">
+    <div class="row">
+        <div class="col-md-2">
+            <label for="number_of_pregnancies">Number Of Pregnancies before this birth</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="number_of_pregnancies" id="number_of_pregnancies" placeholder="" style="width: 100%;">
+        </div>
+
+
+        <div class="col-md-2 ">
+            <label for="mother_condition">During The Pregnancy Did The Mother Have &#8595;</label>
+        </div>
+
+    </div>
+
+    <div class="clearfix"></div>
+    <br/>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2 ">
+            <label for="toxemia">Toxemia (High Blood Pressure)</label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="toxemia_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="toxemia" id="toxemia_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="toxemia_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="toxemia" id="toxemia_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="toxemia_label_unknown">
+                UNKNOWN
+                <input type="radio" name="toxemia" id="toxemia_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2">
+            <label for="pre_eclampsia">Pre-Eclampsia </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="pre_eclampsia_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="pre_eclampsia" id="pre_eclampsia_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="pre_eclampsia_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="pre_eclampsia" id="pre_eclampsia_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="pre_eclampsia_label_unknown">
+                UNKNOWN
+                <input type="radio" name="pre_eclampsia" id="pre_eclampsia_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2 ">
+            <label for="diabetes">Diabetes </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="diabetes_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="diabetes" id="diabetes_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="diabetes_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="diabetes" id="diabetes_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="diabetes_label_unknown">
+                UNKNOWN
+                <input type="radio" name="diabetes" id="diabetes_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2 ">
+            <label for="rh_factor_incompatibility">RH Factor Incompatibility </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="rh_factor_incompatibility_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="rh_factor_incompatibility" id="rh_factor_incompatibility_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="rh_factor_incompatibility_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="rh_factor_incompatibility" id="rh_factor_incompatibility_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="rh_factor_incompatibility_label_unknown">
+                UNKNOWN
+                <input type="radio" name="rh_factor_incompatibility" id="rh_factor_incompatibility_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2 ">
+            <label for="x_rays_or_other_radiation">X-rays, other possible radiation exposure </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="x_rays_or_other_radiation_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="x_rays_or_other_radiation" id="x_rays_or_other_radiation_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="x_rays_or_other_radiation_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="x_rays_or_other_radiation" id="x_rays_or_other_radiation_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="x_rays_or_other_radiation_label_unknown">
+                UNKNOWN
+                <input type="radio" name="x_rays_or_other_radiation" id="x_rays_or_other_radiation_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2">
+            <label for="accident_illnesses_surgery">Accidents, illnesses surgery </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="accident_illnesses_surgery_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="accident_illnesses_surgery" id="accident_illnesses_surgery_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="accident_illnesses_surgery_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="accident_illnesses_surgery" id="accident_illnesses_surgery_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="accident_illnesses_surgery_label_unknown">
+                UNKNOWN
+                <input type="radio" name="accident_illnesses_surgery" id="accident_illnesses_surgery_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-2 ">
+            <label for="infection_contagious_diseases">Infection/exposures to contagious diseases </label>
+        </div>
+
+        <div class="col-md-3">
+            <label class="radio_style" id="infection_contagious_diseases_label_yes" style="margin-right: 10px;">
+                YES
+                <input type="radio" name="infection_contagious_diseases" id="infection_contagious_diseases_yes" value="yes">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="infection_contagious_diseases_label_no" style="margin-right: 10px;">
+                NO
+                <input type="radio" name="infection_contagious_diseases" id="infection_contagious_diseases_no" value="no">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="infection_contagious_diseases_label_unknown">
+                UNKNOWN
+                <input type="radio" name="infection_contagious_diseases" id="infection_contagious_diseases_unknown" checked="checked" value="unknown">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+    <hr/>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="button" class="k-button" id="btnParentalInformation" value="Save Parental Information"/>
+        </div>
+    </div>
+    </form>
+    </div>
+
+    <!--Labor and Birth Information-->
+    <div class="labor_and_birth_information_content">
+    <form>
+    <div class="row">
+
+        <div class="col-md-1">
+            <label for="x_rays_or_other_radiation">The baby was born </label>
+        </div>
+
+        <div class="col-md-1">
+            <span style="margin-right: 5px;"><input type="checkbox" id="uncheck_on_time" name="uncheck_on_time"></span>
+            <label class="radio_style" id="the_baby_was_born_on_time_label">
+                On Time &nbsp;
+                <input type="radio" name="the_baby_was_born" id="the_baby_was_born_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="col-md-2">
+                <input type="text" class="k-textbox" name="the_baby_was_born" id="the_baby_was_born_weeks_early" placeholder="" style="width: 100%;">
+            </div>
+            <div class="col-md-2">
+                <label for="D/H">Weeks Early</label>
+            </div>
+
+
+            <div class="col-md-2">
+                <input type="text" class="k-textbox" name="the_baby_was_born" id="the_baby_was_born_weeks_later" placeholder="" style="width: 100%;">
+            </div>
+            <div class="col-md-2">
+                <label for="D/H">Weeks Late</label>
+            </div>
+        </div>
+
+
+        <div class="col-md-1 ">
+            <label for="birth_weight">Birth Weight</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="birth_weight" id="birth_weight" placeholder="" style="width: 100%;">
+        </div>
+
+    </div>
+    <div class="clearfix"></div>
+    <br/>
+    <hr/>
+
+    <!--Start Mode Of delivery -->
+    <div class="row">
+        <div class="col-md-1">
+            <label for="mode_of_delivery">Mode OF Delivery </label>
+        </div>
+
+        <div class="col-md-2">
+            <label class="radio_style" id="normal_vaginal_delivery_mode">
+                Normal Vaginal Delivery
+                <input type="radio" name="mode_of_delivery" id="normal_vaginal_delivery" checked="checked" value="normal_vaginal_delivery">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+        <div class="col-md-2">
+            <label class="radio_style" id="breech_mode" style="margin-left: 20px;">
+                Breech
+                <input type="radio" name="mode_of_delivery" id="breech" value="breech">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+        <div class="col-md-2">
+            <label class="radio_style" id="forceps_mode" style="margin-left: 20px;">
+                Forceps
+                <input type="radio" name="mode_of_delivery" id="forceps" value="forceps">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+
+        <div class="col-md-2">
+            <label class="radio_style" id="vacuum_extraction_mode" style="margin-left: 20px;">
+                Vacuum Extraction
+                <input type="radio" name="mode_of_delivery" id="vacuum_extraction" value="vacuum_extraction">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+        <div class="col-md-2">
+            <label class="radio_style" id="c_section_mode" style="margin-left: 20px;">
+                C-Section
+                <input type="radio" name="mode_of_delivery" id="c_section" value="c_section_mode">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+    <!--Start Mode Of delivery -->
+    <div class="clearfix"></div>
+    <br>
+    <div class="row">
+        <div class="col-md-2">
+            <label for="why_c_section">If C-Section, Why?</label>
+        </div>
+
+        <div class="col-md-4">
+            <textarea name="why_c_section" id="why_c_section" rows="8" cols="12" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: -129px; padding-left: 8px"></textarea>
+        </div>
+    </div>
+    <hr/>
+
+    <!--Start Special care -->
+    <div class="row">
+        <div class="col-md-2">
+            <label for="special_care_after_delivery">Did The Baby had any special care after the delivery ?</label>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="breathing_with_oxygen_care">
+                    Breathing With Oxygen
+                    <input type="checkbox" name="breathing_with_oxygen" id="breathing_with_oxygen" value="breathing_with_oxygen" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="blood_transfusion_care">
+                    Blood Transfusion
+                    <input type="checkbox" name="blood_transfusion" id="blood_transfusion" value="blood_transfusion" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="neo_natal_intensive">
+                    Neo-Natal Intensive Care
+                    <input type="checkbox" name="neo_natal_intensive_care" id="neo_natal_intensive_care" value="neo_natal_intensive_care" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+    <br>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="x-rays_care">
+                    X-Rays
+                    <input type="checkbox" name="x_rays" id="x_rays" value="x_rays" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="infection_care">
+                    Infection Care: Antibiotics
+                    <input type="checkbox" name="infection_care_antibiotics" id="infection_care_antibiotics" value="infection_care_antibiotics" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="Sezure_care">
+                    Sezure Care, Poor Feeding
+                    <input type="checkbox" name="sezure_care_poor_feeding" id="sezure_care_poor_feeding" value="sezure_care_poor_feeding" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+    <br>
+
+    <div class="row">
+        <div class="col-md-2">
+
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="jaundice_care">
+                    Jaundice
+                    <input type="checkbox" name="jaundice" id="jaundice" value="jaundice" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="col-md-4">
+                <label class="radio_style" id="body_temperatuer_care">
+                    Help To Regulate Body Temperature
+                    <input type="checkbox" name="help_to_regulate_body_temperature" id="help_to_regulate_body_temperature" value="help_to_regulate_body_temperature" class="special_care">
+                    <span class="checkboxmark"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+    <br>
+
+    <!--Start Special care -->
+    <hr/>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="button" class="k-button" id="btnLabourAndBirthInformation" value="Save Labour And Birth Information"/>
+        </div>
+    </div>
+    </form>
+    </div>
+    <div class="health_development_content">
+        <h5>Early Childhood Health and Development (Birth to 18 months)</h5><hr/>
+        <form>
+            <div class="row">
+
+                <div class="col-md-1">
+                    <label for="how_was_the_baby_fed">How was the baby fed ?</label>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="col-md-1">
+                        <label for="breast">Breast</label>
+                    </div>
+                    <div class="col-md-1">
+                        <input type="text" class="k-textbox" name="breast" id="breast" placeholder="" value="0">
+                    </div>
+                    <div class="col-md-1">
+                        <span id="month_label" style="font-size: 11px; font-weight: bold">Month</span>
+                    </div>
+
+                    <div class="col-md-1 "></div>
+                    <div class="col-md-1 ">
+                        <label for="breast">Bottle</label>
+                    </div>
+                    <div class="col-md-1">
+                        <input type="text" class="k-textbox" name="bottle" id="bottle" placeholder="" value="0">
+                    </div>
+                    <div class="col-md-1">
+                        <span id="month_label" style="font-size: 11px; font-weight: bold">Month</span>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="col-md-3">
+                        <label for="sleep_problme">Did The Baby Have Sleep Problemn</label>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="radio_style" id="sleep_problem_label_yes" style="margin-right: 10px;">
+                            YES
+                            <input type="radio" name="sleep_problem" id="sleep_problem_yes" value="yes">
+                            <span class="checkmark"></span>
+                        </label>
+
+                        <label class="radio_style" id="sleep_problem_label_no" style="margin-right: 10px;">
+                            NO
+                            <input type="radio" name="sleep_problem" id="sleep_problem_no" value="no">
+                            <span class="checkmark"></span>
+                        </label>
+
+                        <label class="radio_style" id="sleep_problem_label_unknown">
+                            UNKNOWN
+                            <input type="radio" name="sleep_problem" id="sleep_problem_unknown" checked="checked" value="">
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+
+                </div>
+
+            </div><hr/>
+            <div class="clearfix"></div>
+
+            <div class="row">
+                <div class="col-md-1">
+                    <label for="breast">Please Describe any feeding or eating problems</label>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="feeding_or_eating_problem" id="feeding_or_eating_problem" rows="8" cols="8" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                </div>
+            </div><hr/>
+            <div class="clearfix"></div>
+
+            <div class="row">
+                <div class="col-md-1">
+                    <h5>Family History</h5>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-1">
+                    <label for="Consanguinity">Consanguinity</label>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="Consanguinity" id="Consanguinity" rows="8" cols="8" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="breast">Positive Family History for NDD</label>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="positive_family_history_for_ndd" id="positive_family_history_for_ndd" rows="8" cols="8" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                </div>
+            </div>
+            <hr/>
+            <div class="row">
+                <div class="col-md-12">
+                    <input type="button" class="k-button" id="btn_health_and_development_info" value="Save Health & Development Information"/>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!--Start milestone development-->
+    <div class="milestone_develpment_content">
+    <form id="milestone_development">
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="social_smile">Social Smile (1.5 - 3 Months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="social_smile_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="Social_smile" id="Social_smile_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="social_smile_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="Social_smile" id="social_smile_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="social_smile_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="Social_smile" id="social_smile_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="social_smile_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="Social_smile" id="social_smile_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="neck_control">Neck Control (3 - 5 Months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="neck_control_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="neck_control" id="neck_control_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="neck_control_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="neck_control" id="neck_control_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="neck_control_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="neck_control" id="neck_control_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="neck_control_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="neck_control" id="neck_control_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="sit_without_support">Sit without support (8-12 Months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="sit_without_support_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="sit_without_support" id="sit_without_support_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="sit_without_support_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="sit_without_support" id="sit_without_support_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="sit_without_support_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="sit_without_support" id="sit_without_support_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="sit_without_support_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="sit_without_support" id="sit_without_support_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="walk_without_holding_on">Walk Without Holding On (12- 5 Months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="walk_without_holding_on_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="walk_without_holding_on" id="walk_without_holding_on_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="walk_without_holding_on_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="walk_without_holding_on" id="walk_without_holding_on_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="walk_without_holding_on_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="walk_without_holding_on" id="walk_without_holding_on_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="walk_without_holding_on_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="walk_without_holding_on" id="walk_without_holding_on_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="first words">First words (9 - 12 months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="first words_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="first_words" id="first words_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="first words_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="first_words" id="first words_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="first words_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="first_words" id="first words_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="first words_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="first_words" id="first words_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="2_3_words_sentence">2-3 Words Sentence (24 - 36 months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="2_3_words_sentence_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="2_3_words_sentence" id="2_3_words_sentence_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="2_3_words_sentence_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="2_3_words_sentence" id="2_3_words_sentence_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="2_3_words_sentence_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="2_3_words_sentence" id="2_3_words_sentence_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="2_3_words_sentence_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="2_3_words_sentence" id="2_3_words_sentence_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-2">
+            <label for="tells_self_name">Tells Self Name (60 months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="tells_self_name_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="tells_self_name" id="tells_self_name_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="tells_self_name_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="tells_self_name" id="tells_self_name_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="tells_self_name_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="tells_self_name" id="tells_self_name_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="tells_self_name_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="tells_self_name" id="tells_self_name_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-2">
+            <label for="Potty_trained_during_the_day_no_diapers">Potty trained during the day/no diapers (60 months)</label>
+        </div>
+
+        <div class="col-md-4">
+            <label class="radio_style" id="Potty_trained_during_the_day_no_diapers_early_label" style="margin-right: 10px;">
+                Early
+                <input type="radio" name="Potty_trained_during_the_day_no_diapers" id="Potty_trained_during_the_day_no_diapers_early" value="early">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="Potty_trained_during_the_day_no_diapers_on_time_label" style="margin-right: 10px;">
+                On Time
+                <input type="radio" name="Potty_trained_during_the_day_no_diapers" id="Potty_trained_during_the_day_no_diapers_on_time" value="on_time">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="Potty_trained_during_the_day_no_diapers_late_label" style="margin-right: 10px;">
+                Late
+                <input type="radio" name="Potty_trained_during_the_day_no_diapers" id="Potty_trained_during_the_day_no_diapers_late" value="late">
+                <span class="checkmark"></span>
+            </label>
+
+            <label class="radio_style" id="Potty_trained_during_the_day_no_diapers_cant_reacall">
+                Can't Reacall
+                <input type="radio" name="Potty_trained_during_the_day_no_diapers" id="Potty_trained_during_the_day_no_diapers_cant_reacall" checked="checked" value="cannot_recall">
+                <span class="checkmark"></span>
+            </label>
+        </div>
+    </div>
+    <hr/>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="button" class="k-button" id="btnMilestonDevelopment" value="Save Milestone Development Information"/>
+        </div>
+    </div>
+    </form>
+    </div>
+    <!--End Milestone development-->
+    <!--Start OE Tab-->
+    <div id="o_e_content">
+    <form id="o_e">
+    <h5 class="oe_title">General Examination</h5><hr/>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="head_circumference">Head Circumference (CM)</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="head_circumference" id="head_circumference" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1">
+            <label for="weight">Weight (kg)</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="weight" id="weight" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1">
+            <label for="age">Height (CM)</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="height" id="height" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+    <div class="clearfix"></div>
+    <br/>
+
+    <div class="row">
+        <div class="col-md-1">
+            <label for="appearance">Appearance</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="appearance" id="appearance" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="vital_signs">Vital Signs</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="vital_signs" id="vital_signs" placeholder="" style="width: 100%;">
+        </div>
+
+        @*<div class="col-md-1">
+                                            <label for="other_general_examination">Others</label>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="text" class="k-textbox" name="other_general_examination" id="other_general_examination" placeholder="" style="width: 100%;">
+                                        </div>*@
+    </div>
+    <hr/>
+    <div class="clearfix"></div>
+    <br>
+
+    <h5 class="oe_title">Nervous System Examination</h5><hr/>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="higher_psychic_function">Higher Psychic Function</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="higher_psychic_function" id="higher_psychic_function" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1">
+            <label for="cranial_nerves">Cranila Nerves</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="cranial_nerves" id="cranial_nerves" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="motor">Motor</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="motor" id="motor" placeholder="" style="width: 100%;">
+        </div>
+    </div><hr/>
+    <div class="clearfix"></div>
+    <br>
+
+
+    <h5 class="oe_title">Muscle Bulk</h5><hr/>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="tone">Tone</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="tone" id="tone" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="power">Power</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="power" id="power" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="jerks">Jerks</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="jerks" id="jerks" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-1">
+            <label for="planter">Plantar</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="planter" id="planter" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="gait">Gait</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="gait" id="gait" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="cerebellar_function">Cerebellar Function</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="cerebellar_function" id="cerebellar_function" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-1">
+            <label for="involuntary_movement">Involuntary Movement</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="involuntary_movement" id="involuntary_movement" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1">
+            <label for="sensory">Sensory</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="sensory" id="sensory" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="sign_of_meningeal_irritation">Sign of Meningeal Irritation</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="sign_of_meningeal_irritation" id="sign_of_meningeal_irritation" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="spine">Spine</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="spine" id="spine" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+
+    <hr/>
+    <div class="clearfix"></div>
+    <br>
+
+    <h5 class="oe_title">Systemic Examination</h5><hr/>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="cardiovascular">Cardiovascular</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="cardiovascular" id="cardiovascular" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="respiratory">Respiratory</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="respiratory" id="respiratory" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="git">GIT</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="git" id="git" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="musculoskeletal">Musculoskeletal</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="musculoskeletal" id="musculoskeletal" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+
+    <hr/>
+    <div class="clearfix"></div>
+    <br>
+
+    <h5 class="oe_title">Development Assessment</h5><hr/>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="gross_motor">Gross Motor</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="gross_motor" id="gross_motor" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="fine_motor">Fine Motor</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="fine_motor" id="fine_motor" placeholder="" style="width: 100%;">
+        </div>
+
+        <div class="col-md-1 ">
+            <label for="vision">Vision</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="vision" id="vision" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-1">
+            <label for="hearing">Hearing</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="hearing" id="hearing" placeholder="" style="width: 100%;">
+        </div>
+
+        @*<div class="col-md-1  ">
+                                            <label for="speech_cognition">Speech, Cognition</label>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="text" class="k-textbox" name="speech_cognition" id="speech_cognition" placeholder="" style="width: 100%;">
+                                        </div>*@
+
+        <div class="col-md-1  ">
+            <label for="socialization_behavior">Socialization, Behavior</label>
+        </div>
+        <div class="col-md-2">
+            <input type="text" class="k-textbox" name="socialization_behavior" id="socialization_behavior" placeholder="" style="width: 100%;">
+        </div>
+    </div>
+
+
+    <div class="clearfix"></div>
+    <br>
+
+
+    <hr/>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="button" class="k-button" id="btn_oe" value="Save Examination Information"/>
+        </div>
+    </div>
+    </form>
+    </div>
+
+    <!--End OE Tab-->
+    <!--start Investigation-->
+    <div id="investigation_content">
+        <form id="investigation">
+            <div class="row">
+                <div class="col-md-1">
+                    <label for="past_investigation">Past Investigation <span class="validation"></span></label>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="past_investigation" id="past_investigation" rows="8" cols="12" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                </div>
+
+                <div class="col-md-1 ">
+                    <label for="past_investigation">RX (Management)<span class="validation"></span></label>
+                </div>
+                <div class="col-md-4">
+                    <textarea name="rx_management" id="rx_management" rows="8" cols="12" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                </div>
+            </div>
+
+
+        </form>
+
+        <hr/>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="button" class="k-button" id="btn_extra_information" value="Save Extra Information"/>
+            </div>
+        </div>
+    </div>
+    <!--start Investigation-->
+    </div>
+    </div>
+
+    </div>
+    </div>
+    </div>
+</div>
+<script>
+    var patientId = "@patientId";
+    $(document).ready(function () {
+        $("#tabstrip-left").kendoTabStrip({
+           
+            animation: { open: { effects: "fadeIn" } }
+        });
+
+        $("#dob").kendoDatePicker({
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 300
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 300
+                }
+            },
+            format: "dd/MM/yyyy"
+        });
+
+
+        if (patientId <= 0) {
+            swal("Warning", "Patient ID Never Be 0 or Less Than 0", "warning");
+            $(".k-button").hide();
+            return;
+        }
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetPatientById", "Patient")?patientId=" + patientId,
+            type: "GET",
+        success: function (patientGeneralInfo) {
+            //console.log(patientGeneralInfo);
+
+            if (patientGeneralInfo !== null) {
+                $("#first_name").val(patientGeneralInfo.full_name.split(" ")[0]).attr("readonly", "readonly");
+                $("#dob").val(patientGeneralInfo.dob);
+                $("#last_name").val(patientGeneralInfo.full_name.split(" ")[1]).attr("readonly", "readonly");
+                $("#age").val(patientGeneralInfo.age);
+                $("#fathers_name").val(patientGeneralInfo.father_name);
+                $('input[name="gender"]').filter('[value="' + patientGeneralInfo.gender + '"]').prop('checked', true);
+
+            }
+
+        }
+    });
+
+        //hello dip
+    $.ajax({
+        url: "@UrlConfig.Action("GetPatientInformation", "Patient")?patientId=" + patientId,
+        type: "GET",
+    success: function (patientInfo) {
+        console.log(patientInfo);
+        $.each(patientInfo, function (key, value) {
+
+            var $inputField = $("#" + key);
+
+            if($inputField.is("input[type='text']") || $inputField.is("textarea"))
+            {
+                $inputField.val(value);
+            } else if ($inputField.is("input[type='radio']")) {
+                $inputField.filter("[value='" + value + "']").prop('checked', true);
+            }
+        });
+
+        $("#number_of_pregnancies").val(patientInfo.number_of_pregnancies_before_this_birth);
+        $("#breast").val(patientInfo.breast_feeding_in_month);
+        $("#bottle").val(patientInfo.bottle_feeding_in_month);
+        $("#feeding_or_eating_problem").val(patientInfo.feeding_or_eating_problems);
+        $("#Consanguinity").val(patientInfo.consangunity);
+
+        if (patientInfo.the_baby_was_born == 'on_time') {
+            $('input[name="the_baby_was_born"]').filter('[value="' + patientInfo.the_baby_was_born + '"]').prop('checked', true);
+        } else {
+            $("#the_baby_was_born_weeks_early").val(patientInfo.the_baby_was_born);
+            $("#the_baby_was_born_weeks_later").val(patientInfo.the_baby_was_born);
+        }
+        $('input[name="sleep_problem"]').filter('[value="' + patientInfo.did_the_baby_have_sleep_problem + '"]').prop('checked', true);
+
+        $('input[name="toxemia"]').filter('[value="' + patientInfo.toxemia + '"]').prop('checked', true);
+        $('input[name="pre_eclampsia"]').filter('[value="' + patientInfo.pre_eclampsia + '"]').prop('checked', true);
+        $('input[name="diabetes"]').filter('[value="' + patientInfo.diabetes + '"]').prop('checked', true);
+        $('input[name="rh_factor_incompatibility"]').filter('[value="' + patientInfo.rh_factor_incompatability + '"]').prop('checked', true);
+        $('input[name="x_rays_or_other_radiation"]').filter('[value="' + patientInfo.x_rays + '"]').prop('checked', true);
+        $('input[name="accident_illnesses_surgery"]').filter('[value="' + patientInfo.accidents_illnesses_surgery + '"]').prop('checked', true);
+        $('input[name="infection_contagious_diseases"]').filter('[value="' + patientInfo.infection_exposures_tocontagious_diseases + '"]').prop('checked', true);
+
+        $("#appearance").val(patientInfo.apperance);
+        $("#other_general_examination").val(patientInfo.apperance);
+        $("#socialization_behavior").val(patientInfo.socialization);
+        $("#planter").val(patientInfo.plantar);
+
+
+        $('input[name="Social_smile"]').filter('[value="' + patientInfo.social_smile + '"]').prop('checked', true);
+        $('input[name="neck_control"]').filter('[value="' + patientInfo.neck_control + '"]').prop('checked', true);
+        $('input[name="sit_without_support"]').filter('[value="' + patientInfo.sit_without_support + '"]').prop('checked', true);
+        $('input[name="first_words"]').filter('[value="' + patientInfo.first_words + '"]').prop('checked', true);
+        $('input[name="walk_without_holding_on"]').filter('[value="' + patientInfo.walk_without_holding_on + '"]').prop('checked', true);
+        $('input[name="2_3_words_sentence"]').filter('[value="' + patientInfo.two_three_words_sentence + '"]').prop('checked', true);
+        $('input[name="tells_self_name"]').filter('[value="' + patientInfo.tells_self_name + '"]').prop('checked', true);
+        $('input[name="Potty_trained_during_the_day_no_diapers"]').filter('[value="' + patientInfo.potty_trained_during_the_day_or_no_diapers + '"]').prop('checked', true);
+
+        $('input[name="mode_of_delivery"]').filter('[value="' + patientInfo.mode_of_delivery + '"]').prop('checked', true);
+
+        var special_care_after_delivery = patientInfo.did_the_baby_had_any_special_care_after_delivery.split(",");
+
+        $.each(special_care_after_delivery, function(key, value) {
+            console.log(value);
+            $("#" + value).prop('checked', true);
+        });
+
+
+    }
+    });
+
+    });
+
+    //for input validation (e.g -> integer, numeric, alpha numeric)
+    (function ($) {
+        $.fn.inputFilter = function (inputFilter) {
+            return this.on("input keydown keyup mousedown mouseup select contextmenu drop", function () {
+                if (inputFilter(this.value)) {
+                    this.oldValue = this.value;
+                    this.oldSelectionStart = this.selectionStart;
+                    this.oldSelectionEnd = this.selectionEnd;
+                } else if (this.hasOwnProperty("oldValue")) {
+                    this.value = this.oldValue;
+                    this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+                } else {
+                    this.value = "";
+                }
+            });
+        };
+    }(jQuery));
+
+
+    $("#number_of_pregnancies").inputFilter(function (value) {
+        return /^[0-9]*$/i.test(value);
+    });
+
+    $("#the_baby_was_born_weeks_early").inputFilter(function (value) {
+        return /^[1-9]*$/i.test(value);
+    });
+
+    // only 1 to 9 acceptable pattern
+    $("#the_baby_was_born_weeks_later").inputFilter(function (value) {
+        return /^[1-9]*$/i.test(value);
+    });
+
+    $("#birth_weight").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    //numeric acceptable pattern
+    $("#head_circumference").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#weight").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#height").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#head_circumference").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#breast").inputFilter(function (value) {
+        return /^[0-9]*$/i.test(value);
+    });
+
+    $("#bottle").inputFilter(function (value) {
+        return /^[0-9]*$/i.test(value);
+    });
+
+    $("#uncheck_on_time").change(function () {
+        if ($(this).is(':checked')) {
+            $("input[name='the_baby_was_born']:checked").removeAttr("checked");
+            $("#the_baby_was_born_weeks_early").attr("disabled", false);
+            $("#the_baby_was_born_weeks_later").attr("disabled", false);
+            $("#the_baby_was_born_on_time_label").show();
+            $("#the_baby_was_born_weeks_early").val("");
+            $("#the_baby_was_born_weeks_later").val("");
+        }
+    });
+
+    $("#the_baby_was_born_weeks_early, #the_baby_was_born_weeks_later").click(function (e) {
+        $("input[name='the_baby_was_born']:checked").removeAttr("checked");
+        //        $("#the_baby_was_born_weeks_early").val("");
+        //        $("#the_baby_was_born_weeks_later").val("");
+        $("input[name='uncheck_on_time']:checked").removeAttr("checked");
+    });
+
+    $("#the_baby_was_born_on_time").click(function () {
+        $("#the_baby_was_born_weeks_early").attr("disabled", true);
+        $("#the_baby_was_born_weeks_later").attr("disabled", true);
+        $("input[name='uncheck_on_time']:checked").removeAttr("checked");
+        $("#the_baby_was_born_weeks_early").val("");
+        $("#the_baby_was_born_weeks_later").val("");
+    });
+
+    $("#the_baby_was_born_weeks_early").keypress(function () {
+        $("#the_baby_was_born_on_time_label").hide();
+        $("input[name='uncheck_on_time']:checked").removeAttr("checked");
+        $("#the_baby_was_born_weeks_later").attr("disabled", true);
+
+
+    });
+
+    $("#the_baby_was_born_weeks_later").keypress(function () {
+        $("#the_baby_was_born_on_time_label").hide();
+        $("input[name='uncheck_on_time']:checked").removeAttr("checked");
+        $("#the_baby_was_born_weeks_early").attr("disabled", true);
+    });
+
+
+
+    //Save Parental History
+    $("#btnParentalInformation").click(function () {
+        var number_of_pregnancies_before_this_birth = $("#number_of_pregnancies").val();
+        var toxemia = $("input[name='toxemia']:checked").val();
+        var pre_eclampsia = $("input[name='pre_eclampsia']:checked").val();
+        var diabetes = $("input[name='diabetes']:checked").val();
+        var rh_factor_incompatability = $("input[name='rh_factor_incompatibility']:checked").val();
+        var x_rays_or_other_radiation = $("input[name='x_rays_or_other_radiation']:checked").val();
+        var accidents_illnesses_surgery = $("input[name='accident_illnesses_surgery']:checked").val();
+        var infection_contagious_diseases = $("input[name='infection_contagious_diseases']:checked").val();
+
+        var parental_history = {
+            number_of_pregnancies_before_this_birth: number_of_pregnancies_before_this_birth,
+            toxemia: toxemia,
+            pre_eclampsia: pre_eclampsia,
+            diabetes: diabetes,
+            rh_factor_incompatability: rh_factor_incompatability,
+            x_rays: x_rays_or_other_radiation,
+            accidents_illnesses_surgery: accidents_illnesses_surgery,
+            infection_exposures_tocontagious_diseases: infection_contagious_diseases,
+        };
+        //console.log(parental_history);
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveParentalInfo", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(parental_history),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Parental History Save Successfully", "success");
+            }
+        });
+    });
+
+
+    //Save Labor and Birth Information
+    var special_care = [];
+
+    $(".special_care").change(function () {
+        if ($(this).is(':checked')) {
+            special_care.push($(this).val());
+        }
+    });
+
+    console.log(special_care);
+    $("#btnLabourAndBirthInformation").click(function () {
+        var the_baby_was_born = "";
+        var ontime = $("input[name=the_baby_was_born]:checked").val();
+        var early = $("#the_baby_was_born_weeks_early").val();
+        var late = $("#the_baby_was_born_weeks_later").val();
+        if (early === "" && late === "") {
+            the_baby_was_born = ontime;
+        } else if (early === "") {
+            the_baby_was_born = late + " weeks later";
+        } else if (late === "") {
+            the_baby_was_born = early + " weeks earlier";
+        }
+
+        var birth_weight = $("#birth_weight").val();
+        var mode_of_delivery = $("input[name='mode_of_delivery']:checked").val();
+        var why_c_section_value = $("#why_c_section").val();
+        var why_c_section = "";
+
+        if (mode_of_delivery === "c_section_mode" && why_c_section_value === "") {
+            swal("warning", "Please Describe, Why C Section", "warning");
+            return;
+        } else {
+            why_c_section = why_c_section_value;
+        }
+
+        if (mode_of_delivery !== "c_section_mode") {
+            why_c_section = "";
+        }
+
+        var types_of_special_care_after_delivery = special_care + "";
+
+        var labour_data = {
+            the_baby_was_born: the_baby_was_born,
+            birth_weight: birth_weight,
+            mode_of_delivery: mode_of_delivery,
+            why_c_section: why_c_section,
+            did_the_baby_had_any_special_care_after_delivery: types_of_special_care_after_delivery
+        }
+
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("saveLabourData", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(labour_data),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Labor and birth development data has saved successfully", "success");
+            }
+        });
+
+    });
+
+
+
+    $("#btn_health_and_development_info").click(function () {
+        var breast_feeding_in_month = $("#breast").val();
+        var bottle_feeding_in_month = $("#bottle").val();
+        var did_the_baby_have_sleep_problem = $("input[name='sleep_problem']:checked").val();
+        var feeding_or_eating_problems = $("#feeding_or_eating_problem").val();
+        var consangunity = $("#Consanguinity").val();
+        var positive_family_history_for_ndd = $("#positive_family_history_for_ndd").val();
+
+        var health_and_development_info = {
+            breast_feeding_in_month: breast_feeding_in_month,
+            bottle_feeding_in_month: bottle_feeding_in_month,
+            did_the_baby_have_sleep_problem: did_the_baby_have_sleep_problem,
+            feeding_or_eating_problems: feeding_or_eating_problems,
+            consangunity: consangunity,
+            positive_family_history_for_ndd: positive_family_history_for_ndd,
+
+        }
+
+        console.log(health_and_development_info);
+
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("savehealthDevelopmentInfo", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(health_and_development_info),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Health development data has saved successfully", "success");
+            }
+        });
+    });
+
+
+    //milestone Development
+    $("#btnMilestonDevelopment").click(function () {
+        var social_smile = $("input[name='Social_smile']:checked").val();
+        var neck_control = $("input[name='neck_control']:checked").val();
+        var sit_without_support = $("input[name='sit_without_support']:checked").val();
+        var walk_without_holding_on = $("input[name='walk_without_holding_on']:checked").val();
+        var first_words = $("input[name='first_words']:checked").val();
+        var two_three_words_sentence = $("input[name='2_3_words_sentence']:checked").val();
+        var tells_self_name = $("input[name='tells_self_name']:checked").val();
+        var Potty_trained_during_the_day_or_no_diapers = $("input[name='Potty_trained_during_the_day_no_diapers']:checked").val();
+
+        var milestoneDevelopment = {
+            social_smile: social_smile,
+            neck_control: neck_control,
+            sit_without_support: sit_without_support,
+            walk_without_holding_on: walk_without_holding_on,
+            first_words: first_words,
+            two_three_words_sentence: two_three_words_sentence,
+            tells_self_name: tells_self_name,
+            Potty_trained_during_the_day_or_no_diapers: Potty_trained_during_the_day_or_no_diapers
+
+        }
+
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SaveMilestoneDevelopment", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(milestoneDevelopment),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Milestone Devlopement has saved successfully", "success");
+            }
+        });
+
+    });
+
+    //examination Information
+    $("#btn_oe").click(function () {
+        var head_circumference = $("#head_circumference").val();
+        var weight = $("#weight").val();
+        var height = $("#height").val();
+        var appearance = $("#appearance").val();
+        var vital_signs = $("#vital_signs").val();
+        var general_examination_others = $("#other_general_examination").val();
+        var higher_psychic_function = $("#higher_psychic_function").val();
+        var cranial_nerves = $("#cranial_nerves").val();
+        var motor = $("#motor").val();
+        var tone = $("#tone").val();
+        var power = $("#power").val();
+        var jerks = $("#jerks").val();
+        var plantar = $("#planter").val();
+        var gait = $("#gait").val();
+        var cerebellar_function = $("#cerebellar_function").val();
+        var involuntary_movement = $("#involuntary_movement").val();
+        var sensory = $("#sensory").val();
+        var sign_of_meningeal_irritation = $("#sign_of_meningeal_irritation").val();
+        var spine = $("#spine").val();
+        var respiratory = $("#respiratory").val();
+        var cardiovascular = $("#cardiovascular").val();
+        var git = $("#git").val();
+        var musculoskeletal = $("#musculoskeletal").val();
+        var gross_motor = $("#gross_motor").val();
+        var fine_motor = $("#fine_motor").val();
+        var vision = $("#vision").val();
+        var hearing = $("#hearing").val();
+        var cognition = $("#speech_cognition").val();
+        var socialization = $("#socialization_behavior").val();
+
+
+        var examinationData = {
+            head_circumference: head_circumference,
+            weight: weight,
+            height: height,
+            apperance: appearance,
+            vital_signs: vital_signs,
+            general_examination_others: general_examination_others,
+            higher_psychic_function: higher_psychic_function,
+            cranial_nerves: cranial_nerves,
+            motor: motor,
+            tone: tone,
+            power: power,
+            jerks: jerks,
+            plantar: plantar,
+            gait: gait,
+            cerebellar_function: cerebellar_function,
+            involuntary_movement: involuntary_movement,
+            sensory: sensory,
+            sign_of_meningeal_irritation: sign_of_meningeal_irritation,
+            spine: spine,
+            respiratory: respiratory,
+            cardiovascular: cardiovascular,
+            git: git,
+            musculoskeletal: musculoskeletal,
+            gross_motor: gross_motor,
+            fine_motor: fine_motor,
+            vision: vision,
+            hearing: hearing,
+            cognition: cognition,
+            socialization: socialization
+        };
+
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("saveExaminationData", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(examinationData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Examination data has saved successfully", "success");
+            }
+        });
+
+    });
+
+    $("#btn_extra_information").click(function () {
+        var past_investigation = $("#past_investigation").val();
+        var rx_management = $("#rx_management").val();
+
+        var extraData = {
+            past_investigation: past_investigation,
+            rx_management: rx_management,
+        }
+        //console.log(extraData);
+        Loading(true);
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("saveExtraInfo", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(extraData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function () {
+                Loading(false);
+                swal("success", "Investigation data has saved successfully", "success");
+            }
+        });
+
+    });
+
+</script>
+

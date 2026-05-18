@@ -1,0 +1,211 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+        branchId = (string)Session["branch_id"];
+    }
+}
+
+
+
+<h2>Index</h2>
+
+<div class="well">
+    <form class="form-inline">
+        <div class="form-group col-md-3">
+            <label for="branch" class="form-label">Branch</label>
+            <input type="text" class="form-control" id="branch" value="">
+        </div>
+        <div class="form-group mx-sm-3 mb-2">
+            <label for="attendanceDate" class="form-label">Attendance Date</label>
+            <input type="text" class="form-control" id="attendanceDate" placeholder="">
+        </div>
+
+    </form>
+
+</div>
+<div class="panel panel-primary">
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+<script id="template" type="text/x-kendo-template">
+    #if(attendance_taken==false){#
+    <a style="font-size:11px; text-decoration: none;" onclick="takeAttendance('#=emp_id#',true,false,false)" class="btn btn-success">PRESENT</a>
+    <a style="font-size:11px; text-decoration: none;" onclick="takeAttendance('#=emp_id#',true,true,false)" class="btn btn-warning"> LATE</a>
+    <a style="font-size:11px; text-decoration: none;" onclick="takeAttendance('#=emp_id#',true,false,true)" class="btn btn-info"> HALF DAY</a>
+    <a style="font-size:11px; text-decoration: none;" onclick="takeAttendance('#=emp_id#',false,false,false)" class="btn btn-danger"> ABSENT</a>
+    #}#
+</script>
+<script>
+    function getAttendance(date) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAttendance", "HRMS")",
+            data: { date: date },
+            success: function (attenadance) {
+                var employee = $("#grid").data('kendoGrid').dataSource.data();
+
+                $.each(employee, function (no, emp) {
+                    emp.is_present = false;
+                    emp.is_late = false;
+                    emp.is_absent = false;
+                    emp.attendance_taken = false;
+                    $.each(attenadance, function (i, att) {
+                        if (emp.emp_id == att.emp_id) {
+
+                            emp.is_present = att.is_present;
+                            emp.is_late = att.is_late;
+                            emp.is_absent = att.is_absent;
+                            emp.half_day = att.half_day;
+                            emp.attendance_taken = att.attendance_taken;
+                        }
+                    });
+                });
+                $("#grid").data('kendoGrid').refresh();
+            }
+        });
+    }
+
+    function takeAttendance(empId, present, late, halfDay) {
+        var attendance = $("#attendanceDate").val();
+        if (attendance == 'day/month/year') {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please enter a date"
+            });
+            return false;
+        }
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("TakeAttendance", "HRMS")",
+            data: { 'emp_id': empId, 'date': attendance, 'is_present': present, 'is_late': late, 'half_day': halfDay },
+            success: function (e) {
+                getAttendance(attendance);
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        $("#branch").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Branch",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=@companyId",
+                        type: "GET"
+                    }
+                },
+
+            }
+        }).data("kendoComboBox").value('@branchId');
+
+        $("#attendanceDate").kendoDatePicker({
+            // defines the start view
+            start: "day",
+
+            // defines when the calendar should return date
+            depth: "year",
+
+            // display month and year in the input
+            format: "dd/MM/yyyy",
+            max: new Date(),
+
+            // specifies that DateInput is used for masking the input element
+            dateInput: true,
+            change: function (e) {
+                var date = $("#attendanceDate").val();
+                getAttendance(date);
+            }
+        });
+
+
+
+        $("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: "@UrlConfig.Action("GetEmployeeList", "HRMS")?branch_id=@branchId"
+                },
+                schema: {
+                    model: {
+                        id: "emp_id",
+                        fields: {
+                            attendance_taken: {
+                                editable: true,
+                                nullable: true,
+                                defaultValue: false
+                            }
+                        }
+                    }
+                },
+                pageSize: 20
+            },
+
+            groupable: true,
+            sortable: true,
+            pageable: {
+                refresh: true,
+                pageSizes: true,
+                buttonCount: 5
+            },
+            columns: [
+                {
+                    field: "employee_name",
+                    title: "Employee Name"
+
+                }, {
+                    field: "emp_code",
+                    title: "Employee Code",
+                    width: "150px"
+
+
+                },
+                {
+                    field: "department_name",
+                    title: "Department"
+
+
+                },
+                 {
+                     field: "is_present",
+                     title: "Present",
+                     width: "80px"
+
+
+                 },
+                  {
+                      field: "is_late",
+                      title: "Late",
+                      width: "80px"
+
+
+                  },
+                     {
+                         field: "is_absent",
+                         title: "Absent",
+                         width: "80px"
+
+
+                     }, {
+                         field: "half_day",
+                         title: "Half Day",
+                         width: "80px"
+
+
+                     },
+                {
+                    title: "Action",
+                    template: kendo.template($("#template").html())
+                }
+            ]
+        });
+    });
+</script>

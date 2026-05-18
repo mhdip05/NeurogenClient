@@ -1,0 +1,125 @@
+﻿@{
+    ViewBag.Title = "Presscription List";
+    string employeeId = "";
+    string company_id = "";
+    string roleId = "";
+
+    if (Session["employee_id"] != null)
+    {
+        employeeId = (string)Session["employee_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+
+    if (Session["user_role_id"] != null)
+    {
+        roleId = (string)Session["user_role_id"];
+    }
+}
+<script id="action-template" type="text/x-kendo-template">
+
+    #if(status=="appoinmented" || status == "presscribed" || status == "entry"){#
+    <a style="font-size:11px; text-decoration: none; color:white; font-weight:bold;" href="/Prescription/PatientHistory?patientId=#=patient_id#" class="k-button btn-primary">History</a>
+    <a style="font-size:11px; text-decoration: none; color:white; font-weight:bold;" href="/Prescription/NewPrescription?patientId=#=patient_id#&appointmentId=#=appoinment_id#" class="k-button btn-primary">Prescription</a>
+    
+    #}#
+</script>
+<div class="panel panel-info">
+
+
+
+
+    <div class="panel-heading">
+        <h4>Prescription List</h4>
+    </div>
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+<script type="text/javascript">
+    var status = "forPresscription";
+    var hospital_id = 0;
+
+    jQuery(document).ready(function () {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllPresscription", "Presscription")",
+                    type: "GET",
+                    data: {
+                        status: status,
+                        roleId: '@roleId',
+                        employeeId: '@employeeId'
+                    }
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "patient_id",
+                    fields: {
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string" },
+                        gender: { type: "string" },
+                        dob: { type: "string" },
+                        blood_group: { type: "string" },
+                        appoinment_id: { type: "number" },
+                        doctor_id: { type: "string" },
+                        doctor_name: { type: "string" },                  
+                        appointment_date: { type: "string" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            columns: [
+            { field: "patient_id", title: "ID", width: "50px" },
+            { field: "full_name", title: "Patient Name", id: "patient_id", width: "100px" },
+            { field: "gender", title: "Gender", width: "80px" },
+            { field: "dob", title: "DOB", width: "100px" },
+            { field: "appointment_date", title: "Appo.Date", width: "100px"}, //template: "#= kendo.toString(kendo.parseDate(appointment_date, 'dd/MM/yyyy'), 'dd/MM/yyyy') #" },
+           // { field: "blood_group", title: "Blood Group", width: "90px" },         
+            { field: "doctor_name", title: "Doctor", width: "100px" },
+            {
+                title: "Action", width: "200px",
+                template: kendo.template($("#action-template").html())
+
+            }]
+        });
+
+
+    });
+
+
+</script>
+
+

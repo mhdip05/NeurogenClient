@@ -1,0 +1,26 @@
+﻿
+<a href="~/App_Code/UrlConfig.cshtml">~/App_Code/UrlConfig.cshtml</a>
+
+
+@helper Action(string method, string controller)
+{
+    string protocol = "http://";
+
+    string domain_name = "localhost:61007"; 
+    //string domain_name = "103.110.59.126:6020/"; //Local Server Final;
+     //string domain_name = "103.110.59.125:3020/"; //Local Server training;
+    string app_name = "";//Order_API
+    string connection_domain = protocol + domain_name + app_name + "/" + controller + "/" + method;
+    @connection_domain;
+}
+
+
+@helper HttpRouteUrl()
+{
+    string apiPath = "http://localhost:61007/"; //"
+   //string apiPath = "http://103.110.59.126:6020/"; //Local Server Final;
+    //string apiPath = "http://103.110.59.125:3020/"; //Local Server training;
+
+ @apiPath;
+}
+

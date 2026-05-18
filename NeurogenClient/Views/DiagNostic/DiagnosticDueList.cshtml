@@ -1,0 +1,263 @@
+﻿@{
+    ViewBag.Title = "Test Pay";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+
+<style>
+    #grid {
+        font-size: 11px;
+    }
+
+    #lable {
+        font-size: 11px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Test Pay</h3>
+    </div>
+    <div class="modal fade" id="Mymodal" role="dialog">
+        <div class="modal-dialog" style="width: 500px;">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h5 class="modal-title">Pay Due Amount</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="pay_due_amount">Paying Amount</label>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="number" min="0" class="k-textbox" name="pay_due_amount" id="pay_due_amount" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="due_amount">Due Amount</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" min="0" class="form-control" name="due_amount" id="due_amount" readonly="readonly">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="paid_by">Payment Method</label>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="paid_by" id="paid_by" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="clearfix"></div><br>
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <label for="remarks">Remarks</label>
+                        </div>
+                        <div class="col-md-4">
+                            <textarea class="form-control rounded-0" id="remarks" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" id="pay_and_deliver">Pay</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <br>
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        ReceiveTestGrid();
+
+    });
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        data: {
+                            from_date: "4/11/2000",
+                            to_date: "16/3/2021"
+                        },
+                        url: "@UrlConfig.Action("GetDiagonsticDueList", "Accounts")",
+                        type: "GET",
+                        success: function (data) {
+                            console.log(data);
+                        }
+
+
+                    },
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "diagnostic_lab_test_id",
+                        fields: {
+                            diagnostic_lab_test_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            full_name: { type: "string" },
+                            test_type_category_name: { type: "string" },
+                            test_name: { type: "string" },
+                            payable_amount: { type: "string" },
+                            paid_amount: { type: "string" },
+                            due_amount: { type: "string" },
+                            reffered_by_name: { type: "number" },
+                            status: { type: "string" },
+                            test_code: { type: "string" },
+                            test_remarks: { type: "string" }
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            columns: [
+                { field: "diagnostic_lab_test_id", title: "Test Id" },
+                { field: "patient_id", title: "Patient Id" },
+                { field: "full_name", title: "Patient Name" },
+                { field: "test_type_category_name", title: "Test Category" },
+                { field: "test_name", title: "Test Name" },
+                { field: "payable_amount", title: "Payable Amount" },
+                { field: "paid_amount", title: "Paid Amount" },
+                { field: "due_amount", title: "Due Amount" },
+                { field: "reffered_by_name", title: "Referred By" },
+                { field: "status", title: "Status" },
+                { field: "test_code", title: "Test Code" },
+                { field: "test_remarks", title: "Remarks" },
+                {
+                    field: "Action",
+                    width: 200,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+    function calculateDue(due_amount) {
+
+        $('#pay_due_amount').on("input", function () {
+
+            var paying_amount = parseInt($('#pay_due_amount').val());
+            $('#due_amount').val(due_amount - paying_amount);
+        });
+    }
+
+    function DeliverTestData(diagnostic_lab_test_id, due_amount) {
+
+        $('#pay_due_amount').val(due_amount);
+        $('#pay_due_amount').attr({ "max": due_amount });
+        $('#due_amount').val(0);
+        calculateDue(due_amount);
+
+        $("#paid_by").kendoComboBox({
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            // enable: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@company_id",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        });
+
+
+
+        $("#pay_and_deliver").click(function () {
+            var pay_due_amount = $('#pay_due_amount').val();
+            var payment_method_id = $('#paid_by').val();
+            var remarks = $('#remarks').val();
+            var due_amount_remaining = $('#due_amount').val();
+
+            var data = {
+                paid_amount: pay_due_amount,
+                due_amount: due_amount_remaining,
+                diagnostic_lab_test_id: diagnostic_lab_test_id,
+                payment_method_id: payment_method_id,
+                remarks: remarks,
+                updated_by: "@userId"
+            }
+
+            //console.log(data);
+
+            // return;
+
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("TestPay", "DiagNostic")",
+                data: data,
+                dataType: "json",
+                success: function (e) {
+                    $('#Mymodal').modal('hide');
+                    swal("success", "Delivered Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+
+                }
+
+            });
+        });
+
+    }
+    function Print(diagnostic_lab_test_id) {
+        window.open("@Url.Action("GetDiagnosticTestInvoice","DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id, "_blank");
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    #if( due_amount>0){#
+    <button type="button" class="btn btn-success" onclick="DeliverTestData('#=diagnostic_lab_test_id#','#=due_amount#')" data-toggle="modal" data-target="\#Mymodal">Pay</button>
+    #}#
+    <button onclick="Print('#=diagnostic_lab_test_id#')" class="btn btn-warning">Print</button>
+</script>
+
+

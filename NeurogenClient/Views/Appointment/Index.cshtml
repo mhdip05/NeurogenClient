@@ -1,0 +1,155 @@
+﻿@{
+    ViewBag.Title = "Index";
+}
+
+<script id="action-template" type="text/x-kendo-template">
+
+    #if(appoinment_type=="offline"){#
+    @*<a style="font-size:11px; text-decoration: none;" href="/Presscription/NewPresscription?patientId=#=patient_id#&&appoinmentId=#=appoinment_id#" class="k-button k-grid-even">Prescription</a>*@
+    @*<a style="font-size:11px; text-decoration: none;" href="/Appoinment/GetAppoinmentInvoice?appoinmentId=#=appoinment_id#&delivaryDate=#=delivary_date#" target="_black" class="k-button k-grid-even">Print</a>*@
+    <button class="k-button k-grid-even" onclick="GetAppointmentInvoice(event);">Print</button>
+    #} else if(appoinment_type=="online"){#
+    <a style="font-size:11px; text-decoration: none;" href="/Appoinment/EditAppointment?appointment_id=#=appoinment_id#" class="k-button k-grid-even">Update</a>
+    #}#
+
+</script>
+
+
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Patient List For Appointment</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-1">
+                <label for="appointment_list_by_date">Date</label>
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="" name="appointment_list_by_date" id="appointment_list_by_date" style="width: 100%;">
+            </div>
+        </div>
+        <div class="clearfix"></div><br>
+
+        <div id="grid"></div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function GetAppointmentInvoice(e) {
+        var grid = $("#grid").getKendoGrid();
+        var dataItem = grid.dataItem($(e.currentTarget).closest("tr"));
+        var appoinmentId = dataItem.appoinment_id;
+        var delivaryDate = dataItem.delivary_date;
+        if (delivaryDate != null) {
+            delivaryDate = formatDate(delivaryDate);
+        }
+        console.log(delivaryDate);
+        console.log(appoinmentId);
+
+        var data = { appoinmentId: appoinmentId, delivaryDate: delivaryDate };
+        window.open('/Appoinment/GetAppoinmentInvoice?appoinmentId=' + appoinmentId + '&delivaryDate=' + delivaryDate)
+    }
+
+    function formatDate(date) {
+        function pad2(n) {
+            return (n < 10 ? '0' : '') + n;
+        }
+
+        var month = pad2(date.getMonth() + 1);//months (0-11)
+        var day = pad2(date.getDate());//day (1-31)
+        var year = date.getFullYear();
+
+        var formattedDate = day + "/" + month + "/" + year;
+        return formattedDate;
+    }
+
+    $("#appointment_list_by_date").change(function () {
+        var date = $(this).val();
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("AppointmentListByDate", "Appoinment")?date=" + date,
+            success: function (data) {
+                jQuery("#grid").data("kendoGrid").dataSource.data(data);
+                jQuery("#grid").data("kendoGrid").refresh();
+            }
+        });
+    });
+
+    jQuery(document).ready(function () {
+        $("#appointment_list_by_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            min: new Date(),
+            dateInput: true
+        });
+
+
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllAppoinment", "Appoinment")",
+                    type: "GET"
+                },
+                update: {
+                    url: "@UrlConfig.Action("Put", "Patient")",
+                    type: "PUT",
+                    complete: function (e) {
+                        jQuery("#grid").data("kendoGrid").dataSource.read();
+                    }
+
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "patient_id",
+                    fields: {
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string", editable: false },
+                        phone_no: { type: "string", editable: false },
+                        appoinment_type: { type: "string", editable: false },
+                        appoinment_id: { type: "number", editable: false },
+                        status: { type: "string", editable: false },
+                        delivary_date: { type: "date" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            change: printInvoice,
+            columns: [
+
+            { field: "appoinment_id", title: "appoinment Serial", width: "150px" },
+            { field: "full_name", title: "Patient Name", width: "150px" },
+            { field: "phone_no", title: "Mobile No", width: "80px" },
+            { field: "appoinment_type", title: "Booked On", width: "150px" },
+            { field: "status", title: "Status", width: "150px" },
+            //{ field: "delivary_date", title: "Delivary Date", width: "150px", format: "{0: dd/MM/yyyy}" },
+            {
+                title: "Action", width: "250px",
+                template: kendo.template($("#action-template").html())
+            }],
+            editable: true
+        });
+    });
+
+    function printInvoice(e) {
+        console.log(e);
+    }
+</script>

@@ -1,0 +1,483 @@
+﻿@{
+    ViewBag.Title = "Add Expense Head";
+    string userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    string roleid = "";
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Expense</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="box box-primary">
+                    <div class="box-header with-border" style="border: 3px;">
+                        <h3 class="box-title">Add Expense</h3>
+                    </div>
+                    <form>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="expense_head">Expense Head<small class="req"> *</small></label>
+                                <input id="expense_head" name="expense_head" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="name">Name<small class="req"> *</small></label>
+                                <input id="name" name="name" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice_no">Invoice Number</label>
+                                <input id="invoice_no" name="invoice_no" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Date<small class="req"> *</small></label>
+                                <input id="date" name="date" placeholder="" type="text" value="" style="width: 100%;">
+
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount<small class="req"> *</small></label>
+                                <input id="amount" name="amount" placeholder="" type="text" class="k-textbox" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="currency_id">Currency<small class="req"> *</small></label>
+                                <input id="currency_id" name="currency_id" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="available_balance">Available Balance<small class="req"> *</small></label>
+                                <input id="available_balance" name="available_balance" placeholder="" type="text" value="" class="k-textbox" style="width: 100%; background: white;" readonly="" >
+                            </div>
+                            <div class="form-group">
+                                <label for="payment_method_id">Payment Method<small class="req"> *</small></label>
+                                <input id="payment_method_id" name="payment_method_id" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" class="k-textbox" name="description" placeholder="" rows="3" style="width: 100%;"></textarea>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-primary" style="width: 100%;" id="saveExpenseData"><b>SAVE  </b></button>
+                                <button type="button" class="btn btn-primary" style="width: 100%;" id="updaetExpenseData"><b>UPDATE</b></button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-success" style="width: 100%;" id="resetData"><b>RESET</b></button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="expense_id" />
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-1">
+                                    <label for="from_date">From Date</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="from_date" id="from_date" style="width: 100%;">
+                                </div>
+                                <div class="col-md-1">
+                                    <label for="to_date">To Date</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="to_date" id="to_date" style="width: 100%;">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-success" style="width: 100%;" id="search_by_date"><b>SEARCH</b></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="grid" style="height: 580px; font-size: 12px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $("document").ready(function () {
+        $("#from_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+            //dateInput: true
+        });
+
+        $("#to_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+            //dateInput: true
+        });
+
+        $("#updaetExpenseData").hide();
+
+        jQuery("#expense_head").kendoComboBox({
+            placeholder: "Select Expense Head...",
+            dataTextField: "expense_heading",
+            dataValueField: "expense_head_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetExpenseHead", "Accounts")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        jQuery("#payment_method_id").kendoComboBox({
+            placeholder: "Select Payment Method...",
+            dataTextField: "payment_method_name",
+            dataValueField: "payment_method_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllPaymentMethod", "PaymentMethod")?company_id=@companyId",
+                        type: "GET"
+                    }
+                }
+            },
+            change: function (e) {
+                var paymentMethodId = this.value();
+                availableAmountByLedger(paymentMethodId);
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        jQuery("#currency_id").kendoComboBox({
+            placeholder: "Select Currency...",
+            dataTextField: "currency_symbol",
+            dataValueField: "currency_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCurrencyForCompany", "Currency")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        $("#date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            max: new Date(),
+            //dateInput: true
+        });
+
+        jQuery("#grid").kendoGrid({
+            toolbar: [
+               { name: "excel" }
+            ],
+            excel: {
+                allPages: true
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllExpense", "Accounts")",
+                        type: "GET"
+
+                    },
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "expense_id",
+                        fields: {
+                            expense_id: { type: "number" },
+                            expense_heading: { type: "string" },
+                            name: { type: "string" },
+                            invoice_no: { type: "string" },
+                            date: { type: "string" },
+                            amount: { type: "number" },
+                            currency_symbol: { type: "string" },
+                            description: { type: "string" },
+                            payment_method_name: { type: "string" },
+
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            scrollable: true,
+            groupable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+            columns: [
+                { field: "expense_heading", title: "Expense Heading" },
+                { field: "name", title: "Expense Head Desc" },
+                { field: "invoice_no", title: "Invoice Number" },
+                { field: "date", title: "Expense Date" },
+                { field: "amount", title: "Amount", template: "#= currency_symbol +'- '+amount  #" },
+                { field: "payment_method_name", title: "Payment Method" },
+                { field: "description", title: "Description" },
+                  {
+                      title: "Action", width: "150px",
+                      template: kendo.template($("#action-template").html())
+
+                  }
+
+            ],
+            editable: "inline"
+        });
+    });
+
+    $.fn.inputFilter = function (inputFilter) {
+        return this.on("input keydown keyup mousedown mouseup select contextmenu drop", function () {
+            if (inputFilter(this.value)) {
+                this.oldValue = this.value;
+                this.oldSelectionStart = this.selectionStart;
+                this.oldSelectionEnd = this.selectionEnd;
+            } else if (this.hasOwnProperty("oldValue")) {
+                this.value = this.oldValue;
+                this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+            } else {
+                this.value = "";
+            }
+        });
+    };
+
+    $("#amount").inputFilter(function (value) {
+        return /^[]?\d*[.]?\d*$/.test(value);
+    });
+
+    $("#resetData").click(function () {
+        window.location.reload();
+    });
+
+    //search by date
+    $("#search_by_date").click(function () {
+        var from_date = $("#from_date").val();
+        var to_date = $("#to_date").val() || "";
+
+        if (from_date === "") {
+            swal("warning", "Please Select From Date", "warning");
+            return;
+        }
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetExpenseByDate", "Accounts")?from_date=" + from_date + "&to_date=" + to_date,
+            type: "GET",
+            success: function (e) {
+                jQuery("#grid").data("kendoGrid").dataSource.data(e);
+            }
+        });
+
+    });
+    function availableAmountByLedger(paymentMethodId) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetTotalLedgerIncome", "Accounts")?ledgerId=" + paymentMethodId + "",
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                //console.log(gridData[sel_idx].payment_method_name, '--', data);
+                // data is the available amount of selected ledger fetching from API
+                $("#available_balance").val(data);
+
+            },
+            error: function (data) { }
+        });
+    }
+    //get income
+    function editExpenseData(expense_id) {
+        $("#saveExpenseData").hide();
+        $("#updaetExpenseData").show();
+        $("#expense_id").val(expense_id);
+        $("#payment_method_id").data("kendoComboBox").value("");
+        $.ajax({
+            url: "@UrlConfig.Action("GetExpenseById", "Accounts")?expense_id=" + expense_id,
+            type: "GET",
+            success: function (e) {
+                var data = e[0];
+                $("#expense_head").data("kendoComboBox").value(data.expense_heading_id);
+                $("#name").val(data.name);
+                $("#invoice_no").val(data.invoice_no);
+                $("#date").val(data.date);
+                $("#amount").val(data.amount);
+                $("#currency_id").data("kendoComboBox").value(data.currency_id);
+                $("#description").val(data.description);
+                $("#payment_method_id").data("kendoComboBox").value(data.payment_method_id);
+
+                if (data.payment_method_id > 0) {
+                    availableAmountByLedger(data.payment_method_id);
+                } else {
+                    $("#available_balance").val(0);
+                }
+
+            }
+        });
+    }
+
+    //update income
+    $("#updaetExpenseData").click(function () {
+        var expense_id = $("#expense_id").val();
+        var expense_heading_id = $("#expense_head").val();
+        var name = $("#name").val();
+        var invoice_no = $("#invoice_no").val();
+        var date = $("#date").val();
+        var amount = parseInt($("#amount").val());
+        var description = $("#description").val();
+        var currency_id = $("#currency_id").val();
+        var payment_method_id = $("#payment_method_id").val();
+        var availableBalance = parseInt($("#available_balance").val());
+
+        var expense_data = {
+            expense_heading_id: expense_heading_id,
+            name: name,
+            invoice_no: invoice_no,
+            date: date,
+            amount: amount,
+            description: description,
+            payment_method_id: payment_method_id,
+            updated_by: "@userId",
+            currency_id: currency_id
+        }
+
+        if (expense_heading_id === "" || name === "" || Date === "" || amount === "" || currency_id === "" || payment_method_id === "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return;
+        }
+
+        if (amount > availableBalance) {
+            swal("Error", "Amount Cannot Be Larger Than Available Balance", "error");
+            return;
+        }
+
+        //console.log(expense_data);
+
+        // return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdateExpense","Accounts")?expense_id=" + expense_id,
+            data: expense_data,
+            dataType: "json",
+            success: function (data) {
+                jQuery("#grid").data("kendoGrid").dataSource.read();
+                console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    availableAmountByLedger(payment_method_id);
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+
+
+    //save income
+    $("#saveExpenseData").click(function () {
+        var expense_heading_id = $("#expense_head").val();
+        var name = $("#name").val();
+        var invoice_no = $("#invoice_no").val();
+        var date = $("#date").val();
+        var amount = parseInt($("#amount").val());
+        var description = $("#description").val();
+        var currency_id = $("#currency_id").val();
+        var payment_method_id = $("#payment_method_id").val();
+        var availableBalance = parseInt($("#available_balance").val());
+        var expenseData = {
+            expense_heading_id: expense_heading_id,
+            name: name,
+            invoice_no: invoice_no,
+            date: date,
+            amount: amount,
+            payment_method_id: payment_method_id,
+            description: description,
+            created_by: "@userId",
+            currency_id: currency_id
+        }
+
+        if (expense_heading_id === "" || name === "" || Date === "" || amount === "" || currency_id === "" || payment_method_id == "") {
+            swal("Error", "Field Marked With Asterisk(*) Are Required.", "error");
+            return;
+        }
+
+        if (amount > availableBalance) {
+            swal("Error", "Amount Cannot Be Larger Than Available Balance", "error");
+            return;
+        }
+        // console.log(expenseData);
+        // return;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("AddExpense", "Accounts")",
+            data: expenseData,
+            dataType: "json",
+            success: function (data) {
+                jQuery("#grid").data("kendoGrid").dataSource.read();
+                console.log(data);
+                if (data.output === "success") {
+                    swal({
+                        title: "success",
+                        text: data.msg,
+                        type: "success",
+                        showCancelButton: false
+                    });
+                    availableAmountByLedger(payment_method_id);
+                } else {
+                    swal("Alert !!!", data.msg, "warning");
+                }
+            }
+        });
+    });
+
+
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-primary expense_edit" onclick="editExpenseData('#=expense_id#')" style="width: 20%;" id="editIncomeData" data-income_id="#=expense_id#">Edit</button>
+
+</script>

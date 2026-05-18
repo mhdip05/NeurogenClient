@@ -1,0 +1,117 @@
+﻿@{
+    ViewBag.Title = "Appoitment List By Date";
+
+    var userId = ViewBag.userid;
+}
+
+
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Appoinment List By Date</h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-1">
+                <label for="appointment_list_by_date">Date</label>
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="k-textbox" name="appointment_list_by_date" id="appointment_list_by_date" style="width: 100%;">
+            </div>
+        </div>
+        <div class="clearfix"></div><br>
+        <div id="grid"></div>
+    </div>
+</div>
+<script type="text/javascript">
+    
+    $("#appointment_list_by_date").kendoDatePicker({
+        format: "dd/MM/yyyy",
+        dateInput: true
+    });
+
+
+    $("#appointment_list_by_date").change(function () {
+
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAppointmentListForDoctorByDate", "Appoinment")?userId=@userId",
+                    type: "GET"
+                
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "appoinment_id",
+                    fields: {
+                        appoinment_id: { type: "string" },
+                        full_name: { type: "string" },
+                        gender: { type: "string" },
+                        dob: { type: "string" },
+                        blood_group: { type: "string" },
+                        doctor_id: { type: "string" },
+                        employee_name: { type: "string" },
+                        department_id: { type: "string" },
+                        department_name: { type: "string" },
+                        appoinment_date: { type: "string" },
+                        appoinment_time: { type: "string" },
+                        patient_id: { type: "number" },
+                        appoinment_serial: { type: "string" },
+                        status: { type: "string" },
+                        service_started_date: { type: "string" },
+                        service_started_time: {type: "string"}
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            dataBound: function(e) {
+            
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            columns: [
+                { field: "appoinment_id", title: "Serial", width: "80px" },
+                { field: "patient_id", title: "ID", width: "50px" },
+                { field: "full_name", title: "Patient Name", width: "100px" },
+                { field: "gender", title: "Gender", width: "80px" },
+                //{ field: "dob", title: "DOB", width: "100px" },
+                //{ field: "appoinment_date", title: "Appo.Date", width: "90px",editor:formatDate,template: "#= kendo.toString(kendo.parseDate(appoinment_date, 'yyyy-MM-dd'), 'dd/MM/yyyy') #" },
+                { field: "appoinment_time", title: "Appo. Time", width: "80px" },
+                //{ field: "department_name", title: "Department", width: "100px" },
+                //{ field: "employee_name", title: "Doctor", width: "100px" },
+
+                { field: "service_status", title: "Service Status", width: "80px" },
+                { field: "service_started_date", title: "Service Started Date", width: "80px" },
+                { field: "service_started_time", title: "Service Started Time", width: "80px" },
+                {
+                    title: "Action", width: "200px",
+                    template: kendo.template($("#action-template").html())
+
+                }]
+        });
+    });
+
+
+</script>
+
+
+

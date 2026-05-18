@@ -1,0 +1,225 @@
+﻿@{
+    ViewBag.Title = "DoctorAppointment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@{
+    ViewBag.Title = "DoctorDashboard";
+    string employeeId = "";
+    string company_id = "";
+
+    if (Session["employee_id"] != null)
+    {
+        employeeId = (string)Session["employee_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+
+
+<div class="row " hidden id="jPopup" style="text-align: center; padding-bottom: 10px; color: #7EA700; font-weight: 800;">
+    <h3 id="welcomeNote"></h3>
+</div>
+
+<div class="panel panel-success">
+    <div class="panel-heading">
+        <h3>Appoinment List </h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-1">
+                <label for="appointment_list_by_date">Date</label>
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="" name="appointment_list_by_date" id="appointment_list_by_date" style="width: 100%;">
+            </div>
+        </div>
+        <div class="clearfix"></div><br>
+        <div id="grid"></div>
+    </div>
+</div>
+<script type="text/javascript">
+    var status = "forPresscription";
+    var employeeId = '@employeeId';
+    var today = createDate();
+    function createDate() {
+        var currentDate = new Date();
+        var day = currentDate.getDate();
+
+        var month = currentDate.getMonth() + 1;
+
+        var year = currentDate.getFullYear();
+
+
+        var date = (year + "/" + month + "/" + day);
+
+        return date;
+    }
+    jQuery(document).ready(function () {
+        LoadGrid();
+        $("#appointment_list_by_date").kendoDatePicker({
+            format: "dd/MM/yyyy",
+            min: new Date(),
+            dateInput: true
+        });
+
+        $("#appointment_list_by_date").change(function () {
+            var date = $(this).val();
+            $.ajax({
+                type: "GET",
+                url: "@UrlConfig.Action("GetAllAppoinmentForEmployee", "Appoinment")",
+                data: {
+                    employee_id: employeeId,
+                    date:date
+                },
+                success: function (data) {
+                    jQuery("#grid").data("kendoGrid").dataSource.data(data);
+                }
+            });
+        });
+
+        //        $.ajax({
+        //            type: "GET",
+        //            url: "@UrlConfig.Action("GetEmployeeByIDService", "Service")",
+        //            data: {
+        //                employee_id: employeeId,
+        //            },
+        //            dataType: "json",
+        //            success: function (data) {
+        //                console.log(data);
+        //                var note = $("#welcomeNote");
+        //                note.html('');
+        //                var letter = "Welcome Mr. " + data.employee_name + " Department of " + data.department_name + ".";
+        //                note.html(letter);
+        //                $('#jPopup').show(1200);
+        //
+        //            }
+        //
+        //        });
+
+    });
+    function LoadGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+
+                read: {
+                    url: "@UrlConfig.Action("GetAllAppoinmentForEmployee", "Appoinment")",
+                    type: "GET",
+                    data: {
+                        employee_id: employeeId,
+                        //  today: today
+                    }
+
+                }
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                model: {
+                    id: "appoinment_id",
+                    fields: {
+                        appoinment_id: { type: "string" },
+                        full_name: { type: "string" },
+                        gender: { type: "string" },
+                        dob: { type: "string" },
+                        blood_group: { type: "string" },
+                        doctor_id: { type: "string" },
+                        employee_name: { type: "string" },
+                        department_id: { type: "string" },
+                        department_name: { type: "string" },
+                        appoinment_date: { type: "string" },
+                        appoinment_time: { type: "string" },
+                        patient_id: { type: "number" },
+                        appoinment_serial: { type: "string" },
+                        status: { type: "string" },
+                        service_started_date: { type: "string" },
+                        service_started_time: { type: "string" }
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+
+            dataBound: function (e) {
+//                var dataList = $("#grid").data("kendoGrid");
+//
+//                if (dataList == null) {
+//                    swal("success !!!", "Congratulation!! You have done your job for today..", "success");
+//                } else {
+//                    var gridData = this._data;
+//                    var tableRows = $(this.table).find("tr");
+//                    var count = 0;
+//                    tableRows.each(function (index) {
+//                        var row = $(this);
+//                        var Item = gridData[index];
+//                        count++;
+//                    });
+//                    if (count > 0) {
+//                        swal("Alert !!!", "You have more " + count + " Appoinments..", "warning");
+//                    }
+//                }
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            columns: [
+                { field: "appoinment_id", title: "Serial", width: "80px" },
+                { field: "patient_id", title: "ID", width: "50px" },
+                { field: "full_name", title: "Patient Name", width: "100px" },
+                { field: "gender", title: "Gender", width: "80px" },
+
+                { field: "appointment_date", title: "Appo. Date", width: "80px" },
+                { field: "appoinment_time", title: "Appo. Time", width: "80px" },
+
+                { field: "service_status", title: "Service Status", width: "80px" },
+                { field: "service_started_date", title: "Service Started Date", width: "80px" },
+                { field: "service_started_time", title: "Service Started Time", width: "80px" },
+                {
+                    title: "Action", width: "200px",
+                    template: kendo.template($("#action-template").html())
+
+                }]
+        });
+
+    }
+
+    function formatDate(requiedate) {
+        var currentDate = new Date(requiedate);
+        console.log(requiedate);
+        var day = currentDate.getDate();
+
+        var month = currentDate.getMonth() + 1;
+
+        var year = currentDate.getFullYear();
+
+
+        var date = (year + "/" + month + "/" + day);
+
+        return date;
+    }
+</script>
+
+<script id="action-template" type="text/x-kendo-template">
+
+
+</script>
+
+<script>
+
+</script>

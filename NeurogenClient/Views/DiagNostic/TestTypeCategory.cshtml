@@ -1,0 +1,157 @@
+﻿
+@{
+    ViewBag.Title = "Test Type Category";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<style>
+    #grid {
+        font-size: 11px;
+    }
+</style>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Add Test Type Category</h3>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllTestTypeCategory", "DiagNostic")",
+                        type: "GET"
+
+                    },
+
+                    create: {
+                        url: "@UrlConfig.Action("AddTestTypeCategory", "DiagNostic")",
+                        type: "POST",
+                        complete: function (e) {
+                            jQuery("#grid").data("kendoGrid").dataSource.read();
+                            $('#grid').data('kendoGrid').refresh();
+                            if (e.output === "success") {
+                                swal("success", e.msg, "success");
+                            }                         
+                        }
+                    },
+                    
+                    update: {
+                        url: "@UrlConfig.Action("UpdateTestTypeCategory", "DiagNostic")",
+                        type: "PUT",
+                        complete: function (e) {
+                            jQuery("#grid").data("kendoGrid").dataSource.read();
+                            $('#grid').data('kendoGrid').refresh();
+                            if (e.output === "success") {
+                                swal("success", e.msg, "success");
+                            }
+                        }
+                    },
+
+                    destroy: {
+                        url: "@UrlConfig.Action("DeleteTestTypeCategory", "DiagNostic")",
+                        type: "DELETE",
+                        complete: function (e) {
+                            jQuery("#grid").data("kendoGrid").dataSource.read();
+                            $('#grid').data('kendoGrid').refresh();
+                            if (e.output === "success") {
+                                swal("success", e.msg, "success");
+                            }
+                    }
+                },
+
+
+                    autoSync: true
+                },
+
+                schema: {
+                    errors: function(e) {
+                        if (e.output === "error") {
+                            swal("error",e.msg,"error");
+                        }
+                    },
+                    model: {
+                        id: "test_type_category_id",
+                        fields: {
+                            test_type_category_id: { type: "number", editable: false },
+                            test_type_category_name: { type: "string", editable: true, validation: {required:true} },
+                            test_type_category_code: { type: "string", editable: true },
+                            test_type_category_type: { type: "string", editable: true },
+                            branch_id: { type: "number" },
+                            company_id : {type: "number"},
+                          //  is_active: { type: "boolean" }
+                          
+
+                        }
+                    }
+                }
+            },
+
+
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+                var data = jQuery("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                    data[i].branch_id = "@branchId";
+                    data[i].company_id = "@companyId";
+
+                }
+            },
+            toolbar: ["create"],
+            columns: [
+                { field: "test_type_category_name", title: "Category Name",  width: 100 },
+                { field: "test_type_category_type", title: "Category Type",  width: 100 },
+                { field: "test_type_category_code", title: "Category Code", width: 100 },
+              //  { field: "is_active", title: "IS Active", width: 50 },
+
+                { command: ["edit","destroy"], title: "Action", width: "100px" }
+            ],
+
+            editable: "inline"
+        });
+    });
+</script>
+
+

@@ -1,0 +1,855 @@
+﻿@*  Author- MH dip
+    Date- 14-1-2019 *@
+
+@{
+    ViewBag.Title = "Edit Leave";
+
+    var emp_id = ViewBag.emp_id;
+    var employee_leave_master_id = ViewBag.employee_leave_master_id;
+
+}
+
+@{
+    string companyId = "";
+
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+
+    }
+
+
+}
+<style>
+    /* The container */
+    .container {
+        display: block;
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        font-size: 12px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+
+        /* Hide the browser's default radio button */
+        .container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+    /* Create a custom radio button */
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 25px;
+        width: 25px;
+        background-color: #eee;
+        border-radius: 50%;
+    }
+
+    /* On mouse-over, add a grey background color */
+
+
+    /* When the radio button is checked, add a blue background */
+    .container input:checked ~ .checkmark {
+        background-color: #2196F3;
+    }
+
+    /* Create the indicator (the dot/circle - hidden when not checked) */
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    /* Show the indicator (dot/circle) when checked */
+    .container input:checked ~ .checkmark:after {
+        display: block;
+    }
+
+    /* Style the indicator (dot/circle) */
+    .container .checkmark:after {
+        top: 9px;
+        left: 9px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: white;
+    }
+
+    .container {
+        width: 5px;
+    }
+</style>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        &nbsp; &nbsp;
+        <h3>Edit Leave Application Form</h3>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h6>General Information</h6>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="from_date">From Date</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="from_date" id="from_date" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="to_date">To Date</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="to_date" id="to_date" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="total_days">Total Day/Days</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="total_days" id="total_days" style="width: 80%;" value="" readonly>
+                    </div>
+                </div>
+            </div>
+            <hr />
+
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="employee_name">Employee Name</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="employee_name" id="employee_name" style="width: 80%;" readonly>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="employee_id_no">Employee ID NO</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="employee_code" id="employee_code" style="width: 80%;" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="department_name">Department</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="department_name" id="department_name" style="width: 80%;" readonly>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="designation">Designation</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="designation" id="designation" style="width: 80%;" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="address_while_leave">Address While on Leave</label>
+                        </div>
+                        <div class="col-md-8">
+                            <textarea name="address_while_leave" id="address_while_leave" rows="6" cols="18" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label for="joining_date">Joining Date</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="k-textbox" name="joining_date" id="joining_date" style="width: 80%;" readonly>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-md-4">
+
+            </div>
+            <div class="clearfix">
+
+            </div>
+            <hr />
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="nature_of_leave">Nature Of Leave &#8594</label>
+                    </div>
+                    <div class="col-md-4 ">
+                        <label class="container">
+                            Sick
+                            <input type="radio" name="nature_of_leave" id="sick" value="sick">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="container">
+                            Casual
+                            <input type="radio" name="nature_of_leave" id="casual" value="casual">
+                            <span class="checkmark"></span>
+                        </label>
+                        <label class="container">
+                            Earned
+                            <input type="radio" name="nature_of_leave" id="earned" value="earned">
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-4" id="sick_type_div">
+                    <div class="col-md-4">
+                        <label for="sick_type">Sick Type</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="sick_type" id="sick_type" style="width: 80%;">
+                    </div>
+
+                </div>
+
+                <div class="col-md-4" id="casual_type_div" style="display: none;">
+                    <div class="col-md-4">
+                        <label for="casual_type">Casual Type</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="casual_type" id="casual_type" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-4" id="earned_type_div" style="display: none;">
+                    <div class="col-md-4">
+                        <label for="earned_type">Earned Type <span class="validation">*</span></label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="earned_type" id="earned_type" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-4" id="specify_reason_div">
+                    <div class="col-md-4">
+                        <label for="specify_reason">Specify Reason Shortly</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="specific_reason" id="specific_reason" style="width: 80%;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 col-md-offset-4" id="leave_details_div">
+                    <div class="col-md-4">
+                        <label for="details_of_leave">Details of Leave</label>
+                    </div>
+                    <div class="col-md-8">
+                        <textarea name="details_of_leave" id="details_of_leave" rows="6" cols="18" style="width: 100%; font-family: Arial; font-size: 13px; color: #505050; border: 1px solid #B0B0B0; margin-left: 1px; padding-left: 8px"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clearfix"></div>
+            <br>
+        </div>
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h6>Charege Handed Over to (for leave period only)</h6>
+            </div>
+            <div class="clearfix"></div>
+            <br>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="hand_over_employee_name">Employee Name</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="hand_over_employee_name" id="handed_over_employee_name" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="hand_over_employee_code">Employee ID NO</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="handed_over_employee_code" id="handed_over_employee_code" style="width: 80%;" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="department_name">Department</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="handed_over_department_name" id="handed_over_department_name" style="width: 80%;" readonly>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="hand_over_designation">Designation</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="handed_over_designation" id="handed_over_designation" style="width: 80%;" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <br>
+        </div>
+
+
+        <div class="row" style="display: none">
+            <!--Nature of leave-->
+            <input type="text" name="nature_of_leave" id="nature_of_leave" />
+            <input type="text" name="max_carry_forward" id="max_carry_forward" readonly />
+
+            <!--Employee details value-->
+            <input type="text" name="employee_id_value" id="employee_id_value" readonly />
+            <input type="text" name="department_id_value" id="department_id_value" readonly />
+            <input type="text" name="designation_id_value" id="designation_id_value" readonly />
+
+            <!--handed Employee details value-->
+            <input type="text" name="handed_over_employee_id" id="handed_over_employee_id" readonly />
+            <input type="text" name="handed_over_department_id" id="handed_over_department_id" readonly />
+            <input type="text" name="handed_over_designation_id" id="handed_over_designation_id" readonly />
+
+
+        </div>
+        <button type="button" class="btn btn-info" id="btnSaveLeaveInfo">Update Your Leave Info</button>
+    </div>
+</div>
+
+<script>
+
+
+    $(document).ready(function () {
+        $('#specify_reason_div').hide();
+
+
+
+        $('#sick_type').change(function () {
+            var val = $('#sick_type').val();
+            if (val == 0) {
+                $('#specify_reason_div').show();
+            } else {
+                $('#specify_reason_div').hide();
+            }
+
+            //console.log(val);
+            //$('#specify_reason_div').show();
+
+        });
+
+        $('#casual_type').change(function () {
+            var val = $('#casual_type').val();
+
+            if (val == 0) {
+                $('#specify_reason_div').show();
+
+            } else {
+                $('#specify_reason_div').hide();
+
+            }
+            //console.log(val);
+            //$('#specify_reason_div').show();
+        });
+
+
+        $('#earned_type').change(function () {
+            var val = $('#earned_type').val();
+
+            if (val == 0) {
+                $('#specify_reason_div').show();
+
+            } else {
+                $('#specify_reason_div').hide();
+
+            }
+            //console.log(val);
+            //$('#specify_reason_div').show();
+        });
+
+        $("#casual").click(function () {
+            $("#casual_type_div").show();
+            $("#leave_details_div").show();
+
+            $("#earned_type_div").hide();
+            $("#sick_type_div").hide();
+
+            $("#sick_type").data("kendoComboBox").value('');
+            $("#earned_type").data("kendoComboBox").value('');
+
+            $("#specific_reason").val('');
+
+
+        });
+
+        $("#sick").click(function () {
+            $("#sick_type_div").show();
+            $("#leave_details_div").show();
+
+            $("#earned_type_div").hide();
+            $("#casual_type_div").hide();
+
+            $("#casual_type").data("kendoComboBox").value('');
+            $("#earned_type").data("kendoComboBox").value('');
+
+            $("#specific_reason").val('');
+
+        });
+
+
+        $("#earned").click(function () {
+            $('#earned_type_div').show();
+            $('#leave_details_div').show();
+
+            $("#sick_type_div").hide();
+            $("#casual_type_div").hide();
+
+            $("#sick_type").data("kendoComboBox").value('');
+            $("#casual_type").data("kendoComboBox").value('');
+
+            $("#specific_reason").val('');
+
+        });
+
+
+
+        $("#sick_type").kendoComboBox({
+            placeholder: "-- Select Sick Type",
+            dataTextField: "nature_type",
+            dataValueField: "leave_nature_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("getAllSickType", "HRMS")"
+                    }
+                }
+
+            }
+        }).data("kendoComboBox");
+
+        $("#casual_type").kendoComboBox({
+            placeholder: "-- Select Casual Type",
+            dataTextField: "nature_type",
+            dataValueField: "leave_nature_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("getAllCasualType", "HRMS")"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+        $("#earned_type").kendoComboBox({
+            placeholder: "-- Select Earned Type",
+            dataTextField: "nature_type",
+            dataValueField: "leave_nature_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEarnedType", "HRMS")"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $("#nature_of_leave").val('sick');
+        var default_nature = $("#nature_of_leave").val();
+        $.ajax({
+            url: "@UrlConfig.Action("GetLeaveCarryForward", "HRMS")?leave_nature=" + default_nature,
+            type: "GET",
+            success: function (data1) {
+                console.log(data1);
+                if (data1[0].carry_forward === true) {
+                    $("#max_carry_forward").val(data1[0].max_carry_forward);
+                } else {
+                    $("#max_carry_forward").val(0);
+                }
+            }
+        });
+
+
+        $("input:radio").click(function () {
+            $("#nature_of_leave").val($(this).val());
+            var leave_nature = $("#nature_of_leave").val();
+            $.ajax({
+                url: "@UrlConfig.Action("GetLeaveCarryForward", "HRMS")?leave_nature=" + leave_nature,
+                type: "GET",
+                success: function (data1) {
+                    console.log(data1);
+
+                    if (data1[0].carry_forward === true) {
+                        $("#max_carry_forward").val(data1[0].max_carry_forward);
+                    } else {
+                        $("#max_carry_forward").val(0);
+                    }
+
+                }
+            });
+        });
+
+
+        $("#from_date, #to_date").kendoDatePicker({
+            // defines the start view
+            start: "day",
+
+            // defines when the calendar should return date
+            depth: "year",
+
+            // display month and year in the input
+            format: "dd/MM/yyyy",
+
+            // specifies that DateInput is used for masking the input element
+            dateInput: true,
+            // min: new Date()
+        });
+
+        $("#to_date").change(function () {
+            var startDate = $("#from_date").data("kendoDatePicker").value();
+            var endDate = $("#to_date").data("kendoDatePicker").value();
+            var diff = Math.round((endDate - startDate) / 1000 / 60 / 60 / 24) + 1;
+            var total_days = $("#total_days").val(diff);
+            var max_carry_forward = $("#max_carry_forward").val();
+
+          
+            if (startDate == null) {
+                var from_date_value = $("#from_date").val();
+                var from_date_to_string = kendo.toString(kendo.parseDate(from_date_value, 'dd/MM/yyyy'));
+                var diffrnt = Math.round((endDate - from_date_to_string) / 1000 / 60 / 60 / 24) + 1;
+                $("#total_days").val(diffrnt);
+                if (diffrnt < 1) {
+                    //alert("Your To date must be greater than From date");
+                    $("#total_days").val(0);
+                } else if (diffrnt > max_carry_forward) {
+                    alert("You can take highest " + max_carry_forward + " days leave, select your date properly");
+                    $("#total_days").val(0);
+                    return;
+                }
+            } else {
+                if (diff < 1) {
+                   // alert("Your To date must be greater than From date");
+                    $("#total_days").val(0);
+                } else if (diff > max_carry_forward) {
+                   // alert("You can take highest " + max_carry_forward + " days leave, select your date properly");         
+                    $("#total_days").val(0);
+
+                }
+            }
+
+        });
+       
+        
+        $("#from_date").change(function () {
+            var startDate = $("#from_date").data("kendoDatePicker").value();
+            var endDate = $("#to_date").data("kendoDatePicker").value();
+            var max_carry_forward = $("#max_carry_forward").val();
+
+            var diff = Math.round((endDate - startDate) / 1000 / 60 / 60 / 24) + 1;
+            var total_days = $("#total_days").val(diff);
+
+            if (diff < 1) {
+                //alert("Your To date must be greater than From date");
+                $("#total_days").val(0);
+            } else if (diff > max_carry_forward) {
+                alert("You can take highest " + max_carry_forward + " days leave, select your date properly");
+                $("#total_days").val(0);
+                return;
+            }
+
+
+            if (endDate == null) {
+                var end_date_value = $("#to_date").val();
+                var end_date_to_string = kendo.toString(kendo.parseDate(end_date_value, 'dd/MM/yyyy'));
+                var diffrnt = Math.round((end_date_to_string - startDate) / 1000 / 60 / 60 / 24) + 1;
+                $("#total_days").val(diffrnt);
+                if (diffrnt < 1) {
+                    //alert("Your To date must be greater than From date");
+                    $("#total_days").val(0);
+                } else if (diffrnt > max_carry_forward) {
+                    //alert("You can take highest " + max_carry_forward + " days leave, select your date properly");
+                    $("#total_days").val(0);
+                }
+            }
+        });
+        
+
+        function loadComboBox() {
+            $("#handed_over_employee_name").kendoComboBox({
+                placeholder: "--Select Employee--",
+                dataTextField: "employee_name",
+                dataValueField: "emp_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetAllEmployees", "Employee")?company_id=@companyId"
+                        }
+                    }
+                }
+            }).data("kendoComboBox");
+        }
+
+
+        $("#handed_over_employee_name").change(function (e) {
+            var handedOverEmployeeId = $("#handed_over_employee_name").data("kendoComboBox").value();
+            //alert(handedOverEmployeeId);
+            $.ajax({
+                url: "@UrlConfig.Action("GetHandedOverEmployee", "HRMS")?employee_id=" + handedOverEmployeeId,
+                type: "GET",
+                success: function (data1) {
+                    //console.log(data1);
+                    $("#handed_over_employee_code").val(data1.emp_code);
+                    $("#handed_over_department_name").val(data1.department_name);
+                    $("#handed_over_designation").val(data1.designation_name);
+                    $("#handed_over_employee_id").val(data1.emp_id);
+                    $("#handed_over_department_id").val(data1.department_id);
+                    $("#handed_over_designation_id").val(data1.designation_id);
+
+
+                }
+            });
+        });
+
+        $(function () {
+            loadComboBox();
+
+            $.ajax({
+                url: "@UrlConfig.Action("GetEmployeeByID","Employee")?employee_id=@emp_id",
+                type: "GET",
+                success: function (data) {
+                    //console.log(data);
+
+                    $("#employee_name").val(data.emp_firstname + data.emp_lastname);
+                    $("#employee_code").val(data.emp_code);
+                    $("#department_name").val(data.department_name);
+                    $("#designation").val(data.designation_name);
+                    $("#employee_id_value").val(data.emp_id);
+                    $("#department_id_value").val(data.department_id);
+                    $("#designation_id_value").val(data.designation_id);
+                    $("#joining_date").val(data.emp_dateofjoin);
+
+
+                }
+            });
+        });
+
+        $.ajax({
+            url: "@UrlConfig.Action("GetEmployeeLeaveInfoByID","HRMS")?emp_id=@emp_id" + "&employee_leave_master_id=@employee_leave_master_id",
+            type: "GET",
+            success: function (data) {
+                console.log(data);
+                $("#from_date").val(data[0].from_date);
+                $("#to_date").val(data[0].to_date);
+                $("#total_days").val(data[0].total_days);
+                $("#address_while_leave").val(data[0].address_while_on_leave);
+                $("#details_of_leave").val(data[0].details_of_leave);
+
+                if (data[0].nature_of_leave == "sick") {
+                    $("#sick_type_div").show();
+                    $("#casual_type_div").hide();
+                    $("#sick").prop("checked", true);
+                    $("#sick_type").data("kendoComboBox").value(data[0].leave_nature_id);
+
+                } else if (data[0].nature_of_leave == "casual") {
+                    $("#sick_type_div").hide();
+                    $("#casual_type_div").show();
+                    $("#casual").prop("checked", true);
+                    $("#casual_type").data("kendoComboBox").value(data[0].leave_nature_id);
+                } else {
+                    $("#sick_type_div").hide();
+                    $("#casual_type_div").hide();
+                    $("#earned_type_div").show();
+                    $("#earned_type").data("kendoComboBox").value(data[0].leave_nature_id);
+                    $("#earned").prop("checked", true);
+                }
+
+
+
+                $("#handed_over_employee_name").data("kendoComboBox").value(data[0].handed_over_employee_name);
+                $("#handed_over_employee_code").val(data[0].handed_over_employee_code);
+                $("#handed_over_department_name").val(data[0].handed_over_department_name);
+                $("#handed_over_designation").val(data[0].handed_over_designation_name);
+                $("#handed_over_employee_id").val(data[0].handed_over_employee_id);
+                $("#handed_over_department_id").val(data[0].handed_over_department_id);
+                $("#handed_over_designation_id").val(data[0].handed_over_designation_id);
+
+
+            }
+        });
+
+        //        function getUrlVars() {
+        //            var vars = {};
+        //            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m, key, value) {
+        //                vars[key] = value;
+        //            });
+        //            return vars;
+        //        }
+        //
+        //        var employee_master_id = getUrlVars()["employee_leave_master_id"];
+
+        //console.log(mytext);
+
+        $("#btnSaveLeaveInfo").click(function () {
+
+
+            var from_date = $("#from_date").val();
+            var to_date = $("#to_date").val();
+            var total_days = $("#total_days").val();
+            var max_carry_forward = parseInt($("#max_carry_forward").val());
+            var employee_id = $("#employee_id_value").val();
+            var employee_code = $("#employee_code").val();
+            var department_id = $("#department_id_value").val();
+            var designation_id = $("#designation_id_value").val();
+            var address_while_on_leave = $("#address_while_leave").val();
+            var nature_of_leave = $("#nature_of_leave").val();
+            var specific_reason = $("#specific_reason").val();
+            var details_of_leave = $("#details_of_leave").val();
+
+            var handed_over_employee_id = $("#handed_over_employee_id").val();
+            var handed_over_department_id = $("#handed_over_department_id").val();
+            var handed_over_employee_code = $("#handed_over_employee_code").val();
+            var handed_over_designation_id = $("#handed_over_designation_id").val();
+            var updated_by = "@employee_id";
+
+            var sick_type = $("#sick_type").val();
+
+            var casual_type = $("#casual_type").val();
+
+            var earned_type = $("#earned_type").val();
+
+            if (sick_type) {
+                leave_nature_value = sick_type;
+                if ($("#sick_type").data("kendoComboBox").text() === "Others") {
+                    specific_reason = $("#specific_reason").val();
+                } else {
+                    specific_reason = $("#sick_type").data("kendoComboBox").text();
+                }
+                //console.log(specific_reason);
+            } else if (casual_type) {
+                leave_nature_value = casual_type;
+                if ($("#casual_type").data("kendoComboBox").text() === "Others") {
+                    specific_reason = $("#specific_reason").val();
+                } else {
+                    specific_reason = $("#casual_type").data("kendoComboBox").text();
+                }
+            } else if (earned_type) {
+                leave_nature_value = earned_type;
+                if ($("#earned_type").data("kendoComboBox").text() === "Others") {
+                    specific_reason = $("#specific_reason").val();
+                } else {
+                    specific_reason = $("#earned_type").data("kendoComboBox").text();
+                }
+            }
+
+            var employee_master_id = "@employee_leave_master_id";
+
+            var leaveApplicationInfo = {
+                from_date: from_date,
+                to_date: to_date,
+                total_days: total_days,
+                employee_id: employee_id,
+                employee_code: employee_code,
+                department_id: department_id,
+                designation_id: designation_id,
+                address_while_on_leave: address_while_on_leave,
+                nature_of_leave: nature_of_leave,
+                specific_reason: specific_reason,
+                details_of_leave: details_of_leave,
+                handed_over_employee_id: handed_over_employee_id,
+                handed_over_department_id: handed_over_department_id,
+                handed_over_employee_code: handed_over_employee_code,
+                handed_over_designation_id: handed_over_designation_id,
+                leave_nature_id: leave_nature_value,
+                employee_leave_master_id: employee_master_id,
+                updated_by: updated_by
+
+            }
+
+            console.log(leaveApplicationInfo);
+
+            if (total_days > max_carry_forward) {
+                Loading(false);
+                swal("Maximum Day Error", "You can take highest " + max_carry_forward + " days for this leave", "error");
+            } else if (from_date == "") {
+                Loading(false);
+                swal("From Date Error", "Please select your FROM date", "error");
+            } else if (to_date == "") {
+                Loading(false);
+                swal("To Date Error", "Please select your TO date", "error");
+            } else if (total_days == 0) {
+                Loading(false);
+                swal("Total Days Error", "Your total days can not be 0, check your date, To date must be greater than From date", "error");
+            } else if (leave_nature_value == "") {
+                Loading(false);
+                swal("Leave Type Error", "Please select your leave type", "error");
+            } else if (details_of_leave == "") {
+                Loading(false);
+                swal("Leave Details Error", "Please write your leave details shortly", "error");
+            } else if (handed_over_employee_name == "") {
+                Loading(false);
+                swal("Hand Over Employee Error", "Please select handed over employee", "error");
+            } else {
+                                $.ajax({
+                                    type: "PUT",
+                                    url: "@UrlConfig.Action("updateLeaveInfo", "HRMS")",
+                                    data: JSON.stringify(leaveApplicationInfo),
+                                    dataType: "json",
+                                    contentType: "application/json",
+                                    success: function (returnData) {
+                                        Loading(false);
+                
+                                        swal('Confirmation', "Leave Info has updated successfully", 'success');
+                                        $(".confirm").click(function () {
+                                            var url = '@Url.Action("viewEmployeOwnLeave", "HRMS")?emp_id=@emp_id&employee_leave_master_id=@employee_leave_master_id';
+                                            window.location.replace(url);
+                
+                                        });
+                                    }
+                                });
+            }
+
+
+        });
+    });
+
+
+</script>

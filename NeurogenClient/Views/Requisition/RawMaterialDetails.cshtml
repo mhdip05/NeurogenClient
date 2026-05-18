@@ -1,0 +1,188 @@
+﻿@{
+    ViewBag.Title = "RawMaterialDetails";
+
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+
+<style>
+    .k-grid {
+        font-size: 11px;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Recieved Raw Material</h4>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="col-md-2">
+                    <label for="from_date">From Date <span class="validation"></span></label>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="from_date" id="from_date" style="width: 80%;" placeholder="dd/mm/yyyy">
+                </div>
+            </div>
+
+            <div class="col-md-4" id="to_date_div">
+                <div class="col-md-2">
+                    <label for="to_date">To Date <span class="validation"></span></label>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="to_date" id="to_date" style="width: 80%;" placeholder="dd/mm/yyyy">
+                </div>
+            </div>
+
+
+            <div class="col-md-4" id="to_date_div">
+                <div class="col-md-2">
+                    <label for="item_id">Item <span class="validation"></span></label>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="item_id" id="item_id" style="width: 80%;" placeholder="dd/mm/yyyy">
+                </div>
+            </div>
+
+
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-md-12">
+                <div id="requisitionGrid"></div>
+            </div>
+        </div><br>
+    </div>
+</div>
+<script>
+
+    $("#from_date, #to_date").kendoDatePicker({
+        // defines the start view
+        start: "day",
+
+        // defines when the calendar should return date
+        depth: "year",
+
+        // display month and year in the input
+        format: "dd/MM/yyyy",
+
+        //specifies that DateInput is used for masking the input element
+        //dateInput: true,
+        //min: new Date()
+    });
+
+
+    $(document).ready(function () {
+
+
+
+    
+        $("#requisitionGrid").kendoGrid({
+            pageSize: 20,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetRawMaterialDetails", "Requisition")",
+                        type: "GET"
+                    },
+                },
+
+                schema: {
+                    model: {
+                        id: "requisition_details_id",
+                        fields: {
+                            requisition_details_id: { type: "number", editable: true },
+                            product_name: { type: "string" },
+                            product_category_name: { type: "string" },
+                            supplier_name: { type: "string" },
+                            product_unit_name: { type: "string" },
+                            order_unit_name : {type: "string"},
+                            quantity: { type: "number" },
+                            unti_price: { type: "number" },
+                            line_total: { type: "number" },
+                            extra_requisition_comment: { type: "string" },
+                            extra_requistion_remarks: { type: "string" },
+                            requisition_type: { type: "string" },
+                            manufacture_order_id: { type: "string" },
+                            approve_date: { type: "date" },
+                            details_status : {type :"string"}
+
+                        }
+                    }
+                }
+            },
+            save: function (data) {
+
+                //                    var line_total = data.model.unit_price * data.model.quantity * data.model.conversion_amount;
+                //                    data.model.line_total = line_total;
+
+                /// data.model.devided_value;
+                //console.log();
+
+            },
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            toolbar : ['excel'],
+        
+            //toolbar: [{ name: "create", text: "Add Requisition" }],
+            columns: [
+                { field: "product_category_name", title: "Product Category", width: 100 },
+                { field: "product_name", title: "Product Name", width: 100 },
+                { field: "supplier_name", title: "Supplier Name", width: 100 },
+                { field: "product_unit_name", title: "Product Unit Name",  width: 100 },
+                { field: "quantity", title: "Quantity", width: 100 },
+                { field: "order_unit_name", title: "Order Unit Name", width: 100 },
+                //{ field: "order_uom_id", title: "Order UOM", width: 100 },
+                { field: "line_total", title: "Line Total", width: 100 },          
+                { field: "requisition_type", title: "Requsition Type", width: 100 },
+                { field: "requisition_type", title: "Requsition Type", width: 100 },
+                { field: "details_status", title: "Status", width: 100 },
+                { field: "approve_date", title: "Approve Date", width: 100 },
+                
+
+            ],
+            editable: "inline"
+        });
+    });
+
+</script>
+
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+
+
+</script>
+
+
+
+
+

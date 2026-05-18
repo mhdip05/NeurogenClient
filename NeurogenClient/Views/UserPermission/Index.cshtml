@@ -1,0 +1,394 @@
+﻿@{
+    Layout = "../Shared/_Layout.cshtml";
+    ViewBag.Title = "User Permission";
+}
+
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+}
+
+<h2>
+    User Permission
+</h2>
+<div class="panel panel-success">
+    
+    <div class="panel-body">
+   
+         
+@*                <fieldset>*@
+@*                    <legend>Choose an Option:</legend>*@
+@*                </fieldset>*@
+@*                <div class="col-md-3">*@
+@*                    <input type="radio" name="is_active" id="is_active_role">*@
+@*                    <label for="is_active_role">Role wise Permission</label>*@
+@*                </div>*@
+
+@*                <div class="col-md-3">*@
+@*                    <input type="radio" name="is_active" id="is_active_user">*@
+@*                    <label for="is_active_user">User wise Permission</label>*@
+@*                </div>*@
+@*                <hr />*@
+                <div class="clearfix"></div>
+                <div class="col-md-6" id="roleDiv">
+                    <label for="Role_Id">Role</label><br />
+                    <div class="col-md-10" style="padding-left: 0px;">
+                        <input type="text" id="Role_Id" name="Role_Id" style="width: 80%;" />
+                    </div>
+
+                </div>
+
+                <div class="col-md-6" id="userDiv">
+                    <label for="AU_ID">User</label><br />
+                    <div class="col-md-10">
+                        <input type="text" id="AU_ID" name="AU_ID" style="width: 80%;" />
+                    </div>
+                </div>
+            <div class="clearfix"></div>
+             <hr />
+
+            <div class="col-md-2">
+                <input type="checkbox" name="chkCheckAll" id="chkCheckAll" style="margin-left:8px;" /> &nbsp; Select All
+            </div>
+            <br />
+            <br />
+        <div class="col-md-12" id="CheckBoxContainer">
+
+        </div>
+            <a href="javascript:void(0)" id="btnPermission" class="k-button">Save Permission</a>
+
+
+        </div>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+          //  $("#roleDiv").hide();
+            $("#userDiv").hide();
+
+
+            //role combobox is loading
+            $("#Role_Id").kendoComboBox({
+                autoBind: true,
+                placeholder: "Select Role Name...",
+                dataTextField: "role_name",
+                dataValueField: "role_id",
+                dataSource: {
+                    transport: {
+                        read: {
+                            type: "GET",
+                            url: "@UrlConfig.Action("GetAllRoles", "Role")?companyId=" + '@companyId'
+                        }
+                    }
+                }
+            }).data("kendoComboBox");
+
+
+            //User combo-box is loading
+            $("#AU_ID").kendoComboBox({
+                placeholder: "-- Select --",
+                cascadeFrom: "Role_Id",
+                dataTextField: "user_full_name",
+                dataValueField: "user_id",
+                dataSource: {
+                    type: "json",
+
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("GetUserByRoleId", "UserPermission")"
+                        }
+                    }
+                }
+            });
+
+
+        });
+
+
+        //radio button change function
+//        $(document).on('click', '#is_active_role', function () {
+//            //           
+//            var dropdownlist = $("#AU_ID").data("kendoComboBox");
+//            var dropdownlistrole = $("#Role_Id").data("kendoComboBox");
+//            dropdownlist.value("");
+//            dropdownlistrole.value("");
+//            $("#roleDiv").show();
+//            $("#userDiv").hide();
+//            //To remove all checkbox.
+//
+//            $('#CheckBoxContainer input[type=checkbox]').each(function (i, ob) {
+//                $(ob).prop('checked', false);
+//
+//            });
+//            $("#CheckBoxContainer").html('');
+//            roleIdChange();
+//        });
+//        $(document).on('click', '#is_active_user', function () {
+//       
+//            var dropdownlist = $("#AU_ID").data("kendoComboBox");
+//            var dropdownlistrole = $("#Role_Id").data("kendoComboBox");
+//            dropdownlist.value("");
+//            dropdownlistrole.value("");
+//            $("#roleDiv").show();
+//            $("#userDiv").show();
+//            //To remove all checkbox.
+//
+//            $('#CheckBoxContainer input[type=checkbox]').each(function (i, ob) {
+//                $(ob).prop('checked', false);
+//
+//            });
+//            $("#CheckBoxContainer").html('');
+//            userIdChange();
+//
+//
+//        });
+
+        //Combobox change function
+        roleIdChange();
+        function roleIdChange() {
+
+            $("#Role_Id").change(function () {
+                //console.log(e.sender._selectedValue);
+                var role_id = $("#Role_Id").val();
+              
+                $.ajax({
+                    type: "GET",
+                    url: "@UrlConfig.Action("GetFormPermissionMenuRoleByRoleID", "UserPermissionPartial")?role_id=" + role_id,
+                    //data: JSON.stringify(userPermissionRoleUserIdModel),
+                    datatype: "json",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        $("#CheckBoxContainer").html('');
+                        var FormDivString = "";
+                        $(data).each(function (i, ob) {
+                            //console.log(ob);
+                            if (ob.control_type_id == 1 && ob.control_parent_id == 0) {
+                                FormDivString += '<div class="clearfix"></div><br /><br /><div id="ctl_div_' + ob.control_id + '">';
+                                FormDivString += '&nbsp; &nbsp;<input type="checkbox" name="checkmenu"  value="' + ob.control_id + '" ';
+                                if (ob.control_status == true) {
+                                    FormDivString += ' checked="checked" ';
+                                }
+                                FormDivString += '" /> &nbsp; &nbsp;<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + ob.control_name + '</div> <hr>';
+                                FormDivString += '';
+                                $(data).each(function (x, xob) {
+                                    if (xob.control_parent_id == ob.control_id && xob.control_type_id == 1) {
+
+                                        FormDivString += '<div class="col-md-3"><input type="checkbox" name="checkmenu" value="' + xob.control_id + '" ';
+
+                                        if (xob.control_status == "1") {
+                                            FormDivString += ' checked="checked" ';
+                                        }
+
+                                        FormDivString += '/>';
+                                        FormDivString += '&nbsp; &nbsp;<span style="font-weight:bold;font-size:11px">' + xob.control_name + '</span>';
+                                        FormDivString += '</div>';
+                                        $(data).each(function (y, yob) {
+                                            if (yob.control_parent_id == xob.control_id && yob.control_type_id == 2) {
+
+                                                FormDivString += '<input type="checkbox" name="checkmenu" value="' + yob.control_id + '" ';
+
+                                                if (yob.control_status == "1") {
+                                                    FormDivString += ' checked="checked" ';
+                                                }
+
+                                                FormDivString += '/> &nbsp; &nbsp;  &nbsp; &nbsp;  &nbsp; &nbsp;';
+                                                FormDivString += '<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + yob.control_name + '</span>';
+
+                                            }
+                                        });
+                                        FormDivString += '';
+                                    }
+                                });
+                                FormDivString += '';
+                                FormDivString += '</div>';
+                                $(data).each(function (y, yob) {
+                                    if (yob.control_parent_id == ob.control_id && yob.control_type_id == 2) {
+
+                                        FormDivString += '<input type="checkbox" name="checkmenu" value="' + yob.control_id + '" ';
+
+                                        if (yob.control_status == "1") {
+                                            FormDivString += ' checked="checked" ';
+                                        }
+
+                                        FormDivString += '/> &nbsp; &nbsp;';
+                                        FormDivString += '<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + yob.control_name + '</span>';
+
+                                    }
+                                });
+                                FormDivString += '</div>';
+                                FormDivString += '</div>';
+                                FormDivString += '<br/>';
+                                FormDivString += '<br/>';
+
+                            }
+
+                        });
+
+                        $("#CheckBoxContainer").html(FormDivString);
+                        //console.log(data);
+                    }
+                });
+            });
+        }
+        function userIdChange() {
+            $("#AU_ID").change(function () {
+
+                //console.log(e.sender._selectedValue);
+                var role_id = $("#Role_Id").val();
+                var user_au_id = $("#AU_ID").val();
+                var userPermissionRoleUserIdModel = { "role_id": role_id, "user_au_id": user_au_id };
+                $.ajax({
+                    type: "POST",
+                    url: "@UrlConfig.Action("GetFormPermissionMenuRole", "UserPermissionPartial")",
+                    data: JSON.stringify(userPermissionRoleUserIdModel),
+                    datatype: "json",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        $("#CheckBoxContainer").html('');
+                        var FormDivString = "";
+                        $(data).each(function (i, ob) {
+                           // console.log(ob);
+                            if (ob.control_type_id == 1 && ob.control_parent_id == 0) {
+                                FormDivString += '<div class="clearfix"></div><br /><br /><div id="ctl_div_' + ob.control_id + '">';
+                                FormDivString += '&nbsp; &nbsp;<input type="checkbox" name="checkmenu"  value="' + ob.control_id + '" ';
+                                if (ob.control_status == true) {
+                                    FormDivString += ' checked="checked" ';
+                                }
+                                FormDivString += '" /> &nbsp; &nbsp;<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + ob.control_name + '</div> <hr>';
+                                FormDivString += '';
+                                $(data).each(function (x, xob) {
+                                    if (xob.control_parent_id == ob.control_id && xob.control_type_id == 1) {
+
+                                        FormDivString += '<div class="col-md-3"><input type="checkbox" name="checkmenu" value="' + xob.control_id + '" ';
+
+                                        if (xob.control_status == "1") {
+                                            FormDivString += ' checked="checked" ';
+                                        }
+
+                                        FormDivString += '/>';
+                                        FormDivString += '&nbsp; &nbsp;<span style="font-weight:bold;font-size:11px">' + xob.control_name + '</span>';
+                                        FormDivString += '</div>';
+                                        $(data).each(function (y, yob) {
+                                            if (yob.control_parent_id == xob.control_id && yob.control_type_id == 2) {
+
+                                                FormDivString += '<input type="checkbox" name="checkmenu" value="' + yob.control_id + '" ';
+
+                                                if (yob.control_status == "1") {
+                                                    FormDivString += ' checked="checked" ';
+                                                }
+
+                                                FormDivString += '/> &nbsp; &nbsp;  &nbsp; &nbsp;  &nbsp; &nbsp;';
+                                                FormDivString += '<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + yob.control_name + '</span>';
+
+                                            }
+                                        });
+                                        FormDivString += '';
+                                    }
+                                });
+                                FormDivString += '';
+                                FormDivString += '</div>';
+                                $(data).each(function (y, yob) {
+                                    if (yob.control_parent_id == ob.control_id && yob.control_type_id == 2) {
+
+                                        FormDivString += '<input type="checkbox" name="checkmenu" value="' + yob.control_id + '" ';
+
+                                        if (yob.control_status == "1") {
+                                            FormDivString += ' checked="checked" ';
+                                        }
+
+                                        FormDivString += '/> &nbsp; &nbsp;';
+                                        FormDivString += '<span style="color:#C0D876;font-size: 15px;font-weight: 500;">' + yob.control_name + '</span>';
+
+                                    }
+                                });
+                                FormDivString += '</div>';
+                                FormDivString += '</div>';
+                                FormDivString += '<br/>';
+                                FormDivString += '<br/>';
+
+                            }
+
+                        });
+
+                        $("#CheckBoxContainer").html(FormDivString);
+                        //console.log(data);
+                    }
+                });
+
+            });
+        }
+        $("#chkCheckAll").change(function () {
+            var checkedFlag = false;
+            $('#CheckBoxContainer input[type=checkbox]').each(function (i, ob) {
+                if ($(ob).is(":checked")) {
+                    checkedFlag = true;
+                    return;
+                }
+            });
+
+            if (checkedFlag === false) {
+                $('#CheckBoxContainer input[type=checkbox]').each(function (i, ob) {
+                    $(ob).prop('checked', true);
+
+                });
+            } else {
+                $('#CheckBoxContainer input[type=checkbox]').each(function (i, ob) {
+                    $(ob).prop('checked', false);
+
+                });
+            }
+
+        });
+        $("#btnPermission").click(function () {
+            var permissions = [];
+            var role_id = $("#Role_Id").val();
+            var user_id = $("#AU_ID").val();
+
+            //console.log(role_id);
+            //console.log(user_id);
+
+            $("#CheckBoxContainer").find("input:checked").each(function (i, ob) {
+                permissions.push($(ob).val());
+            });
+            //console.log(permissions);
+            var userPermissionModel = {
+                "user_role_id": role_id,
+                "permissions": permissions,
+                "user_au_id": user_id
+            };
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "UserPermission")",
+                data: JSON.stringify(userPermissionModel),
+                datatype: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (data) {
+                   // console.log(data);
+                    if (data.output === "error") {
+
+                        $.gritter.add({
+                            title: "Confirmation",
+                            text:"Something is wrong"
+                    });
+                        //NotificationMessage(data);
+                        //  KendoWindowFunction(data.msg, "error", "");
+                    } else {
+                       // NotificationMessageWithRefresh(data);
+                        //  KendoWindowFunction(data.msg, "", "Index");
+
+                        $.gritter.add({
+                            title: "Confirmation",
+                            text: "Data Saved successfully"
+                        });
+                    }
+                }
+            });
+
+
+        });
+
+    </script>
+</div>
+<div id="kWindow"></div>

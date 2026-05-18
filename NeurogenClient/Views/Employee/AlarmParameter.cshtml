@@ -1,0 +1,370 @@
+﻿@{
+    // Created by Tanveer Hasan on 04/01/2019
+    ViewBag.Title = "AlarmParameter";
+
+    var userId = "";
+    var roleId = "";
+    var branchId = "";
+    var companyId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        roleId = Session["user_role_id"].ToString();
+        branchId = Session["branch_id"].ToString();
+        companyId = Session["company_id"].ToString();
+    }
+
+}
+
+<h2>Alarm Parameter</h2>
+
+<div class="panel panel_success">
+    <div class="panel-heading">
+
+        <div class="form-group row">
+            <div class="form-group">
+
+                <div class="col-md-2">
+                    <label class="control-label">Select Role</label>
+                    <input type="text" id="role_id">
+                </div>
+              
+                <div class="col-md-2">
+                    <label class="control-label">Select Emplyee</label>
+                    <input type="text" id="user_id">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">Select Party</label>
+                    <input type="text" id="customer_id">
+                </div>
+            </div>
+        </div>
+        <hr/>
+
+        <h4>Booking</h4>
+        <div class="form-group row">
+            <div class="form-group">
+
+                <div class="col-md-2">
+                    <label class="control-label">Max Booking Amount</label>
+                    <input type="number" class="k-textbox" min="0" id="max_booking_amount">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">First Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="first_warning_percentage" maxlength="3">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">Second Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="second_warning_percentage" maxlength="3">
+                </div>
+            </div>
+        </div>
+
+        <h4>Proforma Invoice</h4>
+        <div class="form-group row">
+            <div class="form-group">
+
+                <div class="col-md-2">
+                    <label class="control-label">Max Allowed Pending PI Amount</label>
+                    <input type="number" class="k-textbox" min="0" id="max_pi_amount">
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label">First Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="first_pi_warning_percentage" maxlength="3">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">Second Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="second_pi_warning_percentage" maxlength="3">
+                </div>
+            </div>
+        </div>
+
+        <h4>LC COUNT</h4>
+        <div class="form-group row">
+            <div class="form-group">
+                <div class="col-md-2">
+                    <label class="control-label">Max Allowed PI Without LC</label>
+                    <input type="number" class="k-textbox " min="0" id="max_allowed_pi_without_lc">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">First Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="first_percentage_max_pi_without_lc" maxlength="3">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="control-label">Second Warning (Percentage)</label>
+                    <input type="text" class="k-textbox percentage-input" min="0" max="100" id="second_percentage_max_pi_without_lc" maxlength="3">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <ul class="pagination">
+                <li><input style="background-color: #15C23C; color: #fff" type="button" class="k-button" value="Save" onclick="saveAlarmParameter()"></li>
+                <li><input style="background-color: lightcoral; color: #fff" onclick="clearAllFields()" type="button" class="k-button k-warning-colored" value="Crear"></li>
+
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    jQuery(document).ready(function () {
+
+        //Percentage Input Validation
+        $(".percentage-input").on('input', function(event) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+
+            if (this.value < 0 || this.value > 100) {
+                this.value = this.value.replace(this.value, "");
+            }
+        });
+
+        //booking percentage
+        $("#first_warning_percentage").blur(function(e) {
+            var elem = e.target.id;
+            var availableValue = parseInt(100);
+            var a = $("#first_warning_percentage").val();
+            //console.log(a);
+            if (elem === "first_warning_percentage") {
+                $("#second_warning_percentage").val(availableValue - a);
+            }    
+        });
+
+        //pi percentage
+        $("#first_pi_warning_percentage").blur(function (e) {
+            var elem = e.target.id;
+            var availableValue = parseInt(100);
+            var a = $("#first_pi_warning_percentage").val();
+            //console.log(a);
+
+            if (elem === "first_pi_warning_percentage") {
+                $("#second_pi_warning_percentage").val(availableValue - a);
+            }
+        });
+
+        //lc percentage
+        $("#first_percentage_max_pi_without_lc").blur(function (e) {
+            var elem = e.target.id;
+            var availableValue = parseInt(100);
+            var a = $("#first_percentage_max_pi_without_lc").val();
+            //console.log(a);
+
+            if (elem === "first_percentage_max_pi_without_lc") {
+                $("#second_percentage_max_pi_without_lc").val(availableValue - a);
+            }
+        });
+
+        //End percentage Validation
+
+
+        $("#role_id").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Role",
+            dataTextField: "role_name",
+            dataValueField: "role_id",
+            select: function (e) { // calls each time datasource updated
+                var roleId = e.dataItem.role_id;
+                $.ajax({
+                    url: "@UrlConfig.Action("GetAlarmParameter", "Alarm")",
+                    type: "GET",
+                    data: {
+                        roleId: roleId,
+                        userId: 0,
+                        customerId: 0
+                    },
+                    success: function (e) {
+                        $("#max_booking_amount").val(e.max_booking_amount);
+                        $("#first_warning_percentage").val(e.first_booking_warning_percentage);
+                        $("#second_warning_percentage").val(e.second_booking_warning_percentage);
+                        $("#max_pi_amount").val(e.max_pi_pending_amount);
+                        $("#first_pi_warning_percentage").val(e.first_pending_pi_warning_percentage);
+                        $("#second_pi_warning_percentage").val(e.second_pending_pi_warning_percentage);
+                        $("#max_allowed_pi_without_lc").val(e.max_allowed_pi_without_lc);
+                        $("#first_percentage_max_pi_without_lc").val(e.first_percentage_max_pi_without_lc);
+                        $("#second_percentage_max_pi_without_lc").val(e.second_percentage_max_pi_without_lc);
+
+                    }
+                });
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        type: "GET",
+                        url: "@UrlConfig.Action("GetAllEmployeRoles", "Role")?companyId=@companyId"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $("#user_id").kendoComboBox({
+            autoBind: true,
+            cascadeFrom: "role_id",
+            placeholder: "Select Employee",
+            dataTextField: "user_full_name",
+            dataValueField: "user_id",
+            select: function (e) { 
+
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetUserByRoleId", "UserPermission")",
+                        type: "GET"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $("#customer_id").kendoComboBox({
+            autoBind: true,
+            //cascadeFrom: "role_id",
+            placeholder: "Select Customer",
+            dataTextField: "customer_name",
+            dataValueField: "customer_id",
+            select: function (e) { // calls each time datasource updated
+                var customerId = e.dataItem.customer_id
+
+            },
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCustomers", "Customer")",
+                        type: "GET"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $("#customer_id").change(function () {
+            var user_id = $("#user_id").val();
+            var customer_id = $("#customer_id").val();
+
+            $.ajax({
+                url: "@UrlConfig.Action("GetAlarmParameter", "Alarm")",
+                type: "GET",
+                data: {
+                    roleId: 0,
+                    userId: user_id,
+                    customerId: customer_id
+                },
+                success: function (e) {
+                    $("#max_booking_amount").val(e.max_booking_amount);
+                    $("#first_warning_percentage").val(e.first_booking_warning_percentage);
+                    $("#second_warning_percentage").val(e.second_booking_warning_percentage);
+                    $("#max_pi_amount").val(e.max_pi_pending_amount);
+                    $("#first_pi_warning_percentage").val(e.first_pending_pi_warning_percentage);
+                    $("#second_pi_warning_percentage").val(e.second_pending_pi_warning_percentage);
+                    $("#max_allowed_pi_without_lc").val(e.max_allowed_pi_without_lc);
+                    $("#first_percentage_max_pi_without_lc").val(e.first_percentage_max_pi_without_lc);
+                    $("#second_percentage_max_pi_without_lc").val(e.second_percentage_max_pi_without_lc);
+                }
+            });
+
+        });
+
+    });
+
+    function clearAllFields() {
+        $("#max_booking_amount").val("");
+        $("#first_warning_percentage").val("");
+        $("#second_warning_percentage").val("");
+        $("#max_pi_amount").val("");
+        $("#first_pi_warning_percentage").val("");
+        $("#second_pi_warning_percentage").val("");
+        $("#max_allowed_pi_without_lc").val("");
+        $("#first_percentage_max_pi_without_lc").val("");
+        $("#second_percentage_max_pi_without_lc").val("");
+        $("#customer_id").val("");
+    }
+
+    function saveAlarmParameter() {
+        var maxBookingAmount = $("#max_booking_amount").val();
+        var firstWarningPercentage = $("#first_warning_percentage").val();
+        var secondWarningPercentage = $("#second_warning_percentage").val();
+        var maxPiAmount = $("#max_pi_amount").val();
+        var firstPiWarningPercentage = $("#first_pi_warning_percentage").val();
+        var secondPiWarningPercentage = $("#second_pi_warning_percentage").val();
+        var maxAllowedPiWithoutlc = $("#max_allowed_pi_without_lc").val();
+        var firstPercentageMaxPiwithoutlc = $("#first_percentage_max_pi_without_lc").val();
+        var secondPercentageMaxPiWithoutLc = $("#second_percentage_max_pi_without_lc").val();
+
+
+        var roleId = $("#role_id").data("kendoComboBox").value();
+        var userId = $("#user_id").data("kendoComboBox").value();
+        var customer_id = $("#customer_id").data("kendoComboBox").value();
+
+        if (maxBookingAmount.length === 0) {
+            maxBookingAmount = 0;
+        } if (firstWarningPercentage.length === 0) {
+            firstWarningPercentage = 0;
+        } if (secondWarningPercentage.length === 0) {
+            secondWarningPercentage = 0;
+        } if (maxPiAmount.length === 0) {
+            maxPiAmount = 0;
+        } if (firstPiWarningPercentage.length === 0) {
+            firstPiWarningPercentage = 0;
+        } if (secondPiWarningPercentage.length === 0) {
+            secondPiWarningPercentage = 0;
+        } if (maxAllowedPiWithoutlc.length === 0) {
+            maxAllowedPiWithoutlc = 0;
+        } if (firstPercentageMaxPiwithoutlc.length === 0) {
+            firstPercentageMaxPiwithoutlc = 0;
+        } if (secondPercentageMaxPiWithoutLc.length === 0) {
+            secondPercentageMaxPiWithoutLc = 0;
+        }
+
+
+        if (roleId.length === 0) {
+            $.gritter.add({
+                title: "Validation",
+                text: "Please Select Role"
+            });
+            return;
+        }
+
+        if (userId.length === 0) {
+            userId = 0;
+        }
+
+        if (customer_id.length === 0) {
+            customer_id = 0;
+        }
+
+        $.ajax({
+            url: "@UrlConfig.Action("SaveAlarmParameter", "Alarm")",
+            type: "POST",
+            data: {
+                role_id: roleId,
+                user_id: userId,
+                max_booking_amount: maxBookingAmount,
+                first_booking_warning_percentage: firstWarningPercentage,
+                second_booking_warning_percentage: secondWarningPercentage,
+                max_pi_pending_amount: maxPiAmount,
+                first_pending_pi_warning_percentage: firstPiWarningPercentage,
+                second_pending_pi_warning_percentage: secondPiWarningPercentage,
+                max_allowed_pi_without_lc: maxAllowedPiWithoutlc,
+                first_percentage_max_pi_without_lc: firstPercentageMaxPiwithoutlc,
+                second_percentage_max_pi_without_lc: secondPercentageMaxPiWithoutLc,
+                customer_id: customer_id
+
+            },
+
+            success: function (e) {
+                $.gritter.add({
+                    title: e.output,
+                    text: e.msg
+                });
+            }
+        });
+    }
+</script>

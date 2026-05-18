@@ -1,0 +1,243 @@
+﻿@{
+    ViewBag.Title = "AttendanceReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+        branchId = (string)Session["branch_id"];
+    }
+}
+
+<h2>Attendance Report</h2>
+
+<div class="well">
+    <form class="form-inline">
+        <div class="form-group col-md-3">
+            <label for="branch" class="form-label">Branch</label>
+            <input type="text" class="form-control" id="branch" value="">
+        </div>
+        <div class="form-group mx-sm-3 mb-2">
+            <label for="nonths" class="form-label">Select Month</label>
+            <input type="text" class="form-control" id="nonths" placeholder="">
+        </div>
+        <div class="form-group mx-sm-3 mb-2">
+            <label for="nonths" class="form-label">Select Year</label>
+            <input type="text" class="form-control" id="years" placeholder="">
+        </div>
+        <div class="form-group mx-sm-3 mb-2">
+            <input type="button" class="k-textbox" value="Search" onclick="search()">
+        </div>
+
+    </form>
+
+</div>
+<div class="panel panel-primary">
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+    <div class="panel-body">
+        <div id="scheduler"></div>
+    </div>
+</div>
+<script>
+
+    function detailInit(e) {
+        console.log(e);
+        $("<div/>").appendTo(e.detailCell).kendoScheduler({
+            resources: [
+                {
+                    field: "title",
+                    title: "title",
+                    dataSource: [
+                        { text: "Present", value: "Present", color: "#56ca85" },
+                        { text: "Absent", value: "Absent", color: "#f00" },
+                        { text: "Late", value: "Late", color: "#f8a398" },
+                        { text: "Half Day", value: "Half Day", color: "#51a0ed" }
+                    ]
+                }
+            ],
+            height: 600,
+            views: ["month"],
+            date: new Date(e.data.date),
+
+            timezone: "Etc/UTC",
+            dataSource: {
+                batch: true,
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetFullAttendance", "HRMS")?emp_id=" + e.data.emp_id,
+                        type: "GET"
+                    },
+
+                },
+                schema: {
+                    model: {
+                        id: "attendance_id",
+                        fields: {
+                            attendance_id: { from: "attendance_id", type: "number" },
+                            title: { from: "title", defaultValue: "No title", validation: { required: true } },
+                            start: { type: "date", from: "start" },
+                            end: { type: "date", from: "end" },
+                            color: { type: "string", defaultValue: "#f00" },
+                            isAllDay: { type: "boolean", from: "isAllDay", defaultValue: false }
+                        }
+                    }
+                }
+            },
+
+
+        });
+    }
+
+    function search() {
+        var month = $("#nonths").val();
+        var branch = $("#branch").val();
+        var year = $("#years").val();
+        if (month.length == 0) {
+            $.gritter.add({
+                title: "Validation",
+                text: "Select A month"
+            });
+
+            return false;
+        }
+        if (branch.length == 0) {
+            $.gritter.add({
+                title: "Validation",
+                text: "Select A branch"
+            });
+
+            return false;
+        }
+
+        if (year.length == 0) {
+            $.gritter.add({
+                title: "Validation",
+                text: "Select A Year"
+            });
+
+            return false;
+        }
+        $.ajax({
+            url: "@UrlConfig.Action("GetAttendanceSummary", "HRMS")",
+            data: { month: month, year: year, branch_id: branch },
+            success: function (data) {
+                $("#grid").data('kendoGrid').dataSource.data(data);
+            }
+
+        });
+    }
+
+    $(document).ready(function () {
+        $("#branch").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Branch",
+            dataTextField: "branch_name",
+            dataValueField: "branch_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=@companyId",
+                        type: "GET"
+                    }
+                },
+
+            }
+        }).data("kendoComboBox").value('@branchId');
+        $("#nonths").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Month",
+            dataTextField: "month_name",
+            dataValueField: "month_id",
+            dataSource: [
+                { month_name: "January", month_id: "01" },
+                { month_name: "February", month_id: "02" },
+                { month_name: "March", month_id: "03" },
+                { month_name: "April", month_id: "04" },
+                { month_name: "May", month_id: "05" },
+                { month_name: "June", month_id: "06" },
+                { month_name: "July", month_id: "07" },
+                { month_name: "August", month_id: "08" },
+                { month_name: "September", month_id: "09" },
+                { month_name: "October", month_id: "10" },
+                { month_name: "November", month_id: "11" },
+                { month_name: "December", month_id: "12" }
+            ]
+        }).data("kendoComboBox").value(moment().format("MM"));
+
+        $("#years").kendoComboBox({
+            autoBind: true,
+            placeholder: "Select Year",
+            dataTextField: "year_name",
+            dataValueField: "year_name",
+            dataSource: [
+                { year_name: "2020", month_id: "01" },
+                { year_name: "2021", month_id: "02" },
+                { year_name: "2022", month_id: "03" }
+
+            ]
+        }).data("kendoComboBox").value(moment().format("YYYY"));
+
+
+        //        $("#people :checkbox").change(function (e) {
+        //            var checked = $.map($("#people :checked"), function (checkbox) {
+        //                return parseInt($(checkbox).val());
+        //            });
+        //
+        //            var scheduler = $("#scheduler").data("kendoScheduler");
+        //
+        //            scheduler.dataSource.filter({
+        //                operator: function (task) {
+        //                    return $.inArray(task.ownerId, checked) >= 0;
+        //                }
+        //            });
+        //        });
+
+        $("#grid").kendoGrid({
+            detailInit: detailInit,
+            toolbar: ['excel'],
+            dataBound: function () {
+                this.expandRow(this.tbody.find("tr.k-master-row").first());
+            },
+
+            columns: [
+                { field: "employee_name", title: "Name", width: "80px" },
+                { field: "total_present", title: "Present", width: "80px", footerTemplate: "<div id='totalQuantity' style='color:red; font-size:18px'> Grand Total: #= sum #</div>" },
+                { field: "total_absent", title: "Absent", width: "80px", footerTemplate: "<div id='totalQuantity' style='color:red; font-size:18px'> Grand Total: #= sum #</div>" },
+                { field: "total_late", title: "Late", width: "80px",  footerTemplate: "<div id='totalQuantity' style='color:red; font-size:18px'> Grand Total: #= sum #</div>" },
+                { field: "total_half_day", title: "Half-Day", width: "80px",  footerTemplate: "<div id='totalQuantity' style='color:red; font-size:18px'> Grand Total: #= sum #</div>" },
+         
+
+            ],
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAttendanceSummary", "HRMS")",
+                        data: { month: moment().format("MM"), year: moment().format("YYYY"), branch_id: "@branchId" }
+                    }
+                },
+                schema: {
+                    model: {
+                        fields: {
+                            total_present: { type: "number" },
+                            employee_name: { type: "string" },
+                            total_absent: { type: "number" },
+                            total_late: { type: "number" },
+                            total_half_day: { type: "number" }
+                        }
+                    }
+                },
+                aggregate: [{ field: "total_present", aggregate: "sum" }, { field: "total_absent", aggregate: "sum" }, { field: "total_late", aggregate: "sum" }, { field: "total_half_day", aggregate: "sum" }]
+
+            }
+
+
+
+        });
+    });
+
+
+</script>

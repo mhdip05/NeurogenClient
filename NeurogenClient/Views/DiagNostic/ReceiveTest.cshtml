@@ -1,0 +1,239 @@
+﻿@{
+    ViewBag.Title = "Receive Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<style>
+    #grid {
+        font-size: 12px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Receive Test</h3>
+    </div>
+    <div class="modal fade" id="status_modal" role="dialog">
+        <div class="modal-dialog" style="width: 800px; height: 500px;">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h5 class="modal-title">Add Test Acitvity Status</h5>
+                </div>
+                <div class="modal-body">
+                    <div id="test_activity_status_grid" style="font-size:11px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="class= row">
+            <div class="col-md-12">
+                <button type="button" class="btn btn-info" id="test_activity_status" data-toggle="modal" data-target="#status_modal">Add Test Acitivity Status</button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <br>
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        ReceiveTestGrid();
+        TestActivityGrid();
+    });
+
+    function TestActivityGrid() {
+        jQuery("#test_activity_status_grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllTestActivityStatus", "DiagNostic")",
+                        type: "GET",
+                        complete:function() {
+                            jQuery("#test_activity_status_grid").data("kendoGrid").dataSource.read();
+                            $('#test_activity_status_grid').data('kendoGrid').refresh();
+                        }
+                    },
+
+                    create: {
+                        url: "@UrlConfig.Action("AddTestActivityStatus", "DiagNostic")",
+                        type: "POST",
+                        complete: function(e) {
+                            jQuery("#test_activity_status_grid").data("kendoGrid").dataSource.read();
+                            $('#test_activity_status_grid').data('kendoGrid').refresh();
+                            if (e.output === "success") {
+                                swal("success", e.msg, "success");
+                            }
+                        }
+                    },
+
+                    update: {
+                        url: "@UrlConfig.Action("AddTestActivityStatus", "DiagNostic")",
+                        type: "POST",
+                        complete: function(e) {
+                            jQuery("#test_activity_status_grid").data("kendoGrid").dataSource.read();
+                            $('#test_activity_status_grid').data('kendoGrid').refresh();
+                            if (e.output === "success") {
+                                swal("success", e.msg, "success");
+                            }
+                        }
+                    },
+                    autoSync: true
+                },
+                schema: {
+                    errors: function(e) {
+                        if (e.output === "error") {
+                            swal("error", e.msg, "error");
+                        }
+                    },
+                    model: {
+                        id: "diagnostic_lab_test_status_id",
+                        fields: {
+                            diagnostic_lab_test_status_id: { type: "number", editable: false },
+                            status: { type: "string", editable: true, validation: { required: true } },
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            scrollable: true,
+            resizable: true,
+            height: 500,
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+            dataBound: function (e) {
+                var data = jQuery("#test_activity_status_grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            toolbar: ["create"],
+            columns: [
+                { field: "status", title: "Status", width: 100 },
+                { command: ["edit"], title: "Action", width: "100px" }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetDiagnosticTestData", "DiagNostic")",
+                        type: "GET"
+
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "diagnostic_lab_test_id",
+                        fields: {
+                            diagnostic_lab_test_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            patient_name: { type: "string" },
+                            test_type_category_name: { type: "string" },
+                            test_name: { type: "string" },
+                            reffred_by_name: { type: "string" },
+                            created_date: { type: "string" },
+                            status: { type: "string" },
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+      
+                columns: [
+                { field: "diagnostic_lab_test_id", title: "Test No", width: 100 },
+                { field: "patient_id", title: "Patient Id", width: 100 },
+                { field: "patient_name", title: "Patient Name", width: 100 },
+                { field: "test_type_category_name", title: "Test Category", width: 100 },
+                { field: "test_name", title: "Test Name", width: 100 },
+                { field: "reffred_by_name", title: "Referred By", width: 100 },
+                { field: "status", title: "Status", width: 100 },
+                { field: "created_date", title: "Created Date", width: 100 },
+                {
+                    field: "Action",
+                    width: 100,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    function ReceiveTestData(diagnostic_lab_test_id) {
+        var con = confirm("Are you sure to receive ? ");
+
+        if (con === true) {
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("ReceiveDiagnosticTestData", "DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id + "&user_id=" + "@userId",
+                success: function (e) {
+                    swal("success", "Data Received Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+                }
+            });
+        }
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-info" onclick="ReceiveTestData('#=diagnostic_lab_test_id#')">Receive</button>
+</script>

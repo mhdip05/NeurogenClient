@@ -1,0 +1,253 @@
+﻿@*  Author- MH dip
+    Date- 25-1-2019 *@
+@{
+    ViewBag.Title = "ALL Employee Leave List";
+
+}
+@{
+    string companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+
+    string user_id = "";
+    string employee_id = "";
+
+    if (Session["user_au_id"] != null)
+    {
+        user_id = (string)Session["user_au_id"];
+        employee_id = (string)Session["employee_id"];
+    }
+}
+
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        &nbsp; &nbsp;
+        <h3>All Employee Leave List for HR</h3>
+    </div>
+    <div id="kWindow"></div>
+
+    <div class="panel-body">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h6>All Employee Leave List</h6>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="col-md-4">
+                        <label for="employee_name">Select Leave By Employee</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="employee_name" id="employee_name" style="width: 80%;">
+                    </div>
+                </div>
+            </div>
+            <hr />
+
+            <div class="col-md-12">
+
+                <div id="leaveGrid"></div>
+            </div>
+
+            <div class="col-md-12">
+
+                <div id="singleEmployeeleaveGrid"></div>
+            </div>
+
+            <div class="clearfix"></div>
+            <br />
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#singleEmployeeleaveGrid").hide();
+
+        $("#employee_name").kendoComboBox({
+            placeholder: "--Select Employee--",
+            dataTextField: "employee_name",
+            dataValueField: "emp_id",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllEmployees", "Employee")?company_id=@companyId"
+                    }
+                }
+            }
+        }).data("kendoComboBox");
+
+
+        $("#employee_name").change(function () {
+            $("#singleEmployeeleaveGrid").show();
+            $("#leaveGrid").hide();
+
+            var emplolyee_id = $("#employee_name").val();
+
+            $("#singleEmployeeleaveGrid").kendoGrid({
+                dataSource: {
+                    pageSize: 20,
+                    transport: {
+                        read: {
+                            url: "@UrlConfig.Action("getSingleEmployeeLeaveList", "HRMS")?employee_id=" + emplolyee_id,
+                            type: "GET"
+
+                        },
+                        autoSync: false,
+                    },
+                    schema: {
+
+                        model: {
+                            id: "employee_id",
+                            fields: {
+                                employee_leave_master_id: { type: "number" },
+                                employee_name: { type: "string" },
+                                employee_code: { type: "string" },
+                                employee_id: { type: "number" },
+                                nature_of_leave: { type: "string" },
+                                specific_reason: { type: "string" },
+                                details_of_leave: { type: "string" },
+                                from_date: { type: "string" },
+                                to_date: { type: "string" },
+                                total_days: { type: "number" },
+                                status: { type: "string" },
+                                hr_status: { type: "string" },
+                                handed_over_employee_id: { type: "number" }
+
+                            }
+                        }
+
+                    }
+                },
+                filterable: true,
+                pageable: {
+                    refresh: true,
+                    input: true,
+                    pageSize: 20,
+                    numeric: false,
+                    pageSizes: [10, 20, 50]
+                },
+                sortable: true,
+                groupable: true,
+                resizable: true,
+                dataBound: function (e) {
+
+                },
+
+                columns: [
+                    { field: "employee_name", title: "Employee Name", width: "150px" },
+                     { field: "employee_code", title: "Employee ID", width: "150px" },
+                    { field: "nature_of_leave", title: "Nature of leave", width: "150px" },
+                    //{ field: "specific_reason", title: "Specific Reason", width: "150px" },
+                    { field: "details_of_leave", title: "Details of Leave", width: "150px" },
+                    { field: "from_date", title: "From Date", width: "150px" },
+                    { field: "to_date", title: "To Date", width: "150px" },
+                    { field: "total_days", title: "Total Days", width: "150px" },
+                    { field: "status", title: "Status", width: "150px" },
+                    { field: "hr_status", title: "HR Status", width: "150px" },
+
+                    {
+                        title: "Action",
+                        width: "320px",
+                        template: kendo.template($("#deltails-button-template").html())
+
+                    }
+                ],
+                editable: "inline"
+            });
+
+
+        });
+
+
+
+        $("#leaveGrid").kendoGrid({
+            dataSource: {
+                pageSize: 20,
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("getAllEmployeeLeaveList", "HRMS")",
+                        type: "GET"
+
+                    },
+
+                    autoSync: false,
+                },
+                schema: {
+                    model: {
+                        id: "employee_id",
+                        fields: {
+                            employee_leave_master_id: { type: "number" },
+                            employee_id: { type: "number" },
+                            employee_name: { type: "string" },
+                            employee_code: { type: "string" },
+                            nature_of_leave: { type: "string" },
+                            specific_reason: { type: "string" },
+                            details_of_leave: { type: "string" },
+                            from_date: { type: "string" },
+                            to_date: { type: "string" },
+                            total_days: { type: "number" },
+                            status: { type: "string" },
+                            hr_status: { type: "string" },
+                            handed_over_employee_id: { type: "number" }
+
+                        }
+                    }
+
+                }
+            },
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            dataBound: function (e) {
+
+            },
+
+            columns: [
+                { field: "employee_name", title: "Employee Name", width: "150px" },
+                { field: "employee_code", title: "Employee ID", width: "150px" },
+                { field: "nature_of_leave", title: "Nature of leave", width: "150px" },
+
+                //{ field: "specific_reason", title: "Specific Reason", width: "150px" },
+                { field: "details_of_leave", title: "Details of Leave", width: "150px" },
+                { field: "from_date", title: "From Date", width: "150px" },
+                { field: "to_date", title: "To Date", width: "150px" },
+                { field: "total_days", title: "Total Days", width: "150px" },
+                { field: "status", title: "Status", width: "150px" },
+                { field: "hr_status", title: "HR Status", width: "150px" },
+
+
+                {
+                    title: "Action",
+                    width: "320px",
+                    template: kendo.template($("#deltails-button-template").html())
+
+                }
+            ],
+            editable: "inline"
+        });
+    });
+
+
+</script>
+<script id="deltails-button-template" type="text/x-kendo-template">
+
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("hrLeaveView", "HRMS")?emp_id=#=employee_id#&employee_leave_master_id=#=employee_leave_master_id#" class="k-button k-grid-even request" target="_blank">view</a>
+
+    #if(hr_status=="Approved by HR"){#
+    <a style="font-size:11px; text-decoration: none;" href="@Url.Action("viewLeaveReport", "HRMS")?employee_id=#=employee_id#&&employee_leave_master_id=#=employee_leave_master_id#&&handed_over_employee_id=#=handed_over_employee_id#" class="k-button k-grid-even request" target="_blank">View Leave Report</a>
+    #}#
+
+
+</script>

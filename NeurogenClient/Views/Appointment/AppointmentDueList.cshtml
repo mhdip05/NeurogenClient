@@ -1,0 +1,208 @@
+﻿@model dynamic
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+
+<style>
+    #grid {
+        font-size: 12px;
+    }
+
+    #lable {
+        font-size: 11px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h4>Due List For Appointment</h4>
+    </div>
+    <div class="modal fade" id="Mymodal" role="dialog">
+        <div class="modal-dialog" style="width: 500px;">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h5 class="modal-title">Pay Due Amount</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="pay_due_amount">Pay Due Amount</label>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="k-textbox" name="pay_due_amount" id="pay_due_amount" style="width: 100%;" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" id="pay_and_deliver">Pay and Deliver</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <br>
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        ReceiveTestGrid();
+
+    });
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        data: {
+                            from_date: "4/11/2000",
+                            to_date: "16/3/2021"
+                        },
+                        url: "@UrlConfig.Action("GetAppointmentDueList", "Accounts")",
+                        type: "GET"
+
+                    },
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "appoinment_id",
+                        fields: {
+                            appoinment_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            full_name: { type: "string" },
+                            father_name: { type: "string" },
+                            mother_name: { type: "string" },
+                            gender: { type: "string" },
+                            due_amount: { type: "number" },
+                            reffered_by: { type: "string" },
+                            app_date: { type: "string" },
+                            status: { type: "string" },
+                            updated_on: { type: "string" },
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            columns: [
+                { field: "appoinment_id", title: "Appoinment Id" },
+                { field: "patient_id", title: "Patient Id" },
+                { field: "full_name", title: "Patient Name" },
+                { field: "gender", title: "Gender" },
+                { field: "father_name", title: "Father Name" },
+                { field: "mother_name", title: "Mother Name" },
+                { field: "reffered_by", title: "Referred By" },
+                { field: "status", title: "Status" },
+                { field: "due_amount", title: "Due (BDT)" },
+                { field: "app_date", title: "Appointment Date" },
+                { field: "updated_on", title: "Last Update" },
+                { field: "test_remarks", title: "Remarks" },
+                {
+                    field: "Action",
+                    width: 200,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    function DeliverTestData(appoinment_id, due_amount, e) {
+
+        $('#pay_due_amount').val(due_amount);
+        //var grid = $("#grid").getKendoGrid();
+        //var dataItem = grid.dataItem($(e.currentTarget).closest("tr"));
+        //console.log(dataItem);
+        var pay_due_amount = $('#pay_due_amount').val();
+            //var appoinmentId = dataItem.appoinment_id;
+
+
+
+        $("#pay_and_deliver").click(function () {
+            var data = {
+                due_amount: pay_due_amount,
+                appoinment_id: appoinment_id,
+                updated_by: "@userId"
+            }
+            console.log(data);
+
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("AppointmentDeliver", "Appoinment")",
+                data: data,
+                dataType: "json",
+                success: function (e) {
+                    $('#Mymodal').modal('hide');
+                    swal("success", "Delivered Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+
+                }
+
+            });
+        });
+    }
+    function formatDate(date) {
+        function pad2(n) {
+            return (n < 10 ? '0' : '') + n;
+        }
+
+        var month = pad2(date.getMonth() + 1);//months (0-11)
+        var day = pad2(date.getDate());//day (1-31)
+        var year = date.getFullYear();
+
+        var formattedDate = day + "/" + month + "/" + year;
+        return formattedDate;
+    }
+
+    function Print(appoinment_id) {
+        console.log(formatDate(new Date()));
+        window.open('/Appoinment/GetAppoinmentDueInvoice?appoinmentId=' + appoinment_id + '&delivaryDate=' + formatDate(new Date()) + '&paidAmount=' + paid_amount);
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    <button type="button" class="btn btn-success" onclick="DeliverTestData('#=appoinment_id#', '#=due_amount#',event)" data-toggle="modal" data-target="\#Mymodal">Pay</button>
+</script>

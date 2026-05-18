@@ -1,0 +1,665 @@
+﻿@{
+    ViewBag.Title = "PatientNew Add";
+    string userId = "";
+    string company_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = (string)Session["user_au_id"];
+    }
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+}
+<style>
+    #grid {
+        font-size: 12px;
+    }
+
+    .btn {
+        margin-top: 2px;
+    }
+
+    .k-widget.k-tooltip-validation {
+        background: #c52626;
+        color: white;
+        font-weight: bold;
+        text-transform: capitalize;
+        font-size: 12px;
+        width: 201px;
+    }
+</style>
+<div class="row" style="padding: 10px">
+    <div class="panel panel-info" >
+        <div class="panel-heading">
+            <h4>Add Patient Information</h4>
+        </div>
+        <div id="kWindow"></div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-5">
+
+                    <div class="panel-body">
+                        <div id="grid" style="height: 650px"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <form id="patientPersonalinfo">
+                        <fieldset>
+                            <legend>Personal Information</legend>
+                        </fieldset>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="full_name">Patient Name (রোগীর নাম):</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="full_name" id="full_name" placeholder="Patient Name" required validationmessage="Please Enter the Patient name" style="width: 100%;">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dob">Date of Birth (জন্ম তারিখ):</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" name="dob" id="dob" placeholder="example:dd/MM/yyyy" required validationmessage="Please Enter the Patient DOB" style="width: 100%;">
+                                <span data-for='dob' class='k-invalid-msg'></span>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="address">Address ( ঠিকানা ) :</label>
+                            </div>
+                            <div class="col-md-3">
+                                <textarea class="k-textbox" name="address" id="address" required validationmessage="Please Enter Address" style="width: 100%;"></textarea>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="gender">Gender</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="radio" class="" name="gender" value="Male" style="width: 50%;" autocomplete="off" checked="checked">Male<br />
+                                <input type="radio" class="" name="gender" value="Female" style="width: 50%;" autocomplete="off">Female<br />
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="phone">Mobile ( ফোন নাম্বার ) :</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="tel" class="k-textbox" name="phone" id="phone"  pattern="\d{11}" placeholder="Enter A Eleven Digit Number" required validationmessage="Enter At Least Eleven digits" style="width: 100%;">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="email">Email</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="email" class="k-textbox" name="email" id="email" placeholder="e.g. myname@example.net" data-email-msg="Email format is not valid" style="width: 100%;">
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="f_name">Father's Name (বাবার নাম):</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="f_name" id="f_name" required validationmessage="Please Enter Father's Name" style="width: 100%;">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="m_name">Mother's Name (মা এর নাম): </label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="m_name" id="m_name" required validationmessage="Please Enter Mother's Name" style="width: 100%; ">
+                            </div>
+                        </div>
+
+                        <div class="clearfix"></div>
+                        <br />
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="reffered_by">Refferd By Doctor ( যে ডাঃ এর কাছ থেকে এসেছেন ) :</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="reffered_by" id="reffered_by" style="width: 100%;">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="reffered_by">Patient Code</label>
+                                <button type="button" class="btn btn-default btn-sm" id="generatePaitentCode">
+                                    <span class="glyphicon glyphicon-cd"></span> GC
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="patient_code" id="patient_code" required validationmessage="Please Enter the Patient Code" style="width: 100%;">
+                            </div>
+                        </div>
+
+                        <br />
+
+                        <fieldset>
+                            <legend>Patient Health Information</legend>
+
+                        </fieldset>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="age">Age</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="age" id="age" style="width: 100%;" readonly="readonly">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="blood_group">Blood Group</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" name="blood_group" id="blood_group" style="width: 100%;">
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="blood_pressure">Blood Pressure</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="k-textbox" name="blood_pressure" id="blood_pressure" placeholder="120/80" style="width: 100%;">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="height">Height (উচ্চতা):(C.M)</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" class="k-textbox" name="height" id="height" style="width: 100%;">
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="weight">Weight (ওজন):(KG)</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" class="k-textbox" name="weight" id="weight" style="width: 100%;">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="blood_pressure">Temperature (তাপমাত্রা) :(*F)</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" class="k-textbox" name="temperature" id="temperature" style="width: 100%;">
+                            </div>
+                        </div>
+                        <div class="clearfix"></div><br>
+
+                        <div class="row">
+
+                            <div class="col-md-3">
+                                <label for="height">Head Circumference (মাথার ব্যাস) :</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" class="k-textbox" name="headc" id="headc" style="width: 100%;">
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="patient_id_for_update" />
+                    </form>
+                </div>
+            </div>
+            <div class="row">
+                <hr />
+                <div class="col-md-5">
+
+                </div>
+                <div class="col-md-7">
+                    <input type="button" class="btn btn-primary" id="btnSubmit" value="Save Information" />
+                    <input type="button" class="btn btn-primary" id="btnUpdate" value="Update Information" />
+                    <input type="button" class="btn btn-primary" id="btnReset" value="Reset" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var employee_id = '@ViewBag.employee_id';
+    $(function () {
+
+        $("#blood_group").kendoComboBox({
+            placeholder: "-- Select --",
+            dataTextField: "blood_group",
+            dataValueField: "blood_group_name",
+            dataSource: [
+                { blood_group_name: "O+", blood_group: "O+" },
+                { blood_group_name: "O-", blood_group: "O-" },
+                { blood_group_name: "A+", blood_group: "A+" },
+                { blood_group_name: "A-", blood_group: "A-" },
+                { blood_group_name: "B+", blood_group: "B+" },
+                { blood_group_name: "B-", blood_group: "B-" },
+                { blood_group_name: "AB+", blood_group: "AB+" },
+                { blood_group_name: "AB-", blood_group: "AB-" }
+
+            ]
+        }).data("kendoComboBox");
+
+        $("#dob").kendoDatePicker({
+            // defines the start view
+            start: "year",
+
+            // defines when the calendar should return date
+            depth: "day",
+
+            // display month and year in the input
+            format: "dd/MM/yyyy",
+
+            // specifies that DateInput is used for masking the input element
+            dateInput: true,
+            max: new Date(),
+            animation: {
+                close: {
+                    effects: "fadeOut zoom:out",
+                    duration: 300
+                },
+                open: {
+                    effects: "fadeIn zoom:in",
+                    duration: 300
+                }
+            }//,
+            //format: "dd/MM/yyyy"
+        });
+        cleardata();
+    });
+    $("#dob").change(function () {
+        var tempdob = $(this).val();
+        var res = tempdob.split("/");
+
+        var calculateDob = new Date(res[2], res[1] - 1, res[0]);
+        var today = new Date();
+        if (calculateDob > today) {
+            swal("Alert !!!", "Invalid Date Of Birth...", "warning");
+            $("#dob").val("");
+            return false;
+        } else {
+
+            var age = Math.floor((today - calculateDob) / (365.25 * 24 * 60 * 60 * 1000));
+            $("#age").val(age);
+        }
+
+    });
+    function cleardata() {
+        $("#full_name").val("");
+        $("#address").val("");
+        $("#dob").val("");
+        $("#phone").val("");
+        $("#email").val("");
+        $("#age").val("");
+
+        $("#blood_group").data('kendoComboBox').value("");
+        $("#blood_pressure").val("");
+        $("#height").val("");
+        $("#weight").val("");
+        $("#f_name").val("");
+        $("#patient_code").val("");
+        $("#temperature").val("");
+        $("#headc").val("");
+        $("#reffered_by").val("");
+        $("#m_name").val("");
+        $("#btnUpdate").hide();
+        $("#btnSubmit").show();
+        $("#btnSubmit").prop("disabled", false);
+
+    }
+
+    $("#btnSubmit").click(function () {
+
+        var validator = $("#patientPersonalinfo").kendoValidator().data("kendoValidator");
+
+        if (validator.validate()) {
+            var full_name = $("#full_name").val();
+            var dob = $("#dob").val();
+            var address = $("#address").val();
+            var gender = $('input:radio[name="gender"]:checked').val();
+            var f_name = $("#f_name").val();
+            var m_name = $("#m_name").val();
+            var phone = $("#phone").val();
+            var email = $("#email").val();
+            var reffered_by = $("#reffered_by").val();
+            //var nid_id = $("#nid_id").val();
+            var age = $("#age").val();
+            var blood_group = $("#blood_group").val();
+            var blood_pressure = $("#blood_pressure").val();
+            var headc = $("#headc").val();
+            var height = $("#height").val();
+            var weight = $("#weight").val();
+            var temperature = $("#temperature").val();
+            var patient_code = $("#patient_code").val();
+
+            var calculateDob = new Date();
+            if (dob != null || dob != "") {
+                var tempdob = dob;
+                var res = tempdob.split('/');
+                calculateDob = new Date(res[2], res[1] - 1, res[0]);
+                var today = new Date();
+                if (calculateDob > today) {
+                    swal("Alert !!!", "Invalid Date Of Birth...", "warning");
+                    $("#dob").val("");
+
+                    return false;
+                }
+            }
+            var patient = {
+                full_name: full_name,
+                dob: dob,
+                address: address,
+                gender: gender,
+                father_name: f_name,
+                mother_name: m_name,
+                phone_no: phone,
+                email: email,
+                patient_code: patient_code,
+                reffered_by_name: reffered_by,
+                updated_by: "@userId",
+
+            };
+            var HealthInfos = {
+                age: age,
+                blood_group: blood_group,
+                blood_pressure: blood_pressure,
+                height: height,
+                weight: weight,
+                head_circumference: headc,
+                temperature: temperature,
+                updated_by: "@userId",
+            };
+
+            var pat = {
+                Patient: patient,
+                HealthInfos: HealthInfos
+                //Emergency: Emergency
+            };
+            //console.log(pat);
+            //return true;
+            $("#btnSubmit").prop("disabled", true);
+            Loading(true);
+            $.ajax({
+                type: "POST",
+                url: "@UrlConfig.Action("Post", "Patient")",
+                data: pat,
+                dataType: "json",
+                success: function (data) {
+                    Loading(false);
+                    swal("success", "Information Saved Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+                    //                    $(".confirm").click(function () {
+                    //
+                    //                    });
+                }
+
+            });
+        }
+
+    });
+</script>
+
+<script type="text/javascript">
+    jQuery(document).ready(function () {
+        $("#btnUpdate").hide();
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetAllPatient", "Patient")",
+                    type: "GET"
+                },
+            },
+            //    code: "Ok",
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        console.log(e.output);
+                        KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "patient_id",
+                    fields: {
+                        patient_id: { editable: false, nullable: true },
+                        full_name: { type: "string" },
+                        phone_no: { type: "string" },
+                        dob: { type: "string" },
+                        blood_group: { type: "string" },
+                        status: { type: "string" },
+                        patient_code: { type: "string" },
+
+                    }
+
+                }
+            }
+
+        });
+        jQuery("#grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+            // toolbar: [{ template: kendo.template($("#Add-template").html()) }],
+            columns: [
+                { field: "patient_id", title: "ID", width: "70px" },
+                { field: "patient_code", title: "Patient Code", width: "100px" },
+                { field: "full_name", title: "Patient Name", width: "150px" },
+                { field: "phone_no", title: "Phone", width: "100px" },
+                {
+                    title: "Action",
+                    width: "150px",
+                    template: kendo.template($("#action-template").html())
+                }
+            ]
+        });
+
+
+    });
+
+
+</script>
+
+<script id="Add-template" type="text/x-kendo-template">
+    <a style="font-size:11px; text-decoration: none;" href="/Patient/AddNew" class="k-button k-grid-even">Add New Patient</a>
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    @*if(status=="registered"){*@
+    @*<a style="font-size:11px; text-decoration: none;" href="/Patient/Edit?patientId=#=patient_id#" class="k-button k-grid-even">Edit</a>*@
+    @*<a style="font-size:11px; text-decoration: none;" href="/Appoinment/add?patientId=#=patient_id#" class="k-button k-grid-even">Appointment</a>*@
+    @*}*@
+
+    @*<a style="font-size:11px; text-decoration: none;" href="/Presscription/NewPresscription?patientId=#=patient_id#&&appoinmentId=#=appoinment_id#" class="k-button k-grid-even">Prescription</a>*@
+    <a style="font-size:11px; text-decoration: none;" data-patient_id="#=patient_id#" class="btn btn-primary view_data">View</a>
+    <a style="font-size:11px; text-decoration: none;" href="/appointment/addnew?patientId=#=patient_id#" class="btn btn-primary">Appointment</a>
+    <a style="font-size:11px; text-decoration: none;" href="/DiagNostic/DiagNosticTest?patientId=#=patient_id#&clientId=0" target="_blank" class="btn btn-primary">Diagnostic Test</a>
+
+</script>
+<script>
+    $("#btnReset").click(function () {
+        cleardata();
+    });
+
+    $("#generatePaitentCode").click(function () {
+        $("#patient_code").val("NG20235489658");
+        $("#patient_code").focus();
+    });
+
+    $(document).on("click", ".view_data", function () {
+        $("#btnSubmit").hide();
+        $("#btnUpdate").show();
+
+
+        var patientId = $(this).data('patient_id');
+        $("#patient_id_for_update").val(patientId);
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientById", "Patient")",
+            data: {
+                patientId: patientId
+            },
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $("#full_name").val(data.full_name.trim());
+                $("#dob").val(data.dob);
+                $("#email").val(data.email);
+                $("#address").val(data.address);
+                $("#phone").val(data.phone_no);
+                if (data.gender === "Male") {
+                    $('input:radio[name="gender"]').filter('[value="Female"]').prop('checked', false);
+                    $('input:radio[name="gender"]').filter('[value="Male"]').prop('checked', true);
+
+                } else {
+                    $('input:radio[name="gender"]').filter('[value="Male"]').prop('checked', false);
+                    $('input:radio[name="gender"]').filter('[value="Female"]').prop('checked', true);
+                }
+                $("#f_name").val(data.father_name.trim());
+                $("#m_name").val(data.mother_name.trim());
+                $("#reffered_by").val(data.reffered_by_name);
+                $("#age").val(data.age);
+                $("#blood_group").data("kendoComboBox").value(data.blood_group);
+                $("#blood_pressure").val(data.blood_pressure);
+                $("#height").val(data.height);
+                $("#weight").val(data.weight);
+                $("#headc").val(data.head_circumference);
+                $("#temperature").val(data.temperature);
+                $("#patient_code").val(data.patient_code.trim());
+            }
+        });
+    });
+
+    //update patient info
+
+    $("#btnUpdate").click(function () {
+
+        var patientId = $("#patient_id_for_update").val();
+
+        var full_name = $("#full_name").val();
+        var dob = $("#dob").val();
+        var address = $("#address").val();
+        var gender = $("input[name='gender']:checked").val();
+        var phone_no = $("#phone").val();
+        var email = $("#email").val();
+        var father_name = $("#f_name").val();
+        var mother_name = $("#m_name").val();
+        var reffered_by_name = $("#reffered_by").val();
+        var age = $("#age").val();
+        var blood_group = $("#blood_group").val();
+        var blood_pressure = $("#blood_pressure").val();
+        var height = $("#height").val();
+        var weight = $("#weight").val();
+        var head_circumference = $("#headc").val();
+        var temperature = $("#temperature").val();
+        var patient_code = $("#patient_code").val();
+        var updated_by = "@userId"
+        if (dob != null || dob != "") {
+            var tempdob = dob;
+
+            calculateDob = new Date(tempdob);
+            var today = new Date();
+            if (calculateDob > today) {
+                swal("Alert !!!", "Invalid Date Of Birth...", "warning");
+                $("#dob").val("");
+                console.log(dob);
+                return false;
+            }
+        }
+
+
+        if (full_name === "") {
+            swal("error", "Please Enter Patient's Name", "error");
+            return;
+        }
+
+        if (dob === "") {
+            swal("error", "Please Enter Patient's Birth Date", "error");
+            return;
+        }
+
+        if (address === "") {
+            swal("error", "Please Enter Patient's Address", "error");
+            return;
+        }
+
+        if (gender === "") {
+            swal("error", "Please Select Patient's Gender", "error");
+            return;
+        }
+
+        if (phone_no === "") {
+            swal("error", "Please Select Patient's Gender", "error");
+            return;
+        }
+
+        if (father_name === "") {
+            swal("error", "Please Select Patient's Father Name", "error");
+            return;
+        }
+
+        if (mother_name === "") {
+            swal("error", "Please Select Patient's Mother Name", "error");
+            return;
+        }
+        //
+        //        if (age === "" || blood_group === "" || blood_pressure === "" || height === "" || head_circumference === "" || temperature === "") {
+        //            swal("error", "All Information of Patien's Health Are Required", "error");
+        //            return;
+        //        }
+
+        var patientInfo = {
+            full_name: full_name,
+            dob: dob,
+            address: address,
+            gender: gender,
+            phone_no: phone_no,
+            email: email,
+            father_name: father_name,
+            mother_name: mother_name,
+            reffered_by_name: reffered_by_name,
+            age: age,
+            blood_group: blood_group,
+            blood_pressure: blood_pressure,
+            height: height,
+            weight: weight,
+            head_circumference: head_circumference,
+            temperature: temperature,
+            patient_code: patient_code,
+            updated_by: updated_by,
+
+        };
+
+        console.log(patientInfo);
+        //return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdatePatientInfo", "Patient")?patientId=" + patientId,
+            data: JSON.stringify(patientInfo),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+
+                swal("success", "Information Updated Successfully", "success");
+                $(".confirm").click(function () {
+                    location.reload(true);
+                });
+            }
+
+        });
+
+    });
+</script>

@@ -1,0 +1,699 @@
+﻿@{
+    ViewBag.Title = "Create Payroll";
+    var emp_id = ViewBag.emp_id;
+    var year = ViewBag.year;
+    var month_name = ViewBag.month_name;
+    var month_no = ViewBag.month_no;
+}
+@{
+    var userId = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+}
+<style>
+    .heading {
+        font-size: 15px;
+        font-weight: bold;
+        margin: -11px 0px 10px;
+        color: #28B463;
+    }
+
+    .heading_hr {
+        margin-top: -7px;
+        margin-bottom: 9px;
+    }
+
+    .hr {
+        margin-top: 0px;
+    }
+
+    label {
+        font-weight: 500;
+    }
+
+    .set_type {
+        cursor: pointer;
+    }
+</style>
+<br>
+<script id="action-template" type="text/x-kendo-template">
+    @*<a style="font-size:11px; text-decoration: none;" class="btn btn-info" data-toggle="modal" data-target="\#myModal">Print / View</a> *@
+    <a style="font-size:11px; text-decoration: none;" onclick="Generate('#=emp_id#')" class="btn btn-info">Generate</a>
+</script>
+<div class="panel panel-info">
+    <div class="panel panel-body">
+        <p class="text-center heading">Payroll Summary</p><hr id="heading_hr" />
+        <form>
+            <div class="row">
+                <div class="col-md-12 col-sm-12">
+                    <div class="sfborder">
+                        <div class="col-md-7">
+                            <div class="row">
+                                <table class="table mb0 font13">
+                                    <tbody>
+                                        <tr>
+                                            <th class="bozero">Name</th>
+                                            <td id="name"></td>
+                                            <th id="bozero">Staff ID</th>
+                                            <td id="staff_id"></td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Phone</th>
+                                            <td id="phone"></td>
+                                            <th>Email</th>
+                                            <td id="email"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Blood Group</th>
+                                            <td id="blood_group"></td>
+                                            <th>Role</th>
+                                            <td id="role"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Department</th>
+                                            <td id="department"></td>
+                                            <th>Basic Salary</th>
+                                            <td id="basic_salary"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-1"></div>
+                        <div class="col-md-3">
+                            <img width="304" height="236" class="img-rounded" src="" alt="No Image">
+                        </div>
+
+                    </div>
+                </div>
+            </div><hr />
+
+            <!--Set Earning Modal-->
+            <div class="modal fade" id="set_earning_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                <div class="modal-dialog" style="width: 600px;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                            <h4 class="modal-title" id="myModalLabel">Set Earning Type</h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+
+                            </div>
+                            <div id="set_earning_grid" style="font-size: 12px; height: 450px;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--End Earning Modal-->
+            <!--Set Deduction Modal-->
+            <div class="modal fade" id="set_deduction_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                <div class="modal-dialog" style="width: 600px;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                            <h4 class="modal-title" id="myModalLabel">Set Deduction Type</h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+
+                            </div>
+                            <div id="set_deduction_grid" style="font-size: 12px; height: 450px;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--End Deduction Modal-->
+
+            <div class="row" id="s">
+                <div class="col-md-4" id="earning">
+                    <p class="text-center heading" style="color: #ffa500">Earning <a style="" id="set_earning_type" class="set_type">[Set Earning Type]</a></p>
+                    <div id="earningGrid" style="font-size: 12px;"></div>
+                </div>
+                <div class="col-md-4" id="Deduction">
+                    <p class="text-center heading" style="color: red">Deduction <a style="" id="set_deduction_type" class="set_type">[Set Deduction Type]</a></p>
+                    <div id="deductionGrid" style="font-size: 12px;"></div>
+                </div>
+                <div class="col-md-4" id="payrollSummary">
+                    <p class="text-center heading" style="color: #8E44AD ">Summary(BDT)</p>
+                    <div class="panel panel-info" id="payrollSummery" style="font-size: 12px;">
+                        <div class="panel panel-body">
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Basic Salary</label>
+                                <div class="col-sm-8">
+                                    <input class="form-control" name="basic_salary_amount" id="basic_salary_amount" type="text" value="0" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Earning</label>
+                                <div class="col-sm-8">
+                                    <input class="form-control" name="total_earning" id="total_earning" type="text" value="0" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Deduction</label>
+                                <div class="col-sm-8 deductiondred">
+                                    <input class="form-control" name="total_deduction" id="total_deduction" type="text" style="color: #f50000" value="0" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Gross Salary</label>
+                                <div class="col-sm-8">
+                                    <input class="form-control" name="gross_salary" id="gross_salary" value="0" type="text" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Tax</label>
+                                <div class="col-sm-8 deductiondred">
+                                    <input class="form-control" name="tax" id="tax" value="0" type="text" autocomplete="off" style="color: #f50000">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label">Net Salary</label>
+                                <div class="col-sm-8 net_green">
+                                    <input class="form-control greentest" name="net_salary" id="net_salary" type="text" value="0" autocomplete="off" readonly="">
+                                </div>
+                            </div>
+                            <div class="clearfix"></div><br>
+                            <div class="form-group">
+                                <label class="col-sm-4 control-label"><button type="button" class="plusign btn btn-warning" id="calculate-button"><i class="fa fa-calculator"></i> Calculate</button></label>
+                                <label class="col-sm-4 control-label"><button type="button" class="plusign btn btn-info" id="reset-button"><i class="fa fa-adjust"></i> Reset</button></label>
+                                <label class="col-sm-4 control-label"><button type="button" class="plusign btn btn-success" id="save-button"><i class="fa fa-save"></i> Save</button></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    $("document").ready(function () {
+      
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetEmployeeByID", "Employee")?employee_id=@emp_id",
+            success: function (data) {
+                console.log(data);
+                $("#name").html(data.emp_firstname + " " + data.emp_lastname);
+                $("#phone").html(data.emp_phone);
+                $("#staff_id").html(data.user_name);
+                $("#email").html(data.emp_email);
+                $("#blood_group").html("AB+");
+                $("#role").html(data.role_name);
+                $("#department").html(data.department_name);
+                $("#basic_salary").html(data.basic_salary);
+                $("#basic_salary_amount").val(data.basic_salary);
+
+                if (data.basic_salary === "" || data.basic_salary == null || data.basic_salary === 0) {
+                    swal("Warning", "Please Set Employee Basic Salary", "warning");
+                    $("#save-button").hide();
+                    return;
+                }
+            }
+        });
+
+        /**Earning Grid**/
+        var dataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "earning_type_id",
+                    fields: {
+                        earning_type_id: { type: "number" },
+                        earning_type_name: { type: "string" },
+                        earning_amount: { type: "number" }
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#earningGrid").kendoGrid({
+            selectable: true,
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                //refresh: true,
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+
+            toolbar: [{ name: "create", text: "Add Earning" }],
+            columns: [
+                { field: "earning_type_id", title: "Type", editor: GetEarningType, template: '#=earning_type_name#' },
+                { field: "earning_amount", title: "Amount [BDT]" },
+                { command: ["destroy"] }
+            ],
+            editable: true
+        });
+
+        /**Deduction Grid**/
+        var DeductiondataSource = new kendo.data.DataSource({
+            schema: {
+                model: {
+                    id: "deduction_type_id",
+                    fields: {
+                        deduction_type_id: { type: "number" },
+                        deduction_type_name: { type: "string" },
+                        deduction_amount: { type: "number" }
+                    }
+                }
+            }
+        });
+
+        jQuery("#deductionGrid").kendoGrid({
+            selectable: true,
+            dataSource: DeductiondataSource,
+            filterable: true,
+            pageable: {
+                //refresh: true,
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+
+            toolbar: [{ name: "create", text: "Add Deduction" }],
+            columns: [
+                { field: "deduction_type_id", title: "Type", editor: GetDeductionType, template: '#=deduction_type_name#' },
+                { field: "deduction_amount", title: "Amount [BDT]" },
+                { command: ["destroy"] }
+            ],
+            editable: true
+        });
+    });
+    $("#reset-button").click(function () {
+        $("#total_earning").val(0);
+        $("#total_deduction").val(0);
+        $("#gross_salary").val(0);
+        $("#tax").val(0);
+        $("#net_salary").val(0);
+
+        $("#earningGrid").on('click');
+    });
+
+    $("#save-button").click(function () {
+        var earnGrid = $("#earningGrid").data("kendoGrid").dataSource.data();
+        var deductionGrid = $("#deductionGrid").data("kendoGrid").dataSource.data();
+        var basic_salary = $("#basic_salary_amount").val();
+        var earning = $("#total_earning").val();
+        var deduction = $("#total_deduction").val();
+        var gross_salary = $("#gross_salary").val();
+        var tax = $("#tax").val();
+        var net_salary = $("#net_salary").val();
+
+        if (net_salary == 0 || net_salary == "") {
+            swal("Net Salary Error", "Please Calculate Salary", "error");
+            return false;
+        }
+
+        var createPayroll = {
+            emp_id: "@emp_id",
+            basic_salary: basic_salary,
+            earning: earning,
+            deduction: deduction,
+            gross_salary: gross_salary,
+            tax: tax,
+            net_salary: net_salary,
+            year: "@year",
+            month_name: "@month_name",
+            month_no: "@month_no",
+            create_by: "@userId",
+            PayrollEarning: earnGrid,
+            PayrollDeduction: deductionGrid
+
+        }
+
+        console.log(createPayroll);
+
+        // return;
+
+
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("CreatePayroll", "HRMS")",
+            data: JSON.stringify(createPayroll),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                // console.log(data);
+                if (data.output === "success") {
+                    swal("success", data.msg, "success");
+                    return;
+                } else if (data.output === "warning") {
+                    swal("warning", data.msg, "warning");
+                    return;
+                } else {
+                    swal("warning", data.msg, "warning");
+                    return;
+                }
+
+            }
+        });
+
+
+    });
+
+    $("#calculate-button").click(function () {
+
+        var total_earning = 0;
+        var total_deduction = 0;
+        var basic_salary_amount = parseFloat($("#basic_salary_amount").val());
+        var tax = $("#tax").val();
+        var earnGrid = $("#earningGrid").data("kendoGrid").dataSource.data();
+        var deductionGrid = $("#deductionGrid").data("kendoGrid").dataSource.data();
+
+        for (var i = 0; i < earnGrid.length; i++) {
+            if (earnGrid[i].earning_type_id == "" || earnGrid[i].earning_type_id == 0 || earnGrid[i].earning_amount == 0 || earnGrid[i].earning_amount == "") {
+                swal("Earning error", "You Can Not Leave Any Earning Type And It's Amount AS Empty", "error");
+                return false;
+            }
+            total_earning += earnGrid[i].earning_amount;
+        }
+
+        for (var i = 0; i < deductionGrid.length; i++) {
+            if (deductionGrid[i].deduction_type_id == "" || deductionGrid[i].deduction_type_id == 0 || deductionGrid[i].deduction_amount == 0 || deductionGrid[i].deduction_amount == "") {
+                swal("Deduction error", "You Can Not Leave Any Deduction Type And It's Amount AS Empty", "error");
+                return false;
+            }
+            total_deduction += deductionGrid[i].deduction_amount;
+        }
+
+        //console.log(earnGrid);
+
+        $("#total_earning").val(total_earning);
+        $("#total_deduction").val(total_deduction);
+
+        var grossSalary = (basic_salary_amount + total_earning) - total_deduction;
+        var netSalary = grossSalary - tax;
+
+        $("#gross_salary").val(grossSalary);
+        $("#net_salary").val(netSalary);
+
+        // $("#earningGrid").first().css("background-color", "red")
+
+
+
+        return true;
+    });
+
+    function DisableGrid() {
+        var $grid = $("#earningGrid").data("kendoGrid");
+        var model = $grid.dataSource.at(1);
+        if (model)
+            model.fields["cell"].editable = false;
+    }
+
+
+
+    function GetDeductionType(container, options) {
+        jQuery('<input required data-text-field="deduction_type_name" data-value-field="deduction_type_id" data-bind="value:' + options.field + '"/>')
+        .appendTo(container)
+        .kendoDropDownList({
+            autoBind: false,
+            select: function (e) {
+                var dataItem = this.dataItem(e.item);
+                var grid = $("#deductionGrid").data("kendoGrid");
+                var sel = grid.select();
+                var sel_idx = sel.index();
+                if (sel_idx == -1) {
+                    sel_idx = 0;
+                }
+                var gridData = grid.dataSource.data();
+
+                var count = 0;
+                for (var i = 0; i < gridData.length; i++) {
+                    if (dataItem.deduction_type_id == gridData[i].deduction_type_id) {
+                        count++;
+                    }
+                }
+                if (count > 0) {
+                    sweetAlert("Sorry...", "Selected Type is Duplicate !!!", "warning");
+                    e.preventDefault();
+                    return false;
+
+                } else {
+                    gridData[sel_idx].deduction_type_id = dataItem.deduction_type_id;
+                    gridData[sel_idx].deduction_type_name = dataItem.deduction_type_name;
+                }
+            },
+
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetDeductionType", "HRMS")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Type",
+            filter: "contains",
+            suggest: true
+        });
+    }
+
+
+    function GetEarningType(container, options) {
+        jQuery('<input required data-text-field="earning_type_name" data-value-field="earning_type_id" data-bind="value:' + options.field + '"/>')
+        .appendTo(container)
+        .kendoDropDownList({
+            autoBind: false,
+            select: function (e) {
+                var dataItem = this.dataItem(e.item);
+                var grid = $("#earningGrid").data("kendoGrid");
+                var sel = grid.select();
+                var sel_idx = sel.index();
+                if (sel_idx == -1) {
+                    sel_idx = 0;
+                }
+                var gridData = grid.dataSource.data();
+
+                var count = 0;
+                for (var i = 0; i < gridData.length; i++) {
+                    if (dataItem.earning_type_id == gridData[i].earning_type_id) {
+                        count++;
+                    }
+                }
+                if (count > 0) {
+                    sweetAlert("Sorry...", "Selected Type is Duplicate !!!", "warning");
+                    e.preventDefault();
+                    return false;
+
+                } else {
+                    gridData[sel_idx].earning_type_id = dataItem.earning_type_id;
+                    gridData[sel_idx].earning_type_name = dataItem.earning_type_name;
+                }
+            },
+
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetEarningType", "HRMS")",
+                        type: "GET"
+                    }
+                }
+
+            },
+            optionLabel: "Select Type",
+            filter: "contains",
+            suggest: true
+        });
+    }
+
+    $("#set_earning_type").click(function (e) {
+        e.stopImmediatePropagation();
+        $("#set_earning_modal").modal();
+        SetEarningType();
+    });
+
+    $("#set_deduction_type").click(function (e) {
+        e.stopImmediatePropagation();
+        $("#set_deduction_modal").modal();
+        SetDeductionType();
+        $("#set_deduction_grid").data("kendoGrid").refresh();
+    });
+
+    function SetDeductionType() {
+        var datasource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetDeductionType", "HRMS")",
+                    type: "GET",
+                },
+                create: {
+                    url: "@UrlConfig.Action("SetDeductionType", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#set_deduction_grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                update: {
+                    url: "@UrlConfig.Action("SetDeductionType", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#set_deduction_grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+
+            autoSync: false,
+            schema: {
+                errors: function (response) {
+                    if (response.output == "error") {
+                        swal("Error", response.msg, "error");
+                        return false;
+                    }
+                },
+                model: {
+                    id: "deduction_type_id",
+                    fields: {
+                        deduction_type_id: { type: "number" },
+                        deduction_type_name: { type: "string", validation: { required: true } },
+                        created_by: { type: "number" },
+                        updated_by: { type: "number" }
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#set_deduction_grid").kendoGrid({
+            selectable: true,
+            dataSource: datasource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: true,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+            dataBound: function () {
+                var data = jQuery("#set_deduction_grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            toolbar: [{ name: "create", text: "Set Deduction Type" }],
+            columns: [
+                { field: "deduction_type_name", title: "Type" },
+                { command: ["edit"], title: "Action" }
+            ],
+            editable: "inline"
+        });
+    }
+
+    function SetEarningType() {
+        var datasource = new kendo.data.DataSource({
+            pageSize: 20,
+            transport: {
+                read: {
+                    url: "@UrlConfig.Action("GetEarningType", "HRMS")",
+                    type: "GET",
+                },
+                create: {
+                    url: "@UrlConfig.Action("SetEarningType", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#set_earning_grid").data("kendoGrid").dataSource.read();
+                    }
+                },
+                update: {
+                    url: "@UrlConfig.Action("SetEarningType", "HRMS")",
+                    type: "PUT",
+                    complete: function (e) {
+                        $("#set_earning_grid").data("kendoGrid").dataSource.read();
+                    }
+                }
+            },
+
+            autoSync: false,
+            schema: {
+                errors: function (response) {
+                    if (response.output == "error") {
+                        swal("Error", response.msg, "error");
+                        return false;
+                    }
+                },
+                model: {
+                    id: "earning_type_id",
+                    fields: {
+                        earning_type_id: { type: "number" },
+                        earning_type_name: { type: "string", validation: { required: true } },
+                        created_by: { type: "number" },
+                        updated_by: { type: "number" }
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#set_earning_grid").kendoGrid({
+            selectable: true,
+            dataSource: datasource,
+            filterable: true,
+            scrollable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: true,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            resizable: true,
+            save: function (e) {
+                //console.log(e);
+            },
+            dataBound: function () {
+                var data = jQuery("#set_earning_grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    data[i].created_by = "@userId";
+                    data[i].updated_by = "@userId";
+                }
+            },
+            toolbar: [{ name: "create", text: "Set Earning Type" }],
+            columns: [
+                { field: "earning_type_name", title: "Type" },
+                { command: ["edit"], title: "Action" }
+            ],
+            editable: "inline"
+        });
+    }
+</script>

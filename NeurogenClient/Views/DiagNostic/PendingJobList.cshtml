@@ -1,0 +1,492 @@
+﻿@{
+    ViewBag.Title = "Pending Job List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+
+
+}
+
+<style>
+    #grid {
+        font-size: 12px;
+        height: 645px;
+    }
+
+    label {
+        font-size: 11px;
+    }
+</style>
+<script>
+ 
+</script>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Pending Job List</h3>
+    </div>
+    <div class="modal fade" id="requisition_modal" role="dialog">
+        <div class="modal-dialog" style="width: 980px; height: 500px;">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h5 class="modal-title">Requisition</h5>
+                </div>
+                <div class="modal-body" id="requisition_grid_html">
+                    <div id="requisition_grid" style="font-size:11px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-warning"  id="sendRequsition">Send Requisition</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal" id="close_modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="box box-info">
+                    <form>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-info" style="width: 100%;" id="requisition" data-toggle="modal" data-target="#requisition_modal"><b>Requisition</b></button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a href="@Url.Action("ViewRequisition", "DiagNostic")" target="_blank"><button type="button" class="btn btn-succsess" style="width: 100%;" id="view_requistion_list"><b>View Requsition List</b></button></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="status_update">Status Update<small class="req"> </small></label>
+                                <input id="status_update" name="status_update" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="estimated_date">Estimated Date To Deliver<small class="req"> </small></label>
+                                <input id="estimated_date" name="estimated_date" placeholder="" type="text" value="" class="k-textbox" style="width: 100%;" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="test_code">Test Code<small class="req"> </small></label>
+                                <input id="test_code" name="test_code" placeholder="" type="text" value="" class="k-textbox" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="remarks">Remarks<small class="req"> </small></label>
+                                <input id="remarks" name="remarks" placeholder="" type="text" value="" class="k-textbox" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label for="updated_date">Final Delivery Date<small class="req"> </small></label>
+                                <input id="updated_date" name="updated_date" placeholder="" type="text" value="" style="width: 100%;">
+                            </div>
+                            <input type="hidden" id="diagnostic_lab_test_id"/>
+                            <input type="hidden" id="diagnostic_test_master_id"/>
+                        </div>
+                        <div class="box-footer">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-primary" style="width: 100%;" id="updateTest"><b>Update</b></button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-warning" style="width: 100%;" id="finishTest"><b>Finish</b></button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-12" style="margin-left: 5px;">
+                        <button type="button" class="btn btn-default" style="width: 100%;" id="reset"><b>Reset</b></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#requisition").prop("disabled", true);
+        $("#updateTest").prop("disabled", true);
+
+
+        $("#finishTest").prop("disabled", true);
+
+        ReceiveTestGrid();
+        LoadCoomboBox();
+
+    });
+
+    $("#reset").click(function () {
+        $("#requisition").prop("disabled", true);
+        $("#updateTest").prop("disabled", true);
+        $("#finishTest").prop("disabled", true);
+
+        $("#status_update").data("kendoComboBox").value("");
+        $("#estimated_date").val("");
+        $("#estimated_date").val("");
+        $("#remarks").val("");
+        $("#updated_date").val("");
+        $("#test_code").val("");
+    });
+
+    $("#reset").click(function () {
+        $("#status_update").data("kendoComboBox").value("");
+        $("#estimated_date").val("");
+        $("#remarks").val("");
+        $("#updated_date").val("");
+    });
+
+    function LoadCoomboBox() {
+        jQuery("#status_update").kendoComboBox({
+            placeholder: "Select Status...",
+            dataTextField: "status",
+            dataValueField: "status",
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetLabStatus", "DiagNostic")",
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true
+        }).data("kendoComboBox");
+
+        $("#updated_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+            //dateInput: true
+        });
+    }
+
+
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("PendingJobList", "DiagNostic")",
+                        type: "GET"
+
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "diagnostic_lab_test_id",
+                        fields: {
+                            diagnostic_lab_test_id: { type: "number" },
+                            test_name_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            patient_name: { type: "string" },
+                            test_type_category_name: { type: "string" },
+                            test_name: { type: "string" },
+                            reffered_by_name: { type: "string" },
+                            created_date: { type: "string" },
+                            status: { type: "string" },
+                            updated_date: { type: "string" },
+                            test_code :{type: "string"},
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+            noRecords: {
+                template: "<img src='/content/images/error-icon-bucket.png'/>"
+            },
+
+            columns: [
+                { field: "diagnostic_lab_test_id", title: "Test No" },
+                { field: "patient_id", title: "Patient Id" },
+                { field: "patient_name", title: "Patient Name" },
+                { field: "test_code", title: "Test Code" },
+                { field: "test_type_category_name", title: "Test Category" },
+                { field: "test_name", title: "Test Name" },
+                { field: "reffered_by_name", title: "Referred By" },
+                { field: "status", title: "Status", width: 100 },
+                { field: "created_date", title: "Created Date" },
+                { field: "updated_date", title: "Last Updated Date" },
+                {
+                    field: "Action",
+                    width: 100,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    //    $("#close_modal").click(function() {
+    //        $("#requisition_grid").data("kendoGrid").dataSource.data("");
+    //    });
+
+    function RequisitionGridRead(diagnostic_lab_test_id, diagnostic_test_master_id) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetDiagNosticDetailsDataByMasterId", "DiagNostic")?diagnostic_test_master_id=" + diagnostic_test_master_id,
+            success: function (e) {
+                RequisitionGrid();
+                $("#requisition_grid").data("kendoGrid").dataSource.data(e);
+            }
+        });
+    }
+
+
+    $("#sendRequsition").click(function () {
+
+        var dataList = $("#requisition_grid").data("kendoGrid").dataSource.data();
+        var diagnostic_lab_test_id = $("#diagnostic_lab_test_id").val();
+        var diagnostic_test_master_id = $("#diagnostic_test_master_id").val();
+
+        var data = {
+            diagnostic_lab_test_id: diagnostic_lab_test_id,
+            diagnostic_test_master_id: diagnostic_test_master_id,
+            created_by: "@userId",
+            compnay_id: "@companyId",
+            dataList: dataList
+        }
+
+        console.log(data);
+
+        //return;
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("SendRequisitionForTest", "DiagNostic")",
+            data: JSON.stringify(data),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (e) {
+                swal("success", "Requisition Send Successfull", "success");
+            }
+        });
+        $("#requisition_modal").modal('hide');
+    });
+
+
+    function RequisitionGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    //console.log(e.errors);
+
+                },
+                model: {
+                    id: "daignostic_details_id",
+                    fields: {
+                        daignostic_details_id: { type: "number", },
+                        diagnostic_master_id: { type: "number", },
+                        raw_materials_name: { type: "string", editable: false },
+                        raw_materials_id: { type: "number", editable: false, },
+                        quantity: { type: "number", editable: false },
+                        uom_name: { type: "string", editable: false },
+                        uom_id: { type: "number", editable: false },
+                        requisition_quantity: { type: "number", editable: true, validation: { required: true } },
+                    },
+                }
+            }
+        });
+
+
+        jQuery("#requisition_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                // refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            save: function (e) {
+                //console.log(e);
+                if (e.model.requisition_quantity == 0 || e.model.requisition_quantity < 0) {
+                    e.model.requisition_quantity = "";
+                    sweetAlert("Sorry...", "Please Enter Validate Quantity !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity < e.model.requisition_quantity) {
+                    e.model.requisition_quantity = "";
+                    sweetAlert("Sorry...", "Requisition Qty cannot greater than quantity", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+            },
+            sortable: true,
+            //groupable: true,
+            resizable: true,
+            columns: [
+
+                { field: "raw_materials_name", title: "Medical Equipment", width: "150px" },
+                { field: "quantity", title: "Quantity", width: "150px" },
+                { field: "uom_name", title: "UOM Name", width: "150px" },
+                { field: "requisition_quantity", title: "Requisition QTY", width: "150px" },
+                { command: ["edit"], title: "Action", width: "150px" }
+            ],
+            editable: "inline"
+        });
+    }
+
+    function ProceedTest(diagnostic_lab_test_id, test_name_id) {
+        $("#diagnostic_lab_test_id").val(diagnostic_lab_test_id);
+        $("#diagnostic_test_master_id").val(test_name_id);
+        $("#status_update").data("kendoComboBox").value("");
+        $("#test_remarks").val("");
+        $("#updated_date").val("");
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetPatientDiagnosticTestDataById", "DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id,
+            success: function (e) {
+                $("#estimated_date").val(e.estimated_delivery_date);
+                $("#remarks").val(e.test_remarks);
+                $("#updated_date").val(e.final_delivery_date);
+                $("#test_code").val(e.test_code);
+
+                $("#requisition").prop("disabled", false);
+
+
+                $("#updateTest").prop("disabled", false);
+                $("#finishTest").prop("disabled", false);
+
+                // console.log(e);
+            }
+        });
+        $("#requisition_grid_html").html("");
+        $("<div id='requisition_grid' style='font-size:11px;'></div>").appendTo("#requisition_grid_html");
+
+        var diagnostic_lab_test_id = $("#diagnostic_lab_test_id").val();
+        var diagnostic_test_master_id = $("#diagnostic_test_master_id").val();
+        RequisitionGridRead(diagnostic_lab_test_id, diagnostic_test_master_id);
+    }
+
+
+
+    $("#updateTest").click(function () {
+        var status = $("#status_update").val();
+        var final_delivery_date = $("#updated_date").val();
+        var test_remarks = $("#remarks").val();
+        var diagnostic_lab_test_id = $("#diagnostic_lab_test_id").val();
+        var test_code = $("#test_code").val();
+
+        //        var ed = new Date(estimated_date);
+        //        var ud = new Date(updated_date);
+
+        if (status === "") {
+            swal("warning", "Please Update The Test Status", "warning");
+            return;
+        }
+
+        if (test_code === "") {
+            swal("warning", "Please Enter Test Code", "warning");
+            return;
+        }
+
+        var data = {
+            status: status,
+            test_remarks: test_remarks,
+            final_delivery_date: final_delivery_date,
+            diagnostic_lab_test_id: diagnostic_lab_test_id,
+            test_code:test_code,
+            updated_by: "@userId"
+        }
+
+        // console.log(data);
+        //return;
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("UpdatePendingJob", "DiagNostic")",
+            data: data,
+            dataType: "json",
+            success: function (e) {
+                swal("success", "Data Updated Successfully", "success");
+                $("#grid").data("kendoGrid").dataSource.read();
+            }
+        });
+    });
+
+    $("#finishTest").click(function () {
+        var diagnostic_lab_test_id = $("#diagnostic_lab_test_id").val();
+        var test_code = $("#test_code").val();
+
+        var data = {
+            diagnostic_lab_test_id: diagnostic_lab_test_id,
+            test_code: test_code,
+            updated_by: "@userId"
+        }
+
+        if (test_code === "") {
+            swal("warning", "Please Enter Test Code", "warning");
+            return;
+        }
+
+        //console.log(data);
+        //return;
+        var con = confirm("Are You Sure To Finish ?");
+        if (con === true) {
+            $.ajax({
+                type: "PUT",
+                url: "@UrlConfig.Action("FinishPendingJob", "DiagNostic")",
+                data: data,
+                dataType: "json",
+                success: function (e) {
+                    swal("success", "Job Finished Successfully", "success");
+                    $("#grid").data("kendoGrid").dataSource.read();
+                }
+            });
+        }
+    });
+
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    #if(status !== "Delivered"){#
+        <button type="button" class="btn btn-info" onclick="ProceedTest('#=diagnostic_lab_test_id#', '#=test_name_id#')">Proceed</button>  
+    #}#
+  
+</script>

@@ -1,0 +1,163 @@
+﻿@{
+    ViewBag.Title = "Front Desk Test Delivery";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    string company_id = "";
+    if (Session["company_id"] != null)
+    {
+        company_id = (string)Session["company_id"];
+    }
+    var branchId = "";
+    if (Session["branch_id"] != null)
+    {
+        branchId = Session["branch_id"].ToString();
+    }
+}
+
+<style>
+    #grid {
+        font-size: 12px;
+    }
+
+    #lable {
+        font-size: 11px;
+    }
+</style>
+<br>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Front Desk- Diagnostic Test</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-12">
+                <br>
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        ReceiveTestGrid();
+
+    });
+
+    function ReceiveTestGrid() {
+        jQuery("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetSentToFrontDesk", "DiagNostic")",
+                        type: "GET"
+
+                    },
+
+                    autoSync: true
+                },
+
+                schema: {
+                    model: {
+                        id: "diagnostic_lab_test_id",
+                        fields: {
+                            diagnostic_lab_test_id: { type: "number" },
+                            patient_id: { type: "number" },
+                            patient_name: { type: "string" },
+                            test_type_category_name: { type: "string" },
+                            test_name: { type: "string" },
+                            due_amount: { type: "number" },
+                            reffered_by: { type: "string" },
+                            created_date: { type: "string" },
+                            status: { type: "string" },
+                            updated_date: { type: "string" },
+                            test_remarks: { type: "string" },
+                            test_code: { type: "string" }
+                        }
+                    }
+                }
+            },
+
+            filterable: true,
+            pageable: {
+                refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+
+            columns: [
+                { field: "diagnostic_lab_test_id", title: "Test No" },
+                { field: "patient_id", title: "Patient Id" },
+                { field: "patient_name", title: "Patient Name" },
+                { field: "test_code", title: "Test Code" },
+                { field: "test_type_category_name", title: "Test Category" },
+                { field: "test_name", title: "Test Name" },
+                { field: "reffered_by", title: "Referred By" },
+                { field: "status", title: "Status" },
+                { field: "due_amount", title: "Due (BDT)" },
+                { field: "created_date", title: "Created Date" },
+                { field: "updated_date", title: "Last Update" },
+                { field: "test_remarks", title: "Remarks" },
+                {
+                    field: "Action",
+                    width: 200,
+                    template: kendo.template($("#action-template").html())
+                }
+            ],
+
+            editable: "inline"
+        });
+    }
+
+    function calculateDue(due_amount) {
+
+        $('#pay_due_amount').on("input", function () {
+
+            var paying_amount = parseInt($('#pay_due_amount').val());
+            $('#due_amount').val(due_amount - paying_amount);
+        });
+    }
+
+   
+    function DeliverTestData(diagnostic_lab_test_id) {
+        var data = {
+            diagnostic_lab_test_id: diagnostic_lab_test_id,
+            updated_by: "@userId"
+        }
+        $.ajax({
+            type: "PUT",
+            url: "@UrlConfig.Action("TestDeliver", "DiagNostic")",
+            data: data,
+            dataType: "json",
+            success: function (e) {
+                swal("success", "Delivered Successfully", "success");
+                $("#grid").data("kendoGrid").dataSource.read();
+
+            }
+
+        });
+
+    }
+
+    function Print(diagnostic_lab_test_id) {
+        window.open("@Url.Action("GetDiagnosticTestInvoice","DiagNostic")?diagnostic_lab_test_id=" + diagnostic_lab_test_id, "_blank");
+    }
+</script>
+<script id="action-template" type="text/x-kendo-template">
+    #if(status === "Sent To Front Desk" && due_amount==0){#
+    <button type="button" class="btn btn-success" onclick="DeliverTestData('#=diagnostic_lab_test_id#','#=due_amount#')" @*data-toggle="modal" data-target="\#Mymodal"*@>Deliver</button>
+    #}#
+    <button onclick="Print('#=diagnostic_lab_test_id#')" class="btn btn-warning">Print</button>
+</script>

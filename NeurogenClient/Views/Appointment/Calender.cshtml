@@ -1,0 +1,290 @@
+﻿@{
+    ViewBag.Title = "Appointment Calender";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string companyId = "";
+    string branchId = "";
+    string roleid = "";
+    string userId = "";
+    string employee_id = "";
+    string emp_role_name = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = (string)Session["company_id"];
+    }
+    if (Session["branch_id"] != null)
+    {
+        branchId = (string)Session["branch_id"];
+    }
+    if (Session["user_role_id"] != null)
+    {
+        roleid = (string)Session["user_role_id"];
+    }
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+    if (Session["employee_id"] != null)
+    {
+        employee_id = (string)Session["employee_id"];
+    }
+    if (Session["user_role_name"] != null)
+    {
+        emp_role_name = (string)Session["user_role_name"];
+    }
+}
+<br>
+
+<style>
+    #calendar,
+    #calendar .k-calendar-view,
+    #calendar .k-content {
+        width: 100%;
+    }
+
+    /* Template Days */
+
+
+    .appointment {
+        font-weight: bold;
+    }
+
+    .appointment {
+        color: #ff9e00;
+        font-size: 26px;
+    }
+
+
+    .italic {
+        font-style: italic;
+    }
+
+    .k-calendar .k-content, .k-calendar .k-content th {
+        text-align: center;
+    }
+
+    #appointment_grid {
+        font-size: 11px;
+    }
+
+    .k-calendar th, .k-calendar .k-alt {
+        color: #0070c0;
+        font-weight: bold;
+    }
+    .k-calendar td {
+        border-radius: 0;
+    }
+</style>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3>Appointment Calender</h3>
+    </div>
+
+    <div class="panel-body">
+        <div>
+            
+        </div>
+        <div class="row" style="padding: 20px">
+
+            <div class="demo-section k-content">
+                <div id="special-days">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div><br>
+        <div class="row">
+            <div class="col-md-4">
+
+            </div>
+            <div class="col-md-4">
+                <button id="reset" class="btn btn-success btn-block">Reset</button>
+            </div>
+            <div class="col-md-4">
+
+            </div>
+        </div><br>
+        <div class="row">
+            <div class="col-md-12">
+                <div id="appointment_grid"></div><br>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var today = new Date();
+    //today.setMonth(today.getMonth() - 30);
+    var day = today.getDate();
+    var month = (today.getMonth() + 1);
+    var year = today.getFullYear();
+    if (month < 10) {
+        month = "0" + month;
+    }
+    if (day < 10) {
+        day = "0" + day;
+    }
+    var custom_date = day + "/" + month + "/" + year;
+    var from_date = "01/01/2021";
+    var to_date = "30/06/2024";
+    var employeeId = '@employee_id';
+    var employeeRoleName = '@emp_role_name';
+
+    $(document).ready(function () {
+        AppointmentGrid();
+        getAppointForCalender(from_date, to_date, custom_date, today, employeeId, employeeRoleName);
+    });
+
+    function getAppointForCalender(fromDate, toDate, customDate, toDay, employeeId, employeeRoleName) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAppointmentByCalender", "Reports")?from_date=" + fromDate + "&to_date=" + toDate + "&employeeId=" + employeeId + "&employeeRoleName=" + employeeRoleName,
+            success: function (data) {
+                //console.log(data);
+                //if (data.length > 0) {
+                //    $("#appointment_grid").data("kendoGrid").dataSource.data(data);
+                //}
+
+                var events = [];
+                $.each(data, function (key, value) {
+                    //console.log(value);
+                    var app_date = value.app_date;
+                    var date_part = app_date.split("/");
+                    var date_format = date_part[1] + "/" + date_part[0] + "/" + date_part[2];
+                    var date = new Date(date_format);
+                    var time = date.getTime();
+                    events.push(time);
+                    //console.log(app_date);
+                    //console.log(time);
+                });
+
+                var all_time = [];
+                var all_appointment_date = all_time.concat(events);
+
+                var calender = $("#calendar").kendoCalendar({
+                    value: toDay,
+                    dates: all_appointment_date,
+                    weekNumber: false,
+                    month: {
+                        // template for dates in month view
+                        content: '# if ($.inArray(+data.date, data.dates) != -1) { #' +
+                            '<div id="#= (data.date).getTime() #" class="' +
+                            "appointment" +
+                            '">#= data.value #</div>' +
+                            '# } else { #' +
+                            '#= data.value #' +
+                            '# } #'
+                    },
+                    footer: false,
+                    change: onChange,
+
+                });
+
+
+            }
+
+        });
+    }
+
+    function onChange() {
+        var date = kendo.toString(this.value(), 'd');
+        var date_split = date.split("/");
+        var day = date_split[1];
+        var month = date_split[0];
+        var year = date_split[2];
+        if (month < 10) {
+            month = "0" + month;
+        }
+
+        if (day < 10) {
+            day = "0" + day;
+        }
+        var selected_date = day + "/" + month + "/" + year;
+        //console.log(selected_date);
+        AppointmentData('', '', employeeId, employeeRoleName, selected_date);
+    }
+
+    function AppointmentData(formDate, toDate,employeeId, employeeRoleName, seletedDate) {
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetAppointmentByCalender", "Reports")?from_date=" + formDate + "&to_date=" + toDate + "&employeeId=" + employeeId + "&employeeRoleName=" + employeeRoleName + "&custom_date=" + seletedDate,
+            success: function (data) {
+                //console.log(data);
+                $("#appointment_grid").data("kendoGrid").dataSource.data(data);
+            }
+        });
+    }
+
+    function AppointmentGrid() {
+        var dataSource = new kendo.data.DataSource({
+            pageSize: 20,
+            autoSync: false,
+
+            schema: {
+                model: {
+                    id: "appointment_id",
+                    fields: {
+                        appointment_id: { editable: false, nullable: true },
+                        patient_id: { editable: false, nullable: true },
+                        patient_name: { type: "string" },
+                        responsible_person: { type: "string" },
+                        reffered_by: { type: "string" },
+                        app_date: { type: "string" },
+                        appointment_type: { type: "string" },
+                        total_charge: { type: "number" },
+                        paid_amount: { type: "number" },
+                        due_amount: { type: "number" },
+                        service_name: { type: "string" },
+                        sub_service_name: { type: "string" },
+
+                    }
+
+                }
+            }
+
+        });
+
+        jQuery("#appointment_grid").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                // refresh: true,
+                input: true,
+                pageSize: 20,
+                numeric: false,
+                pageSizes: [10, 20, 50]
+            },
+            toolbar: ["excel"],
+            excel: {
+                allPages: true
+
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            scrollable: true,
+
+            columns: [
+                { field: "appointment_id", title: "App ID", width: "100px" },
+                { field: "patient_id", title: "Patient ID", width: "100px" },
+                { field: "patient_name", title: "Patient Name", width: "100px" },
+                { field: "responsible_person", title: "Res. Person", width: "100px" },
+                { field: "service_name", title: "Service", width: "100px" },
+                { field: "sub_service_name", title: "Sub Service", width: "100px" },
+                { field: "app_date", title: "App Date", width: "100px" },
+                { field: "appointment_type", title: "App Type", width: "100px" },
+                { field: "total_charge", title: "Total Charge", width: "150px" },
+                { field: "paid_amount", title: "Paid Amount", width: "150px" },
+                { field: "due_amount", title: "Due Amount", width: "150px" },
+//                {
+//                    title: "Action",
+//                    template: kendo.template($("#action-template").html()),
+//                    width:"150px"
+//                }
+            ]
+        });
+    }
+    $("#reset").click(function () {
+        $("#appointment_grid").data("kendoGrid").dataSource.data("");
+    });
+</script>
+

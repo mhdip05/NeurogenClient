@@ -1,0 +1,196 @@
+﻿@{
+    ViewBag.Title = "Add Product";
+}
+@{
+    var userId = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+    }
+}
+
+@*<div class="row">
+     <a href="@Url.Action("GetProductCategoryReport","ProductCategoryReport")?company_id=@companyId" class="btn btn-primary">Generat Report</a>
+    </div>*@
+<div class="row">
+    <div class="panel panel-success">
+        <div class="panel-heading">
+            <h5>General Product</h5>
+        </div>
+        <div class="panel-body">
+            <div id="grid"></div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+                jQuery(document).ready(function () {
+                    var dataSource = new kendo.data.DataSource({
+                        pageSize: 50,
+                        transport: {
+                            read: {
+                                url: "@UrlConfig.Action("GetAllGenaralProduct", "ProductCategories")?company_id=" + '@companyId',
+                                type: "GET"
+                            },
+                            update: {
+                                url: "@UrlConfig.Action("Put", "ProductCategories")",
+                                type: "PUT",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: "@UrlConfig.Action("Delete", "ProductCategories")",
+                                type: "DELETE"
+                            },
+                            create: {
+                                url: "@UrlConfig.Action("Post", "ProductCategories")?company_id=" + '@companyId',
+                                type: "POST",
+                                complete: function () {
+                                    jQuery("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            }
+                        },
+                        //    code: "Ok",
+                        autoSync: false,
+                        schema: {
+                            errors: function (e) {
+                                console.log(e.errors);
+                                //alert(e.error);
+                                if (e.output === "error") {
+                                    console.log(e.output);
+                                    NotificationMessage(e);
+                                    // KendoWindowFunction(e.msg, "error", "");
+                                    e.preventDefault();
+                                    return false;
+                                    // this.cancelChanges();
+                                }
+                            },
+
+                            model: {
+                                id: "product_category_id",
+                                fields: {
+                                    product_category_id: { editable: false, nullable: true },
+                                    product_category_name: { type: "string", validation: { required: true } },
+                                    product_category_code: { type: "string" },
+                                    product_category_type: { type: "string" },
+                                    product_category_type_name: { type: "string" },
+                                    rbo_name: { type: "string" },
+                                    rbo_id: { type: "number" },
+                                    product_alias_name: { type: "string" },
+                                    is_active: { type: "boolean" },
+                                    branch_name: { type: "string" },
+                                    branch_id: { type: "number" }
+                                }
+
+                            }
+                        }
+
+                    });
+                    jQuery("#grid").kendoGrid({
+                        dataSource: dataSource,
+                        filterable: true,
+                        pageable: {
+                            refresh: true,
+                            input: true,
+                            pageSize: 20,
+                            numeric: false,
+                            pageSizes: [10, 20, 50]
+                        },
+                        sortable: true,
+                        groupable: true,
+                        resizable: true,
+
+                        toolbar: [
+                            { name: "create", text: "Add Product Category" },
+                            // For custom report Button in toolbar
+                            { template: "<input type='button' class='k-button k-button-icontext' id='ReportGen' value='Generate Report' />" }
+                        ],
+                        columns: [
+                            { field: "product_category_name", title: "Product Category Name", id: "product_category_id", width: "150px" },
+                            { field: "product_category_code", title: "Product Category Code", id: "product_category_code", width: "150px" },
+                            { field: "product_category_type", title: "Category Type", editor: ProductCategoryTypeDropDownEditor, template: "#= product_category_type_name #", width: "150px" },
+                            { field: "is_active", title: "Is Active", width: "150px" },
+                            { field: "product_alias_name", title: "Product Alias Name", width: "150px" },
+                           // { field: "branch_id", title: "Branch Name", editor: BranchDropDownEditor, template: "#= branch_name #", width: "150px" },
+                            { command: ["edit", "destroy"], title: "Action", width: "230px" }
+                        ],
+                        editable: "inline",
+                        edit: function (e) {
+                            var data = $('input[name="rbo_id"]').val();
+                            console.log("Edit", data);
+                        },
+                        save: function (e) {
+                            var data = $('input[name="rbo_id"]').val();
+                            console.log("Save", data);
+                        }
+                    });
+
+//                    function BranchDropDownEditor(container, options) {
+//
+//                        jQuery('<input required data-text-field="branch_name" data-value-field="branch_id" data-bind="value:' + options.field + '"/>')
+//                                .appendTo(container)
+//                                .kendoDropDownList({
+//                                    autoBind: true,
+//                                    optionLabel: "Please Select...",
+//                                    dataTextField: "branch_name",
+//                                    dataValueField: "branch_id",
+//                                    dataSource: {
+//                                        transport: {
+//                                            read: {
+//                                                url: "@UrlConfig.Action("GetAllBranches", "Branch")?company_id=" + '@companyId',
+//                                                type: "GET"
+//                                        }
+//                                    }
+//
+//                                }
+//
+//                        });
+//                }
+
+                    ///* start custom activation Dropdown Editor */
+                    function ProductCategoryTypeDropDownEditor(container, options) {
+                        jQuery('<input data-text-field="product_category_type_name" data-value-field="product_category_type" data-bind="value:' + options.field + '"/>')
+                            .appendTo(container)
+                            .kendoDropDownList({
+                                autoBind: true,
+                                optionLabel: "Please Select...",
+                                dataTextField: "product_category_type_name",
+                                dataValueField: "product_category_type",
+                                dataSource: [
+                                    { "product_category_type_name": "Label Reference", "product_category_type": "L" },
+                                    { "product_category_type_name": "General Product", "product_category_type": "G" }
+                                ]
+                            });
+                    }
+
+                 
+
+                    ///* end custom activation Dropdown Editor */
+
+                    $("#ReportGen").click(function () {
+                        var url = "@Url.Action("GetProductCategoryReport","ProductCategoryReport")?company_id=@companyId";
+                        //window.location.href = url;
+                        window.open(url, '_blank');
+                    });
+
+                });
+
+
+</script>
+
+
+<style>
+    #ReportGen {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+</style>
+<div id="kWindow"></div>
+
+

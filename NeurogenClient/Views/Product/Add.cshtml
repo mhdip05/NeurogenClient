@@ -1,0 +1,688 @@
+﻿@{
+    ViewBag.Title = "Add Product";
+}
+@{
+    var userId = "";
+    var branch_id = "";
+    var employee_id = "";
+    if (Session["user_au_id"] != null)
+    {
+        userId = Session["user_au_id"].ToString();
+        employee_id = Session["employee_id"].ToString();
+    }
+
+    var companyId = "";
+    if (Session["company_id"] != null)
+    {
+        companyId = Session["company_id"].ToString();
+        branch_id = Session["branch_id"].ToString();
+    }
+}
+@* Add product view completed by jakaria. Before my work add product didn't work properly. Here product category is 'G'. *@
+<div class="row" style="padding:10px">
+    <form id="frmProductAdd">
+        <div class="panel panel-info">
+            <div class="panel-heading"><h4>Product Add</h4></div>
+            <div class="panel-body">
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_category_id">Product Category</label><span style="color: red"> *</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="product_category_id" id="product_category_id" class="pcategory_ptype_change" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_sub_category_id">Product Sub Category</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="product_sub_category_id" id="product_sub_category_id" class="pcategory_ptype_change" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br/>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_name">Product Name</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="product_name" id="product_name" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="">Product Type</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="radio-inline"><input type="radio" name="product_type_id" id="product_type_id_Fg" class="pcategory_ptype_change" value="1">Finished Goods</label>
+                        <label class="radio-inline"><input type="radio" name="product_type_id" id="product_type_id_Rm" class="pcategory_ptype_change" value="2">Raw Materials</label>
+                        <label class="radio-inline"><input type="radio" name="product_type_id" id="product_type_id_Os" class="pcategory_ptype_change" value="3">Office Supply</label><br>
+                        <label class="radio-inline"><input type="radio" name="product_type_id" id="product_type_id_sp" class="pcategory_ptype_change" value="4">Spare Parts</label>
+                        <label class="radio-inline"><input type="radio" name="product_type_id" id="product_type_id_ut" class="pcategory_ptype_change" value="5">Utility</label>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br />
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="cost_price">Purchase Price [Cost]</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" class="k-textbox" name="cost_price" id="cost_price" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="uom_id">Retail Price [Sales]</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" name="sales_price" id="sales_price" class="k-textbox" style="width: 80%;">
+                    </div>
+                </div>
+                       
+                <div class="clearfix"></div>
+                <br/>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="uom_id">UOM</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="uom_id" id="uom_id" style="width: 80%;">
+                     
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="currency_id">Currency</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" name="currency_id" id="currency_id" style="width: 80%;">
+                    </div>
+                </div>
+                
+           
+                <div class="clearfix"></div>
+                <br/>
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="stock_limit">Stock Limit</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" class="k-textbox" name="stock_limit" id="stock_limit" style="width: 80%"/>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="barcode">Barcode</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="k-textbox" name="barcode" id="barcode" style="width: 80%;">
+                    </div>
+                </div>
+     
+                <div class="clearfix"></div>
+                <br/>
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="opening_date">Opening Date</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" name="opening_date" id="opening_date" style="width: 80%" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="expire_date">Expire Date</label>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text"  name="expire_date" id="expire_date" style="width: 80%;">
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br />
+
+                <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label for="product_name">Select Warehouse</label>
+                        <span style="color: red">*</span>
+                    </div>
+                    <div class="col-md-8">
+                        <div id="warehouse"></div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <br/>
+
+                <div>
+                    <div id="ProductSupplierMappingTemp"></div>
+                </div>
+                <div class="clearfix"></div>
+                <br />
+                
+                <div class="col-md-6">
+                    <input type="button" class="k-button btn btn-info" id="btnSave" value="Save Information" style="color: white" />
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+
+
+<!--Javascript and Ajax to Submit the Form-->
+<script type="text/javascript">
+
+    $("#product_category_id").change(function () {
+        var productCategoryId = $("#product_category_id").val();
+
+        subChange(productCategoryId);
+    });
+
+    function subChange(productCategoryId) {
+
+    }
+
+    function loadComboBox() {
+        $("#opening_date").kendoDatePicker({
+            format: "dd/MM/yyyy"
+        });
+
+        $("#expire_date").kendoDatePicker({   
+            format: "dd/MM/yyyy"
+
+        });
+    
+        //product category drp
+        $("#product_category_id").kendoComboBox({
+            placeholder: "--Please Select--",
+            autoBind: false,
+            dataTextField: "product_category_name",
+            dataValueField: "product_category_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+
+                        url: "@UrlConfig.Action("GetAllProductCategoryListOnly", "ProductCategories")"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true,
+            optionLabel: "--Select Product Category--"
+        });
+
+        //uom drp
+        $("#uom_id").kendoComboBox({
+            autoBind: false,
+            dataTextField: "uom_name",
+            dataValueField: "uom_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllUom", "Uom")"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true,
+            optionLabel: "--Select Uom--"
+        });
+
+        $("#product_posting_group_id").kendoComboBox({
+            autoBind: true,
+            placeholder: "--Select Posting Group--",
+            dataTextField: "product_posting_group_name",
+            dataValueField: "product_posting_group_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetPostingGroups", "ProductPostingGroup")?company_id=" + '@companyId'
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true,
+        });
+
+        $("#product_sub_category_id").kendoComboBox({
+            autoBind: false,
+            cascadeFrom: "product_category_id",
+            dataTextField: "product_sub_category_name",
+            dataValueField: "product_sub_category_id",
+            dataSource: {
+                type: "json",
+                transport: {
+                    read: {
+
+                        url: "@UrlConfig.Action("GetAllSubCategory", "Product")"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true,
+            placeholder: "--Select Product Sub Category--"
+        });
+
+        $("#currency_id").kendoComboBox({
+            placeholder: "--Please Select --",
+            dataTextField: "currency_symbol",
+            dataValueField: "currency_id",
+            autoBind: true,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@UrlConfig.Action("GetAllCurrency", "Currency")?company_id=" + '@companyId',
+                        type: "GET"
+                    }
+                }
+            },
+            filter: "contains",
+            suggest: true,
+        });
+
+    }
+
+ 
+    $(document).ready(function () {
+        var user_id = '@userId';
+        var companyId = '@companyId';
+        loadComboBox();
+
+        function editNumberViewbag(container, options) {
+            $('<input data-bind="value:' + options.field + '"/>')
+                .appendTo(container)
+                .kendoNumericTextBox({
+                    spinners: false
+                });
+        }
+
+        //for ProductSupplierMappingTemp -----------------------------------------
+
+        var dataSource = new kendo.data.DataSource({
+            autoSync: false,
+            schema: {
+                errors: function (e) {
+                    console.log(e.errors);
+                    //alert(e.error);
+                    if (e.output === "error") {
+                        //console.log(e.output);
+                        NotificationMessage(e);
+                        // KendoWindowFunction(e.msg, "error", "");
+                        this.cancelChanges();
+                    }
+                },
+
+                model: {
+                    id: "product_supplier_mapping_id",
+                    fields: {
+                        product_supplier_mapping_id: { editable: false, id: "product_supplier_mapping_id", nullable: true },
+                        supplier_id: { type: "string", validation: { required: true } },
+                        supplier_name: { type: "string" },
+                        uom_id: { type: "string" }, 
+                        uom_name: { type: "string" }, 
+                        quantity_from: { type: "string", editor: editNumberViewbag },
+                        quantity_to: { type: "string", editor: editNumberViewbag },
+                        price: { type: "string", editor: editNumberViewbag },
+                        currency_symbol: { type: "string" },
+                        currency_id: { type: "number" },
+                        delivery_lead_time: { type: "string" },
+
+                    }
+                }
+            }
+
+        });
+
+        jQuery("#ProductSupplierMappingTemp").kendoGrid({
+            dataSource: dataSource,
+            filterable: true,
+            pageable: {
+                refresh: true
+            },
+            sortable: true,
+            groupable: true,
+            resizable: true,
+            selectable: true,
+            save: function (e) {
+                console.log(e);
+
+                if (e.model.quantity_from == "" || e.model.quantity_from == null) {
+                    sweetAlert("Sorry", "From Quantity is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity_to == "" || e.model.quantity_to == null) {
+                    sweetAlert("Sorry", "To Quantity is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.quantity_from > e.model.quantity_to) {
+                    sweetAlert("Sorry", "To Quantity is Less then From Quantity !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                if (e.model.price == "" || e.model.price == null) {
+                    sweetAlert("Sorry", "Price Field is Empty !!!", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+            },
+            toolbar: [{ name: "create", text: "Add Supplier" }],
+            columns: [
+                { field: "supplier_id", id: "product_supplier_mapping_id", title: "Supplier", editor: supplierDropDownEditor, template: "#= supplier_name #", width: "150px" },
+                { field: "quantity_from", title: "Qty From", width: "80px" },
+                { field: "quantity_to", title: "Qty To", width: "80px" },              
+                { field: "price", title: "Price", width: "100px" },
+                { field: "currency_id", title: "Currency", editor: currencyDropDownEditor, template: "#= currency_symbol #", width: "100px" },
+                { field: "delivery_lead_time", title: "Delivery Lead Time", width: "120px" },
+                { command: ["edit", "destroy"], title: "Action", width: "150px" }],
+            editable: "inline"
+        });
+
+
+        //mh-dip
+        function currencyDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="currency_symbol" data-value-field="currency_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoComboBox({
+                        autoBind: false,
+                        dataSource: {
+                            transport: {
+                                read: {
+                                    url: "@UrlConfig.Action("GetAllCurrency", "Currency")?company_id=@companyId",
+                                    type: "GET"
+                                }
+                            }
+                        },
+
+                        change: function (e) {
+                            var dataItem = this.dataItem(e.item);
+                            var grid = $("#ProductSupplierMappingTemp").data("kendoGrid");
+                            var sel = grid.select();
+                            var selIndex = sel.index();
+                            var gridData = grid.dataSource.data();
+                            gridData[0].currency_symbol = dataItem.currency_symbol;
+                            gridData[0].currency_id = dataItem.currency_id;
+                          //  console.log(gridData[0].currency_id);
+                        },
+
+                        select: function (e) {
+                            var dataItem = this.dataItem(e.item.index());
+                            var dataList = $("#ProductSupplierMappingTemp").data("kendoGrid").dataSource.data();
+                            var count = 0;
+
+                            for (var i = 0; i < dataList.length; i++) {
+                                if (dataItem.supplier_id == dataList[i].supplier_id) {
+                                    count++;
+                                }
+                            }
+
+                            if (count > 0) {
+                                swal("Duplicate", "This Supplier is already selected !!!");
+                                e.preventDefault();
+                                return false;
+                            }
+                        },
+
+                        filter: "contains",
+                        suggest: true,
+                        optionLabel: "Select Currency"
+                    });
+        }
+
+
+        //template drp for Supplier-----
+        function supplierDropDownEditor(container, options) {
+            jQuery('<input required data-text-field="supplier_name" data-value-field="supplier_id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoComboBox({
+                        autoBind: false,
+                        dataSource: {
+                            transport: {
+                                read: {
+                                    url: "@UrlConfig.Action("GetAllSuppliers", "Supplier")",
+                                    type: "GET"
+                                }
+                            }
+                        },
+                        change: function (e) {
+                            var dataItem = this.dataItem(e.item);
+                            console.log(dataItem);
+                            var grid = $("#ProductSupplierMappingTemp").data("kendoGrid");
+                            var sel = grid.select();
+                            var sel_index = sel.index();
+                            var gridData = grid.dataSource.data();
+                            gridData[0].supplier_id = dataItem.supplier_id;
+                            gridData[0].supplier_name = dataItem.supplier_name;
+                        },
+                        filter: "contains",
+                        suggest: true,
+                        optionLabel: "Select Supplier"
+                    });
+        }
+
+        //----------------------------------------------
+        $("#tabstrip").kendoTabStrip({
+            animation: {
+                open: {
+                    effects: "fadeIn"
+                }
+            }
+        });
+
+    });
+
+
+    $("input[name='product_type_id']").click(function () {
+        var wareHouseCategory = $(this).parent('label').text().trim();
+
+//        if (wareHouseCategory == "Spare Parts") {
+//            $("#parts_no_div").show();
+//        } else {
+//            $("#parts_no_div").hide();
+//        }
+
+        var data = {
+            wareHouseCategory: wareHouseCategory
+        }
+
+        $.ajax({
+            type: "GET",
+            url: "@UrlConfig.Action("GetWarehouse", "Warehouse")?wareHouseCategory=" + wareHouseCategory,
+            dataType: "json",
+            success: function (res) {
+                if (res == 0) {
+                    swal("", "Warehouse Does Not Exist for this Category Please Create Warehouse ", "error");
+                    $("#btnSave").hide();
+                } else {
+
+                    var checkBoxHtml = "";
+                    $("#valueCheck1").html('');
+                    var i = 0;
+                    var letter = "A";
+                    checkBoxHtml += '<div class="col-md-12" style="100%">';
+                    $(res).each(function (index, obj) {
+                        checkBoxHtml += '<div class="col-md-6" style="">';
+                        checkBoxHtml += '<input';
+                        if (obj.branch_id == '@branch_id') {
+                            checkBoxHtml += ' checked ';
+                        }
+
+                        checkBoxHtml += ' class="case1 warehouse" style="margin-bottom: 3%" type="checkbox" name="warehouse[]" warehouse_id="' + obj.warehouse_id + '" id="warehouse_id' + obj.warehouse_id + '">&nbsp;&nbsp;<span style="color:black; font-weight:bold;">' + obj.warehouse_name + '</span>';
+                        checkBoxHtml += '</div>';
+
+
+                    });
+                    checkBoxHtml += '</div>';
+                    $("#warehouse").html(checkBoxHtml);
+                    $("#btnSave").show();                  
+                }
+            }
+
+        });
+    });
+
+
+    $("#btnSave").click(function () {
+
+        var product_type_id = "";
+        if ($("#product_type_id_Fg").is(':checked')) {
+            product_type_id = 1;
+        }
+
+        if ($("#product_type_id_Rm").is(':checked')) {
+            product_type_id = 2;
+        }
+
+        if ($("#product_type_id_Os").is(':checked')) {
+            product_type_id = 3;
+        }
+        if ($("#product_type_id_sp").is(':checked')) {
+            product_type_id = 4;
+        }
+        if ($("#product_type_id_ut").is(':checked')) {
+            product_type_id = 5;
+        }
+
+        var warehouse = [];
+
+
+        $(".warehouse:checked").each(function () {
+            warehouse.push($(this).attr("warehouse_id"));
+        });
+
+        var product_name = $("#product_name").val().trim();
+        var product_type_id = product_type_id;
+        var product_category_id = $("#product_category_id").val();
+        var product_sub_category_id = $("#product_sub_category_id").val();
+        var currency = $("#currency_id").val();
+        var uom_id = $("#uom_id").val();
+        var barcode = $("#barcode").val().trim();
+        var stock_limit = $("#stock_limit").val().trim();
+        //var spare_parts_no = $("#parts_no").val().trim();   
+        var cost_price = $("#cost_price").val().trim();
+        var sales_price = $("#sales_price").val().trim();
+        var opening_date = $("#opening_date").val().trim();
+        var expire_date = $("#expire_date").val().trim();
+
+    
+        if (product_category_id === "") {
+            swal("Error", "Please Select Product Category", "error");
+            return false;
+        }
+
+        if (product_name === "") {          
+            swal("Error", " Please Enter Product Name", "error");
+            return false;
+        }
+
+        if (product_type_id === "") {
+            swal("Error", " Please Choose Product Type", "error");
+            return false;
+        }
+
+        if (cost_price === "") {
+            swal("Error", " Please Enter Purchase Price", "error");
+            return false;
+        }
+
+        if (uom_id === "") {
+            swal("Error", " Please Select Unit-(UOM)", "error");
+            return false;
+        }
+
+        if (currency === "") {
+            swal("Error", " Please Select Currency", "error");
+            return false;
+        }
+
+     
+        if (warehouse.length === 0) {
+            swal("Error", " Please Choose At Least One Warehouse", "error");
+            return false;
+        }
+
+        if (opening_date === "") {
+            swal("Error", "Please Select Opening Date", "error");
+            return false;
+        }
+
+        if (expire_date === "") {
+            swal("Error", "Please Select expire Date", "error");
+            return false;
+        }
+
+        var oProductModel = {
+            warehouses: warehouse,
+            product_name: product_name,
+            product_type_id: product_type_id,
+            product_category_id: product_category_id,
+            uom_id: uom_id,
+            product_sub_category_id: product_sub_category_id,
+            currency_id: currency,                
+            barcode: barcode,                             
+            branch_id: "@branch_id",        
+            stock_limit: stock_limit,
+            lstProductSupplierMappings: $("#ProductSupplierMappingTemp").data("kendoGrid").dataSource.data(),
+            company_id: '@companyId',
+            //spare_parts_no: spare_parts_no,
+            cost_price: cost_price,
+            sales_price: sales_price,
+            created_by: "@userId",
+            opening_date: opening_date,
+            expire_date: expire_date
+            
+        };
+
+        console.log(oProductModel);
+
+        Loading(true);       
+        $.ajax({
+            type: "POST",
+            url: "@UrlConfig.Action("Post", "Product")",
+            data: JSON.stringify(oProductModel),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                Loading(false);
+                console.log(data);
+                if (data.output === "success") {
+                    NotificationMessageWithRefresh(data);
+                    // KendoWindowFunction(data.msg, "success", "");
+                    return false;
+                } else {
+                    NotificationMessage(data);
+                    // KendoWindowFunction(data.msg, "error", "");
+                    return false;
+                }
+            }
+        });
+
+    });
+</script>
